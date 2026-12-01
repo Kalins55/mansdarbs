@@ -1030,7 +1030,12 @@ function refreshInvoiceForMode(){
  document.getElementById('invNumber').value=invoiceNumberNext();
  renderInvoices();
 }
-function invoiceValue(id){return document.getElementById(id).value.trim()}
+function applyInvoiceProfileSuggestion(){
+  const field=document.getElementById('invDescription');if(!field||field.value.trim())return;
+  let profile={};try{profile=JSON.parse(localStorage.getItem('mansdarbs_industry_profile_v1')||'{}')}catch(e){}
+  if(profile.job==='Mēbeļu pārvadāšana')field.value='Mēbeļu pārvadāšanas pakalpojums';
+ }
+ function invoiceValue(id){return document.getElementById(id).value.trim()}
 function invoiceNumberNext(){
  let list=[];
  try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
@@ -1107,7 +1112,7 @@ function deleteInvoice(id){
 }
 function resetInvoiceForm(){
  ['invSeller','invReg','invAddress','invBank','invEmail','invBuyer','invBuyerReg','invBuyerAddress','invDescription','invPrice'].forEach(id=>document.getElementById(id).value='');
- document.getElementById('invQty').value='1';document.getElementById('invVat').checked=false;updateInvoiceTotals();
+ document.getElementById('invQty').value='1';document.getElementById('invVat').checked=false;applyInvoiceProfileSuggestion();updateInvoiceTotals();
 }
 function initInvoice(){
  const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
