@@ -1027,6 +1027,7 @@ function refreshInvoiceForMode(){
  document.getElementById('invAddress').value=seller.address||'';
  document.getElementById('invBank').value=seller.bank||'';
  document.getElementById('invEmail').value=seller.email||'';
+ applyInvoiceProfileSuggestion();
  document.getElementById('invNumber').value=invoiceNumberNext();
  renderInvoices();
 }
@@ -1123,6 +1124,8 @@ function initInvoice(){
  document.getElementById('invAddress').value=seller.address||'';
  document.getElementById('invBank').value=seller.bank||'';
  document.getElementById('invEmail').value=seller.email||'';
+ applyInvoiceProfileSuggestion();
+ document.addEventListener('mansdarbs:industry-profile-updated',applyInvoiceProfileSuggestion);
  document.getElementById('invQty').addEventListener('input',updateInvoiceTotals);document.getElementById('invPrice').addEventListener('input',updateInvoiceTotals);renderInvoices();updateInvoiceTotals();
 }
 
