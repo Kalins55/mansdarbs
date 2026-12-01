@@ -8,6 +8,7 @@ function localDateInputValue(date=new Date()){
  return year+'-'+month+'-'+day;
 }
 const sectors=[
+{id:'furniture-transport',name:'Mēbeļu pārvadāšanas pakalpojums',jobs:['Mēbeļu pārvadāšana']},
 {id:'digital',name:'Digitālie un radošie pakalpojumi',jobs:['Influenceris / satura veidotājs','Blogeris','YouTube / video veidotājs','Straumētājs','Programmētājs','Grafiskais dizainers','Fotogrāfs','Mārketinga pakalpojumi','Tekstu autors','Konsultants']},
 {id:'repair',name:'Remonts un individuālie pakalpojumi',jobs:['Automašīnu remonts','Traktoru remonts','Sadzīves tehnikas remonts','Elektronikas remonts','Apavu / apģērbu remonts','Šūšana','Atslēdznieks','Citi meistara pakalpojumi']},
 {id:'auto',name:'Auto tirdzniecība un remonts',jobs:['Lietotu auto tirgotājs','Jaunu auto tirgotājs','Auto komisijas tirdzniecība','Auto remonts','Auto rezerves daļu tirdzniecība','Auto noma']},
@@ -33,9 +34,10 @@ const sectors=[
 ];
 
 const sectorEnglish={
-digital:'Digital and creative services',repair:'Repair and personal services',auto:'Vehicle sales and repair',agri:'Agriculture and forestry',fishing:'Fishing and aquaculture',manufacturing:'Manufacturing and crafts',construction:'Construction and building work',transport:'Transport and logistics',beauty:'Beauty and wellness',health:'Health and care',education:'Education and training',professional:'Professional and consulting services',realestate:'Real estate',retail:'Retail and e-commerce',wholesale:'Wholesale',food:'Food and catering services',accommodation:'Accommodation and tourism',admin:'Administrative and office services',cleaning:'Cleaning and grounds maintenance',finance:'Finance and insurance',arts:'Arts, entertainment and sports',other:'Other business activity'
+'furniture-transport':'Furniture transport service',digital:'Digital and creative services',repair:'Repair and personal services',auto:'Vehicle sales and repair',agri:'Agriculture and forestry',fishing:'Fishing and aquaculture',manufacturing:'Manufacturing and crafts',construction:'Construction and building work',transport:'Transport and logistics',beauty:'Beauty and wellness',health:'Health and care',education:'Education and training',professional:'Professional and consulting services',realestate:'Real estate',retail:'Retail and e-commerce',wholesale:'Wholesale',food:'Food and catering services',accommodation:'Accommodation and tourism',admin:'Administrative and office services',cleaning:'Cleaning and grounds maintenance',finance:'Finance and insurance',arts:'Arts, entertainment and sports',other:'Other business activity'
 };
 const jobEnglish={
+'Mēbeļu pārvadāšana':'Furniture transport',
 'Influenceris / satura veidotājs':'Influencer / content creator','Blogeris':'Blogger','YouTube / video veidotājs':'YouTube / video creator','Straumētājs':'Streamer','Programmētājs':'Software developer','Grafiskais dizainers':'Graphic designer','Fotogrāfs':'Photographer','Mārketinga pakalpojumi':'Marketing services','Tekstu autors':'Copywriter','Konsultants':'Consultant',
 'Automašīnu remonts':'Car repair','Traktoru remonts':'Tractor repair','Sadzīves tehnikas remonts':'Appliance repair','Elektronikas remonts':'Electronics repair','Apavu / apģērbu remonts':'Shoe / clothing repair','Šūšana':'Tailoring and sewing','Atslēdznieks':'Locksmith','Citi meistara pakalpojumi':'Other repair services',
 'Lietotu auto tirgotājs':'Used car dealer','Jaunu auto tirgotājs':'New car dealer','Auto komisijas tirdzniecība':'Car consignment sales','Auto remonts':'Car repair','Auto rezerves daļu tirdzniecība':'Auto parts sales','Auto noma':'Car rental',
