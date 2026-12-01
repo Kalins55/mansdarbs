@@ -8,7 +8,6 @@ function localDateInputValue(date=new Date()){
  return year+'-'+month+'-'+day;
 }
 const sectors=[
-{id:'furniture-transport',name:'Mēbeļu pārvadāšanas pakalpojums',jobs:['Mēbeļu pārvadāšana']},
 {id:'digital',name:'Digitālie un radošie pakalpojumi',jobs:['Influenceris / satura veidotājs','Blogeris','YouTube / video veidotājs','Straumētājs','Programmētājs','Grafiskais dizainers','Fotogrāfs','Mārketinga pakalpojumi','Tekstu autors','Konsultants']},
 {id:'repair',name:'Remonts un individuālie pakalpojumi',jobs:['Automašīnu remonts','Traktoru remonts','Sadzīves tehnikas remonts','Elektronikas remonts','Apavu / apģērbu remonts','Šūšana','Atslēdznieks','Citi meistara pakalpojumi']},
 {id:'auto',name:'Auto tirdzniecība un remonts',jobs:['Lietotu auto tirgotājs','Jaunu auto tirgotājs','Auto komisijas tirdzniecība','Auto remonts','Auto rezerves daļu tirdzniecība','Auto noma']},
@@ -16,7 +15,7 @@ const sectors=[
 {id:'fishing',name:'Zvejniecība un akvakultūra',jobs:['Zvejniecība','Zivju audzēšana','Zivju apstrāde']},
 {id:'manufacturing',name:'Ražošana un amatniecība',jobs:['Pārtikas ražošana','Mēbeļu izgatavošana','Metālapstrāde','Tekstilizstrādājumi','3D drukāšana','Cita ražošana']},
 {id:'construction',name:'Būvniecība un būvniecības darbi',jobs:['Būvdarbi','Elektriķis','Santehniķis','Apdares darbi','Jumtu darbi','Projektēšana']},
-{id:'transport',name:'Transports un loģistika',jobs:['Kravu pārvadājumi','Pasažieru pārvadājumi','Kurjers / piegāde','Transporta organizēšana','Noliktavas pakalpojumi']},
+{id:'transport',name:'Transports un loģistika',jobs:['Mēbeļu pārvadāšana','Kravu pārvadājumi','Pasažieru pārvadājumi','Kurjers / piegāde','Transporta organizēšana','Noliktavas pakalpojumi']},
 {id:'beauty',name:'Skaistumkopšana un labsajūta',jobs:['Frizieris','Manikīrs / pedikīrs','Kosmetologs','Vizāžists','Skropstu / uzacu meistars','Masieris','Tetovētājs']},
 {id:'health',name:'Veselība un aprūpe',jobs:['Veselības aprūpe','Fizioterapija','Aprūpes pakalpojumi','Uztura konsultācijas','Citi veselības pakalpojumi']},
 {id:'education',name:'Izglītība un apmācība',jobs:['Privātskolotājs','Valodu pasniedzējs','Profesionālā apmācība','Kursu veidotājs','Instruktors']},
@@ -34,7 +33,7 @@ const sectors=[
 ];
 
 const sectorEnglish={
-'furniture-transport':'Furniture transport service',digital:'Digital and creative services',repair:'Repair and personal services',auto:'Vehicle sales and repair',agri:'Agriculture and forestry',fishing:'Fishing and aquaculture',manufacturing:'Manufacturing and crafts',construction:'Construction and building work',transport:'Transport and logistics',beauty:'Beauty and wellness',health:'Health and care',education:'Education and training',professional:'Professional and consulting services',realestate:'Real estate',retail:'Retail and e-commerce',wholesale:'Wholesale',food:'Food and catering services',accommodation:'Accommodation and tourism',admin:'Administrative and office services',cleaning:'Cleaning and grounds maintenance',finance:'Finance and insurance',arts:'Arts, entertainment and sports',other:'Other business activity'
+digital:'Digital and creative services',repair:'Repair and personal services',auto:'Vehicle sales and repair',agri:'Agriculture and forestry',fishing:'Fishing and aquaculture',manufacturing:'Manufacturing and crafts',construction:'Construction and building work',transport:'Transport and logistics',beauty:'Beauty and wellness',health:'Health and care',education:'Education and training',professional:'Professional and consulting services',realestate:'Real estate',retail:'Retail and e-commerce',wholesale:'Wholesale',food:'Food and catering services',accommodation:'Accommodation and tourism',admin:'Administrative and office services',cleaning:'Cleaning and grounds maintenance',finance:'Finance and insurance',arts:'Arts, entertainment and sports',other:'Other business activity'
 };
 const jobEnglish={
 'Mēbeļu pārvadāšana':'Furniture transport',
