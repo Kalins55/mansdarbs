@@ -1032,9 +1032,13 @@ function refreshInvoiceForMode(){
  renderInvoices();
 }
 function applyInvoiceProfileSuggestion(){
-  const field=document.getElementById('invDescription');if(!field||field.value.trim())return;
+  const field=document.getElementById('invDescription');if(!field)return;
   let profile={};try{profile=JSON.parse(localStorage.getItem('mansdarbs_industry_profile_v1')||'{}')}catch(e){}
-  if(profile.job==='Mēbeļu pārvadāšana')field.value='Mēbeļu pārvadāšanas pakalpojums';
+  const previous=field.dataset.profileSuggestion||'';
+  if(previous&&field.value===previous)field.value='';
+  const suggestion=profile.job==='Mēbeļu pārvadāšana'?'Mēbeļu pārvadāšanas pakalpojums':'';
+  if(!field.value.trim()&&suggestion)field.value=suggestion;
+  field.dataset.profileSuggestion=suggestion;
  }
  function invoiceValue(id){return document.getElementById(id).value.trim()}
 function invoiceNumberNext(){
