@@ -882,13 +882,13 @@ function addInvoiceExpense(){
  const list=loadInvoiceExpenses();list.push({id:Date.now(),date,description,amount:Math.round(amount*100)/100,receiptNumber});
  try{localStorage.setItem(invoiceExpenseStorageKey(),JSON.stringify(list))}catch(e){alert(uiText('Neizdevās saglabāt izdevumu pārlūkā.','Could not save the expense in this browser.'));return}
  document.getElementById('invExpenseDescription').value='';document.getElementById('invExpenseAmount').value='';document.getElementById('invExpenseReceipt').value='';
- renderInvoiceExpenses();
+ renderInvoiceExpenses();renderRecords();
 }
 function deleteInvoiceExpense(id){
  if(!confirm(uiText('Vai dzēst šo izdevumu?','Delete this expense?')))return;
  const list=loadInvoiceExpenses().filter(x=>x.id!==id);
  try{localStorage.setItem(invoiceExpenseStorageKey(),JSON.stringify(list))}catch(e){}
- renderInvoiceExpenses();
+ renderInvoiceExpenses();renderRecords();
 }
 
 function initInvoice(){
