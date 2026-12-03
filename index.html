@@ -1167,18 +1167,21 @@ function invoiceNumberNext(){
  },0);
  return prefix+String(max+1).padStart(3,'0');
 }
+function invoiceVatAmount(net,rate){
+ return Math.round((net*rate/100+Number.EPSILON)*100)/100;
+}
 function invoiceData(){
  const qty=Number(invoiceValue('invQty')),price=Number(invoiceValue('invPrice')),vatOn=document.getElementById('invVat').checked,rate=vatOn?Number(invoiceValue('invVatRate')):0;
  if(!invoiceValue('invSeller')||!invoiceValue('invBuyer')||!invoiceValue('invDescription')){alert(uiText('Aizpildi izrakstītāja, saņēmēja un pakalpojuma/preces nosaukuma laukus.','Complete the issuer, recipient and service/product fields.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return null}
  if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){alert(uiText('Pārbaudi daudzumu un vienības cenu.','Check the quantity and unit price.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return null}
- const net=Math.round(qty*price*100)/100,vat=Math.round(net*rate)/100,total=net+vat;
+ const net=Math.round(qty*price*100)/100,vat=invoiceVatAmount(net,rate),total=net+vat;
  return {number:invoiceValue('invNumber'),date:invoiceValue('invDate'),due:invoiceValue('invDue'),seller:invoiceValue('invSeller'),reg:invoiceValue('invReg'),address:invoiceValue('invAddress'),bank:invoiceValue('invBank'),email:invoiceValue('invEmail'),buyer:invoiceValue('invBuyer'),buyerReg:invoiceValue('invBuyerReg'),buyerAddress:invoiceValue('invBuyerAddress'),description:invoiceValue('invDescription'),qty,price,net,vat,rate,total,currency:'EUR'};
 }
 function updateInvoiceTotals(){
  const vatOn=document.getElementById('invVat').checked;
  document.getElementById('vatRateField').hidden=!vatOn;
  const qty=Number(invoiceValue('invQty'))||0,price=Number(invoiceValue('invPrice'))||0,rate=vatOn?(Number(invoiceValue('invVatRate'))||0):0;
- const net=qty*price,vat=net*rate/100;
+ const net=Math.round(qty*price*100)/100,vat=invoiceVatAmount(net,rate);
  document.getElementById('invoiceTotals').textContent=document.documentElement.lang==='en'?'Subtotal excl. VAT: '+money(net)+' · VAT: '+money(vat)+' · Total: '+money(net+vat):'Summa bez PVN: '+money(net)+' · PVN: '+money(vat)+' · Kopā: '+money(net+vat);
 }
 function invoicePrintHtml(x){
