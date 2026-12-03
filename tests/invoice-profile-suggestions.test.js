@@ -41,6 +41,16 @@ function runSuggestion(profile, initialValue = '', previousSuggestion = '') {
   return field;
 }
 
+test('invoice VAT is calculated in euros and rounded to cents consistently', () => {
+  const source = extractFunction('invoiceVatAmount');
+  const vat = new Function(source + '\\nreturn invoiceVatAmount;')();
+  assert.equal(vat(100, 21), 21);
+  assert.equal(vat(19.99, 21), 4.20);
+  assert.equal(vat(100, 12), 12);
+  assert.equal(vat(99.95, 5), 5.00);
+  assert.equal(vat(100, 0), 0);
+});
+
 test('every configured industry occupation has a useful invoice suggestion', () => {
   const jobArrays = [...industry.matchAll(/jobs:\[([^\]]*)\]/g)];
   const jobs = jobArrays.flatMap(match => [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]));
