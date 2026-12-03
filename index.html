@@ -1193,12 +1193,22 @@ function runInvoicePrint(){
  applyLanguage();
  const el=document.getElementById('invoicePrint');if(!el)return;
  const parent=el.parentNode,next=el.nextSibling;
+ let restored=false;
+ const restore=()=>{
+  if(restored)return;
+  restored=true;
+  document.body.classList.remove('invoice-printing');
+  if(parent){
+   if(next&&next.parentNode===parent)parent.insertBefore(el,next);
+   else parent.appendChild(el);
+  }
+  window.removeEventListener('afterprint',restore);
+ };
  document.body.appendChild(el);
  document.body.classList.add('invoice-printing');
- const restore=()=>{document.body.classList.remove('invoice-printing');if(parent)parent.insertBefore(el,next);window.removeEventListener('afterprint',restore)};
  window.addEventListener('afterprint',restore);
- window.print();
- setTimeout(()=>{if(document.body.classList.contains('invoice-printing'))restore()},3000);
+ try{window.print()}catch(error){restore();throw error}
+ setTimeout(restore,3000);
 }
 function previewInvoice(){
  const x=invoiceData();if(!x)return;
