@@ -408,7 +408,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="field full"><strong>Pakalpojums vai prece</strong></div>
 <div class="field full"><label for="invDescription">Nosaukums / apraksts</label><input id="invDescription" maxlength="180" placeholder="Piemēram, traktora remonta pakalpojums"></div>
 <div class="field"><label for="invQty">Daudzums</label><input id="invQty" type="number" min="0.01" step="0.01" value="1"></div>
-<div class="field"><label for="invPrice">Cena par vienību (€)</label><input id="invPrice" type="number" min="0" step="0.01" placeholder="0,00"></div>
+<div class="field"><label for="invPrice">Cena par vienību (€)</label><input id="invPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
 <div class="field full"><label><input id="invVat" type="checkbox" style="width:auto;margin-right:8px" onchange="updateInvoiceTotals()">Esmu PVN maksātājs — piemērot PVN</label></div>
 <div class="field" id="vatRateField" hidden><label for="invVatRate">PVN likme (%)</label><select id="invVatRate" onchange="updateInvoiceTotals()"><option value="21">21%</option><option value="12">12%</option><option value="5">5%</option><option value="0">0%</option></select></div>
 </div>
@@ -1167,6 +1167,7 @@ function applyInvoiceProfileSuggestion(){
   field.dataset.profileSuggestion=suggestion;
 }
  function invoiceValue(id){return document.getElementById(id).value.trim()}
+function invoiceDecimal(value){const normalized=String(value??'').trim().replace(/\s/g,'').replace(',','.');return normalized===''?0:Number(normalized)}
 function invoiceNumberNext(){
  let list=[];
  try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
@@ -1183,8 +1184,8 @@ function invoiceVatAmount(net,rate){
  return Math.round((net*rate/100+Number.EPSILON)*100)/100;
 }
 function invoiceData(){
- const qty=Number(invoiceValue('invQty')),price=Number(invoiceValue('invPrice')),vatOn=document.getElementById('invVat').checked,rate=vatOn?Number(invoiceValue('invVatRate')):0;
- const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).map(row=>({description:row.querySelector('[data-expense-description]').value.trim(),amount:Number(row.querySelector('[data-expense-amount]').value)||0,receiptNumber:row.querySelector('[data-expense-receipt]').value.trim()})).filter(e=>e.description||e.amount||e.receiptNumber);
+ const qty=Number(invoiceValue('invQty')),price=invoiceDecimal(invoiceValue('invPrice')),vatOn=document.getElementById('invVat').checked,rate=vatOn?Number(invoiceValue('invVatRate')):0;
+ const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).map(row=>({description:row.querySelector('[data-expense-description]').value.trim(),amount:invoiceDecimal(row.querySelector('[data-expense-amount]').value),receiptNumber:row.querySelector('[data-expense-receipt]').value.trim()})).filter(e=>e.description||e.amount||e.receiptNumber);
  if(expenses.some(e=>!e.description||!Number.isFinite(e.amount)||e.amount<0)){alert(uiText('Pārbaudi izdevumu nosaukumus un summas.','Check expense descriptions and amounts.'));return null}
  const expenseTotal=Math.round(expenses.reduce((sum,e)=>sum+e.amount,0)*100)/100;
  if(!invoiceValue('invSeller')||!invoiceValue('invBuyer')||!invoiceValue('invDescription')){alert(uiText('Aizpildi izrakstītāja, saņēmēja un pakalpojuma/preces nosaukuma laukus.','Complete the issuer, recipient and service/product fields.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return null}
@@ -1197,7 +1198,7 @@ function updateInvoiceTotals(){
  document.getElementById('vatRateField').hidden=!vatOn;
  const qty=Number(invoiceValue('invQty'))||0,price=Number(invoiceValue('invPrice'))||0,rate=vatOn?(Number(invoiceValue('invVatRate'))||0):0;
  const serviceNet=Math.round(qty*price*100)/100;
- const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).reduce((sum,row)=>sum+(Number(row.querySelector('[data-expense-amount]').value)||0),0);
+ const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).reduce((sum,row)=>sum+(invoiceDecimal(row.querySelector('[data-expense-amount]').value)||0),0);
  const expenseTotal=Math.round(expenses*100)/100,net=Math.round((serviceNet+expenseTotal)*100)/100,vat=invoiceVatAmount(net,rate);
  const expenseLabel=document.getElementById('invoiceExpenseTotal');if(expenseLabel)expenseLabel.textContent=(document.documentElement.lang==='en'?'Expenses total: ':'Izdevumi kopā: ')+money(expenseTotal);
  document.getElementById('invoiceTotals').textContent=document.documentElement.lang==='en'?'Subtotal excl. VAT: '+money(net)+' · VAT: '+money(vat)+' · Total: '+money(net+vat):'Summa bez PVN: '+money(net)+' · PVN: '+money(vat)+' · Kopā: '+money(net+vat);
@@ -1206,7 +1207,7 @@ function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
  const root=document.getElementById('invoiceExpenseRows');if(!root)return;
  const row=document.createElement('div');row.className='invoice-expense-row';
  const labels=document.documentElement.lang==='en'?['Expense description','Amount (€)','Receipt No.','Remove']:['Izdevumu nosaukums','Summa (€)','Čeka Nr.','Noņemt'];
- row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
+ row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><input data-expense-amount type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
  row.querySelector('[data-expense-description]').value=description;row.querySelector('[data-expense-amount]').value=amount;row.querySelector('[data-expense-receipt]').value=receiptNumber;
  row.addEventListener('input',updateInvoiceTotals);root.appendChild(row);updateInvoiceTotals();
 }
