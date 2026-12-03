@@ -407,7 +407,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="field full"><label for="invBuyerAddress">Adrese</label><input id="invBuyerAddress" placeholder="Klienta adrese"></div>
 <div class="field full"><strong>Pakalpojums vai prece</strong></div>
 <div class="field full"><label for="invDescription">Nosaukums / apraksts</label><input id="invDescription" maxlength="180" placeholder="Piemēram, traktora remonta pakalpojums"></div>
-<div class="field"><label for="invQty">Daudzums</label><input id="invQty" type="number" min="0.01" step="0.01" value="1"></div>
+<div class="field"><label for="invQty">Daudzums</label><input id="invQty" type="text" inputmode="decimal" autocomplete="off" value="1" placeholder="1,00"></div>
 <div class="field"><label for="invPrice">Cena par vienību (€)</label><input id="invPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
 <div class="field full"><label><input id="invVat" type="checkbox" style="width:auto;margin-right:8px" onchange="updateInvoiceTotals()">Esmu PVN maksātājs — piemērot PVN</label></div>
 <div class="field" id="vatRateField" hidden><label for="invVatRate">PVN likme (%)</label><select id="invVatRate" onchange="updateInvoiceTotals()"><option value="21">21%</option><option value="12">12%</option><option value="5">5%</option><option value="0">0%</option></select></div>
@@ -1167,6 +1167,11 @@ function applyInvoiceProfileSuggestion(){
   field.dataset.profileSuggestion=suggestion;
 }
  function invoiceValue(id){return document.getElementById(id).value.trim()}
+function invoiceNumberValue(value){
+ const normalized=String(value??'').trim().replace(/\s/g,'').replace(',','.');
+ if(!normalized)return 0;
+ return /^\d+(\.\d{0,2})?$/.test(normalized)?Number(normalized):NaN;
+}
 function invoiceDecimal(value){const normalized=String(value??'').trim().replace(/\s/g,'').replace(',','.');return normalized===''?0:Number(normalized)}
 function invoiceNumberNext(){
  let list=[];
@@ -1196,7 +1201,7 @@ function invoiceData(){
 function updateInvoiceTotals(){
  const vatOn=document.getElementById('invVat').checked;
  document.getElementById('vatRateField').hidden=!vatOn;
- const qty=Number(invoiceValue('invQty'))||0,price=Number(invoiceValue('invPrice'))||0,rate=vatOn?(Number(invoiceValue('invVatRate'))||0):0;
+ const qty=invoiceNumberValue(invoiceValue('invQty'))||0,price=invoiceNumberValue(invoiceValue('invPrice'))||0,rate=vatOn?(Number(invoiceValue('invVatRate'))||0):0;
  const serviceNet=Math.round(qty*price*100)/100;
  const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).reduce((sum,row)=>sum+(invoiceDecimal(row.querySelector('[data-expense-amount]').value)||0),0);
  const expenseTotal=Math.round(expenses*100)/100,net=Math.round((serviceNet+expenseTotal)*100)/100,vat=invoiceVatAmount(net,rate);
