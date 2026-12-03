@@ -407,8 +407,8 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="field full"><label for="invBuyerAddress">Adrese</label><input id="invBuyerAddress" placeholder="Klienta adrese"></div>
 <div class="field full"><strong>Pakalpojums vai prece</strong></div>
 <div class="field full"><label for="invDescription">Nosaukums / apraksts</label><input id="invDescription" maxlength="180" placeholder="Piemēram, traktora remonta pakalpojums"></div>
-<div class="field"><label for="invQty">Daudzums</label><input id="invQty" type="text" inputmode="decimal" autocomplete="off" value="1" placeholder="1,00"></div>
-<div class="field"><label for="invPrice">Cena par vienību (€)</label><input id="invPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+<div class="field"><label for="invQty">Daudzums</label><input id="invQty" type="text" inputmode="text" autocomplete="off" value="1" placeholder="1,00"></div>
+<div class="field"><label for="invPrice">Cena par vienību (€)</label><input id="invPrice" type="text" inputmode="text" autocomplete="off" placeholder="0,00"></div>
 <div class="field full"><label><input id="invVat" type="checkbox" style="width:auto;margin-right:8px" onchange="updateInvoiceTotals()">Esmu PVN maksātājs — piemērot PVN</label></div>
 <div class="field" id="vatRateField" hidden><label for="invVatRate">PVN likme (%)</label><select id="invVatRate" onchange="updateInvoiceTotals()"><option value="21">21%</option><option value="12">12%</option><option value="5">5%</option><option value="0">0%</option></select></div>
 </div>
@@ -1212,7 +1212,7 @@ function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
  const root=document.getElementById('invoiceExpenseRows');if(!root)return;
  const row=document.createElement('div');row.className='invoice-expense-row';
  const labels=document.documentElement.lang==='en'?['Expense description','Amount (€)','Receipt No.','Remove']:['Izdevumu nosaukums','Summa (€)','Čeka Nr.','Noņemt'];
- row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><input data-expense-amount type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
+ row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><input data-expense-amount type="text" inputmode="text" autocomplete="off" placeholder="0,00"></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
  row.querySelector('[data-expense-description]').value=description;row.querySelector('[data-expense-amount]').value=amount;row.querySelector('[data-expense-receipt]').value=receiptNumber;
  row.addEventListener('input',updateInvoiceTotals);root.appendChild(row);updateInvoiceTotals();
 }
