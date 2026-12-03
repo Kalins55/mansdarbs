@@ -116,7 +116,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 .invoice-lines input{width:100%;min-width:0;border:1px solid #d5ded7;border-radius:8px;padding:9px}
 .invoice-lines .qty{width:72px}.invoice-lines .price{width:105px}
 .invoice-preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
-.invoice-preview h3{margin:0 0 8px}.invoice-expense-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(100px,1fr) auto;gap:8px;align-items:end;margin:10px 0}.invoice-expense-row input{width:100%;min-width:0;border:1px solid #d5ded7;border-radius:8px;padding:9px}.invoice-expenses{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.invoice-expense-row button{white-space:nowrap}@media(max-width:520px){.invoice-expense-row{grid-template-columns:1fr 1fr}.invoice-expense-row .expense-name{grid-column:1/-1}.invoice-expense-row button{grid-column:1/-1}}.invoice-saved{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px}
+.invoice-preview h3{margin:0 0 8px}.invoice-expense-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(100px,1fr) auto;gap:8px;align-items:end;margin:10px 0}.invoice-expense-row input{width:100%;min-width:0;border:1px solid #d5ded7;border-radius:8px;padding:9px}.expense-amount-control{display:flex;gap:6px;align-items:stretch}.expense-amount-control input{flex:1;min-width:0}.expense-comma-button{width:48px!important;flex:0 0 48px;padding:8px 0!important;font-size:20px!important}.invoice-expenses{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.invoice-expense-row button{white-space:nowrap}@media(max-width:520px){.invoice-expense-row{grid-template-columns:1fr 1fr}.invoice-expense-row .expense-name{grid-column:1/-1}.invoice-expense-row button{grid-column:1/-1}}.invoice-saved{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px}
 @media(max-width:680px){.invoice-grid{grid-template-columns:1fr}.invoice-grid .field.full{grid-column:auto}.invoice-lines{font-size:12px}.invoice-lines th,.invoice-lines td{padding:6px 3px}}
 @page{size:A4 portrait;margin:12mm}
 @media print{
@@ -1214,9 +1214,17 @@ function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
  const root=document.getElementById('invoiceExpenseRows');if(!root)return;
  const row=document.createElement('div');row.className='invoice-expense-row';
  const labels=document.documentElement.lang==='en'?['Expense description','Amount (€)','Receipt No.','Remove']:['Izdevumu nosaukums','Summa (€)','Čeka Nr.','Noņemt'];
- row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><input data-expense-amount type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Izdevumu summa"></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
+ row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><div class="expense-amount-control"><input data-expense-amount type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Izdevumu summa"><button class="btn secondary expense-comma-button" type="button" aria-label="Ievietot komatu" onclick="insertInvoiceExpenseComma(this)">,</button></div></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
  row.querySelector('[data-expense-description]').value=description;row.querySelector('[data-expense-amount]').value=amount;row.querySelector('[data-expense-receipt]').value=receiptNumber;
  row.addEventListener('input',updateInvoiceTotals);root.appendChild(row);updateInvoiceTotals();
+}
+function insertInvoiceExpenseComma(button){
+ const input=button.parentElement.querySelector('[data-expense-amount]');
+ if(!input||/[,.]/.test(input.value))return;
+ input.focus();
+ const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+ input.setRangeText(',',start,end,'end');
+ input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function removeInvoiceExpenseRow(button){button.closest('.invoice-expense-row').remove();updateInvoiceTotals();}
 function invoicePrintHtml(x){
