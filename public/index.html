@@ -402,6 +402,19 @@
 <button class="btn secondary" onclick="resetInvoiceForm()">Notīrīt formu</button>
 </div>
 <div id="savedInvoices" class="records"></div>
+<div class="callout" id="invoiceExpenses" style="margin-top:18px">
+  <h3 style="margin:0 0 10px">Izdevumi un čeki</h3>
+  <p class="muted">Pievieno ar darbību saistītos izdevumus un norādi čeka numuru. Tie tiek uzskaitīti atsevišķi no klientam izrakstītā rēķina.</p>
+  <div class="invoice-grid">
+   <div class="field"><label for="invExpenseDate">Datums</label><input id="invExpenseDate" type="date"></div>
+   <div class="field"><label for="invExpenseReceipt">Čeka Nr.</label><input id="invExpenseReceipt" maxlength="80" placeholder="Čeka vai kvīts numurs"></div>
+   <div class="field full"><label for="invExpenseDescription">Izdevuma apraksts</label><input id="invExpenseDescription" maxlength="180" placeholder="Piemēram, rezerves daļas"></div>
+   <div class="field"><label for="invExpenseAmount">Summa (€)</label><input id="invExpenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="actions" style="justify-content:flex-start"><button class="btn secondary" type="button" onclick="addInvoiceExpense()">+ Pievienot izdevumu</button></div>
+  <div id="invoiceExpenseList" class="records" aria-live="polite"></div>
+ </div>
+
 <p class="privacy">Pirms izsūtīšanas pārbaudi rekvizītus, darījuma aprakstu, PVN piemērošanu un citus obligātos laukus atbilstoši konkrētajam darījumam. Ja neesi PVN maksātājs, PVN neatzīmē. Šis ir vienkāršs rēķina sagatavošanas rīks, nevis grāmatvedības vai juridiskās atbilstības pārbaude.</p>
 </section>
 </div>
@@ -849,6 +862,29 @@ function resetInvoiceForm(){
  ['invSeller','invReg','invAddress','invBank','invEmail','invBuyer','invBuyerReg','invBuyerAddress','invDescription','invPrice'].forEach(id=>document.getElementById(id).value='');
  document.getElementById('invQty').value='1';document.getElementById('invVat').checked=false;updateInvoiceTotals();
 }
+
+function invoiceExpenseStorageKey(){return localStorage.getItem('mansdarbs_accounting_mode')==='zs'?'mansdarbs_invoice_expenses_zs_v1':'mansdarbs_invoice_expenses_v1'}
+function loadInvoiceExpenses(){try{return JSON.parse(localStorage.getItem(invoiceExpenseStorageKey())||'[]')}catch(e){return []}}
+function renderInvoiceExpenses(){
+ const root=document.getElementById('invoiceExpenseList');if(!root)return;
+ const list=loadInvoiceExpenses();
+ root.innerHTML=list.length?'<h4 style="margin:16px 0 6px">Pievienotie izdevumi</h4>'+list.slice().reverse().map(x=>'<div class="invoice-saved"><div><strong>'+escapeHtml(x.description)+'</strong><small class="muted" style="display:block">'+escapeHtml(x.date)+' · Čeka Nr.: '+escapeHtml(x.receiptNumber||'—')+'</small></div><div style="text-align:right"><strong>'+money(x.amount)+'</strong><div><button class="textlink" type="button" style="border:0;background:none;padding:4px;cursor:pointer;color:#a33" onclick="deleteInvoiceExpense('+Number(x.id)+')">Dzēst</button></div></div></div>').join(''):'<div class="empty">Pagaidām nav pievienotu izdevumu.</div>';
+}
+function addInvoiceExpense(){
+ const date=document.getElementById('invExpenseDate').value,description=document.getElementById('invExpenseDescription').value.trim(),amount=Number(document.getElementById('invExpenseAmount').value),receiptNumber=document.getElementById('invExpenseReceipt').value.trim();
+ if(!date||!description||!Number.isFinite(amount)||amount<=0){alert(uiText('Aizpildi datumu, aprakstu un summu, kas lielāka par 0.','Enter a date, description and an amount greater than 0.'));return}
+ const list=loadInvoiceExpenses();list.push({id:Date.now(),date,description,amount:Math.round(amount*100)/100,receiptNumber});
+ try{localStorage.setItem(invoiceExpenseStorageKey(),JSON.stringify(list))}catch(e){alert(uiText('Neizdevās saglabāt izdevumu pārlūkā.','Could not save the expense in this browser.'));return}
+ document.getElementById('invExpenseDescription').value='';document.getElementById('invExpenseAmount').value='';document.getElementById('invExpenseReceipt').value='';
+ renderInvoiceExpenses();
+}
+function deleteInvoiceExpense(id){
+ if(!confirm(uiText('Vai dzēst šo izdevumu?','Delete this expense?')))return;
+ const list=loadInvoiceExpenses().filter(x=>x.id!==id);
+ try{localStorage.setItem(invoiceExpenseStorageKey(),JSON.stringify(list))}catch(e){}
+ renderInvoiceExpenses();
+}
+
 function initInvoice(){
  const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
  document.getElementById('invDate').value=date;document.getElementById('invNumber').value=invoiceNumberNext();
@@ -858,7 +894,7 @@ function initInvoice(){
  document.getElementById('invAddress').value=seller.address||'';
  document.getElementById('invBank').value=seller.bank||'';
  document.getElementById('invEmail').value=seller.email||'';
- document.getElementById('invQty').addEventListener('input',updateInvoiceTotals);document.getElementById('invPrice').addEventListener('input',updateInvoiceTotals);renderInvoices();updateInvoiceTotals();
+ document.getElementById('invQty').addEventListener('input',updateInvoiceTotals);document.getElementById('invPrice').addEventListener('input',updateInvoiceTotals);renderInvoices();renderInvoiceExpenses();updateInvoiceTotals();
 }
 
 const today=new Date();document.getElementById('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
