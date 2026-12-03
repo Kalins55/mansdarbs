@@ -593,6 +593,12 @@ function updateRecordCategories(selected=''){
  field.innerHTML='<option value="">Bez kategorijas</option>'+options.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
  field.value=options.includes(selected)?selected:'';
 }
+function getReportRecords(){
+ const base=getRecords();
+ let expenses=[];try{expenses=JSON.parse(localStorage.getItem(invoiceExpenseStorageKey())||'[]')}catch(e){}
+ const linked=Array.isArray(expenses)?expenses.filter(x=>x&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&typeof x.date==='string').map(x=>({kind:'Izdevums',amount:Number(x.amount),date:x.date,category:'Citi izdevumi',note:(x.description||'Rēķina sadaļas izdevums')+(x.receiptNumber?' · Čeka Nr.: '+x.receiptNumber:''),source:'invoiceExpense',sourceId:x.id})): [];
+ return base.concat(linked);
+}
 function renderRecords(){
  const items=getRecords(),root=document.getElementById('records');
  const selected=document.getElementById('monthFilter')?.value||'all';
@@ -616,7 +622,7 @@ function renderRecords(){
  }).join('');
  const recordHtml=filtered.map(x=>({x,index:items.indexOf(x)})).reverse().map(({x,index})=>{
   const searchText=[x.kind,x.date,x.category,x.note].join(' ').toLocaleLowerCase('lv-LV');
-  return '<article class="record record-entry" data-search="'+escapeHtml(searchText)+'"><div class="record-main"><strong>'+escapeHtml(x.kind)+'</strong><div class="record-meta"><span>'+escapeHtml(x.date)+'</span>'+(x.category?'<span class="record-category">'+escapeHtml(x.category)+'</span>':'')+(x.note?'<span>'+escapeHtml(x.note)+'</span>':'')+'</div><div class="record-actions"><button class="textlink" style="border:0;background:none;padding:0;cursor:pointer" onclick="editRecord('+index+')">Labot</button><button class="textlink" style="border:0;background:none;padding:0;cursor:pointer;color:#a33" onclick="deleteRecord('+index+')">Dzēst</button></div></div><div class="amount">'+(x.kind==='Izdevums'?'−':'+')+money(x.amount)+'</div></article>';
+  return '<article class="record record-entry" data-search="'+escapeHtml(searchText)+'"><div class="record-main"><strong>'+escapeHtml(x.kind)+(x.source==='invoiceExpense'?' · Rēķina sadaļa':'')+'</strong><div class="record-meta"><span>'+escapeHtml(x.date)+'</span>'+(x.category?'<span class="record-category">'+escapeHtml(x.category)+'</span>':'')+(x.note?'<span>'+escapeHtml(x.note)+'</span>':'')+'</div><div class="record-actions">'+(x.source==='invoiceExpense'?'<button class="textlink" style="border:0;background:none;padding:0;cursor:pointer;color:#a33" onclick="deleteInvoiceExpense('+Number(x.sourceId)+');renderRecords()">Dzēst</button>':'<button class="textlink" style="border:0;background:none;padding:0;cursor:pointer" onclick="editRecord('+index+')">Labot</button><button class="textlink" style="border:0;background:none;padding:0;cursor:pointer;color:#a33" onclick="deleteRecord('+index+')">Dzēst</button>')+'</div></div><div class="amount">'+(x.kind==='Izdevums'?'−':'+')+money(x.amount)+'</div></article>';
  }).join('');
  const noEntries=!items.length?'<div class="empty">Pagaidām nav neviena ieraksta. Pievieno pirmo, kad esi gatavs.</div>':!filtered.length?'<div class="empty">Šajā periodā izvēlētajam veidam ierakstu nav.</div>':'';
  root.innerHTML='<div class="records-toolbar"><div class="field"><label for="monthFilter">Periods</label><select id="monthFilter" onchange="renderRecords()">'+monthOptions+'</select></div><div class="field"><label for="recordKindFilter">Ieraksta veids</label><select id="recordKindFilter" onchange="renderRecords()"><option value="all">Visi</option><option value="Ienākums" '+(selectedKind==='Ienākums'?'selected':'')+'>Ienākumi</option><option value="Izdevums" '+(selectedKind==='Izdevums'?'selected':'')+'>Izdevumi</option></select></div><div class="field"><label for="recordSearch">Meklēt ierakstos</label><input id="recordSearch" type="search" value="'+escapeHtml(search)+'" placeholder="Ieraksta meklēšana" oninput="filterRecordRows(this.value)"></div></div><div class="cards" style="margin-bottom:14px"><div class="card" style="box-shadow:none;padding:14px"><small class="muted">Ienākumi kopā</small><div class="amount">'+money(income)+'</div></div><div class="card" style="box-shadow:none;padding:14px"><small class="muted">Izdevumi kopā</small><div class="amount">'+money(expense)+'</div></div><div class="card" style="box-shadow:none;padding:14px"><small class="muted">Starpība</small><div class="amount">'+money(income-expense)+'</div></div></div><h3 style="margin:22px 0 5px">Pārskats pa mēnešiem</h3><p class="muted" style="font-size:13px;margin:0 0 8px">Kopsavilkums atbilstoši izvēlētajam periodam un ieraksta veidam.</p>'+(monthlyHtml||'<div class="empty">Vēl nav datu mēnešu pārskatam.</div>')+'<h3 style="margin:22px 0 5px">Ieraksti</h3><p class="records-toolbar-count" id="recordSearchCount"></p>'+(recordHtml||noEntries);
@@ -691,7 +697,7 @@ function deleteRecord(index){
 }
 function clearRecords(){if(!getRecords().length)return;if(confirm(uiText('Vai tiešām dzēst visus šīs ierīces demonstrācijas ierakstus?','Delete all demo entries on this device?'))){try{localStorage.removeItem(STORAGE_KEY);cancelEdit();renderRecords()}catch(e){alert(uiText('Neizdevās dzēst ierakstus pārlūka ierobežojumu dēļ.','Could not delete entries due to browser restrictions.'))}}}
 function exportCsv(){
- const items=getRecords();if(!items.length){alert(uiText('Nav ierakstu, ko eksportēt.','There are no entries to export.'));return}
+ const items=getReportRecords();if(!items.length){alert(uiText('Nav ierakstu, ko eksportēt.','There are no entries to export.'));return}
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"',en=document.documentElement.lang==='en';
  const rows=[[en?'Date':'Datums',en?'Type':'Veids',en?'Category':'Kategorija',en?'Amount (EUR)':'Summa EUR',en?'Description':'Apraksts'],...items.map(x=>[x.date,en?(x.kind==='Ienākums'?'Income':'Expense'):x.kind,x.category||'',Number(x.amount).toFixed(2),x.note||''])];
  const csv='\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n');
