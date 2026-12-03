@@ -1,3 +1,17 @@
+<!--
+Mansdarbs — atvērtības un atzinības princips
+
+"kas ticēs brīnumam, tam arī tas piepildīsies"
+
+Mansdarbs neuztver piekļuvi vai interesi par lietotnes pirmkodu
+automātiski kā apdraudējumu. Godprātīga izpēte un atbildīga
+ievainojamību atklāšana ir pelnījusi cieņu un atzinību.
+
+Šis princips nav atļauja piekļūt, izpaust vai mainīt lietotāju
+datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
+ļaunprātīgi. Par atrastām problēmām jāziņo atbildīgi.
+-->
+
 <!doctype html>
 <html lang="lv">
 <head>
@@ -19,9 +33,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mansdarbs.eu — Neieberzies uz nodokļiem.">
-<meta name="twitter:description" content="Sāc oficiāli. Vienkāršs palīgs tiem, kuri strādā paši.">
+<meta name="twitter:title" content="Mansdarbs — sāc vienkārši. Strādā oficiāli.">
+<meta name="twitter:description" content="Palīgs pašnodarbinātajiem un mazajiem pakalpojumu sniedzējiem Latvijā.">
 <meta name="twitter:image" content="https://mansdarbs.eu/social-preview.png">
+<meta name="twitter:image:alt" content="Mansdarbs.eu — Neieberzies uz nodokļiem. Sāc oficiāli.">
 <title>Mansdarbs — sāc vienkārši</title>
 <script type="application/ld+json">
 {
@@ -101,7 +116,7 @@
 .invoice-lines input{width:100%;min-width:0;border:1px solid #d5ded7;border-radius:8px;padding:9px}
 .invoice-lines .qty{width:72px}.invoice-lines .price{width:105px}
 .invoice-preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
-.invoice-preview h3{margin:0 0 8px}.invoice-saved{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px}
+.invoice-preview h3{margin:0 0 8px}.invoice-expense-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,1fr) minmax(100px,1fr) auto;gap:8px;align-items:end;margin:10px 0}.invoice-expense-row input{width:100%;min-width:0;border:1px solid #d5ded7;border-radius:8px;padding:9px}.invoice-expenses{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.invoice-expense-row button{white-space:nowrap}@media(max-width:520px){.invoice-expense-row{grid-template-columns:1fr 1fr}.invoice-expense-row .expense-name{grid-column:1/-1}.invoice-expense-row button{grid-column:1/-1}}.invoice-saved{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px}
 @media(max-width:680px){.invoice-grid{grid-template-columns:1fr}.invoice-grid .field.full{grid-column:auto}.invoice-lines{font-size:12px}.invoice-lines th,.invoice-lines td{padding:6px 3px}}
 @page{size:A4 portrait;margin:12mm}
 @media print{
@@ -339,7 +354,8 @@
 <summary>1. Pielāgo uzskaiti savai nozarei</summary>
 <div class="accounting-accordion-content">
 <p class="muted">Izvēlies savu darbības nozari, lai uzskaite nākotnē pielāgotos tavam darba veidam.</p>
-<div class="callout"><strong>Nozaru pielāgošana tiek izstrādāta.</strong><p>Šeit pakāpeniski tiks pievienotas nozaru veidnes un tām atbilstošas uzskaites iespējas. Esošie uzskaites dati netiek mainīti.</p></div>
+<div id="quickProductAccountingMount"></div>
+<div class="callout"><strong>Citas nozaru veidnes tiek izstrādātas.</strong><p>Šeit pakāpeniski tiks pievienotas nozaru veidnes un tām atbilstošas uzskaites iespējas. Esošie uzskaites dati netiek mainīti.</p></div>
 </div>
 </details>
 <details class="accounting-accordion" id="simpleAccountingSection">
@@ -350,11 +366,12 @@
 <h2>Vienkārša ienākumu un izdevumu uzskaite</h2>
 <p class="muted">Ievadi summu. Aprakstu vari atstāt tukšu. Nav jānorāda, kur, kam vai par ko saņēmi naudu.</p>
 <div class="formgrid">
-<div class="field"><label for="kind">Ieraksta veids</label><select id="kind" onchange="updateRecordCategories();updateIinWarning()"><option value="Ienākums">Ienākums</option><option value="Izdevums">Izdevums</option></select></div>
+<div class="field"><label for="kind">Ieraksta veids</label><select id="kind" onchange="updateRecordCategories();document.getElementById('vatThresholdField').hidden=this.value!=='Ienākums';if(this.value!=='Ienākums')document.getElementById('vatThreshold').checked=false;updateIinWarning()"><option value="Ienākums">Ienākums</option><option value="Izdevums">Izdevums</option></select></div>
 <div class="field"><label for="amount">Summa (€)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" oninput="updateIinWarning()" autocomplete="off"></div>
-<div class="field"><label for="date">Datums</label><input id="date" type="date"></div>
+<div class="field"><label for="date">Datums</label><input id="date" type="date" onchange="updateIinWarning()"></div>
 <div class="field"><label for="category">Kategorija (nav obligāta)</label><select id="category"><option value="">Bez kategorijas</option></select></div>
 <div class="field full"><label for="note">Apraksts (nav obligāts)</label><input id="note" type="text" maxlength="120" placeholder="Piemēram, klienta darbs vai degviela"></div>
+<div class="field full" id="vatThresholdField"><label><input id="vatThreshold" type="checkbox" style="width:auto;margin-right:8px" onchange="updateIinWarning()">Iekļaut PVN reģistrācijas sliekšņa uzskaitē</label><small class="muted">Atzīmē tikai ienākumiem no darījumiem, kurus VID ieskaita PVN slieksnī. Ne visi ienākumi tajā ietilpst.</small></div>
 </div>
 <div id="taxWarning" class="tax-warning" role="status" aria-live="polite" hidden></div>
 <div class="actions records-actions"><button class="btn primary" id="saveRecordButton" onclick="addRecord()">Pievienot ierakstu</button><button class="btn secondary hidden" id="cancelEditButton" onclick="cancelEdit()">Atcelt labošanu</button></div>
@@ -395,6 +412,7 @@
 <div class="field full"><label><input id="invVat" type="checkbox" style="width:auto;margin-right:8px" onchange="updateInvoiceTotals()">Esmu PVN maksātājs — piemērot PVN</label></div>
 <div class="field" id="vatRateField" hidden><label for="invVatRate">PVN likme (%)</label><select id="invVatRate" onchange="updateInvoiceTotals()"><option value="21">21%</option><option value="12">12%</option><option value="5">5%</option><option value="0">0%</option></select></div>
 </div>
+<div class="invoice-expenses"><strong>Izdevumi</strong><p class="muted" style="font-size:13px;margin:4px 0 10px">Pievieno materiālus, rezerves daļas, transportu vai citus ar darbu saistītus izdevumus un norādi čeka numuru.</p><div id="invoiceExpenseRows"></div><button class="btn secondary" type="button" onclick="addInvoiceExpenseRow()">+ Pievienot izdevumus</button><div class="muted" id="invoiceExpenseTotal" style="margin-top:8px">Izdevumi kopā: 0,00 €</div></div>
 <div class="empty" id="invoiceTotals">Kopā: 0,00 €</div>
 <div class="actions" style="justify-content:flex-start">
 <button class="btn primary" onclick="saveInvoice()">Saglabāt rēķinu</button>
@@ -402,19 +420,6 @@
 <button class="btn secondary" onclick="resetInvoiceForm()">Notīrīt formu</button>
 </div>
 <div id="savedInvoices" class="records"></div>
-<div class="callout" id="invoiceExpenses" style="margin-top:18px">
-  <h3 style="margin:0 0 10px">Izdevumi un čeki</h3>
-  <p class="muted">Pievieno ar darbību saistītos izdevumus un norādi čeka numuru. Tie tiek uzskaitīti atsevišķi no klientam izrakstītā rēķina.</p>
-  <div class="invoice-grid">
-   <div class="field"><label for="invExpenseDate">Datums</label><input id="invExpenseDate" type="date"></div>
-   <div class="field"><label for="invExpenseReceipt">Čeka Nr.</label><input id="invExpenseReceipt" maxlength="80" placeholder="Čeka vai kvīts numurs"></div>
-   <div class="field full"><label for="invExpenseDescription">Izdevuma apraksts</label><input id="invExpenseDescription" maxlength="180" placeholder="Piemēram, rezerves daļas"></div>
-   <div class="field"><label for="invExpenseAmount">Summa (€)</label><input id="invExpenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-  </div>
-  <div class="actions" style="justify-content:flex-start"><button class="btn secondary" type="button" onclick="addInvoiceExpense()">+ Pievienot izdevumu</button></div>
-  <div id="invoiceExpenseList" class="records" aria-live="polite"></div>
- </div>
-
 <p class="privacy">Pirms izsūtīšanas pārbaudi rekvizītus, darījuma aprakstu, PVN piemērošanu un citus obligātos laukus atbilstoši konkrētajam darījumam. Ja neesi PVN maksātājs, PVN neatzīmē. Šis ir vienkāršs rēķina sagatavošanas rīks, nevis grāmatvedības vai juridiskās atbilstības pārbaude.</p>
 </section>
 </div>
@@ -436,6 +441,9 @@
 <button type="button" class="card calculator-choice" onclick="showCalculatorPanel('iin')">
 <span class="calc-icon">€</span><span class="calc-choice-title">IIN prognoze</span><span class="calc-choice-copy">Gada ienākuma nodokļa aptuvenais aprēķins</span><span class="calc-choice-link">Atvērt aprēķinu <span aria-hidden="true">→</span></span>
 </button>
+<button type="button" class="card calculator-choice" onclick="showCalculatorPanel('regime')">
+<span class="calc-icon">↔</span><span class="calc-choice-title">Nodokļu režīmu salīdzinājums</span><span class="calc-choice-copy">Vispārējais režīms vai mikrouzņēmumu nodoklis</span><span class="calc-choice-link">Salīdzināt režīmus <span aria-hidden="true">→</span></span>
+</button>
 </div>
 <div class="callout calculator-info"><strong>Īsumā par nodokļiem</strong><p>VSAOI ir sociālās apdrošināšanas iemaksas, bet IIN ir iedzīvotāju ienākuma nodoklis. Tie ir divi atšķirīgi aprēķini. VSAOI dati pēc aprēķina tiek izmantoti arī IIN prognozē, lai nebūtu viss jāievada atkārtoti.</p></div>
 </section>
@@ -446,16 +454,39 @@
 <p class="muted">Ievadi katra mēneša peļņu — ieņēmumi mīnus ar saimniecisko darbību saistītie izdevumi. Aprēķins paredzēts vispārējā režīma pašnodarbinātajam, kuram piemēro standarta 31,07% likmi.</p>
 <div class="formgrid">
 <div class="field full"><label for="vsaoiQuarter">Ceturksnis</label><select id="vsaoiQuarter" onchange="loadVsaoiQuarter()"><option value="1">1. ceturksnis (janvāris–marts)</option><option value="2">2. ceturksnis (aprīlis–jūnijs)</option><option value="3">3. ceturksnis (jūlijs–septembris)</option><option value="4">4. ceturksnis (oktobris–decembris)</option></select><small class="muted">Katru ceturksni saglabā atsevišķi. IIN prognozē automātiski ieskaitīsies visi saglabātie ceturkšņi.</small></div>
+<div class="field full"><label for="contributionStatus">Sociālās apdrošināšanas statuss</label><select id="contributionStatus" onchange="toggleVsaoiActivity()"><option value="standard">Pašnodarbinātais — 31,07%</option><option value="pensioner">Pašnodarbinātais, kurš sasniedzis vecumu, kas dod tiesības uz vecuma pensiju — 29,36%</option></select><small class="muted">Izvēlies pensionāra likmi tikai tad, ja tev ir tiesības uz valsts vecuma pensiju (arī priekšlaicīgi). Ja neesi pārliecināts par savu statusu, atstāj standarta likmi un pārbaudi to VID.</small></div>
+<div class="field full"><label for="vsaoiActivityType">Saimnieciskās darbības ienākuma veids</label><select id="vsaoiActivityType" onchange="toggleVsaoiActivity()"><option value="ordinary">Parastā saimnieciskā darbība</option><option value="annual_special">Lauksaimnieciskā ražošana vai intelektuālais īpašums</option></select><small id="vsaoiActivityHelp" class="muted">Parastajai darbībai 10% pensiju iemaksas aprēķina katram mēnesim atsevišķi.</small><p id="vsaoiMixedWarning" class="privacy" style="display:none;margin:6px 0 0"><strong>SVARĪGI — ja ir jaukta saimnieciskā darbība:</strong> šo režīmu izmanto tikai tad, ja attiecīgajos mēnešos ienākumi ir no lauksaimnieciskās ražošanas vai intelektuālā īpašuma. Ja tajā pašā ceturksnī ir arī citi saimnieciskās darbības ienākumi, VSAOI 10% daļai jāpiemēro VID noteiktais proporcijas aprēķins. Šis kalkulators to vēl neatbalsta. Neievadi abu darbību kopējo peļņu šajā režīmā un neizmanto rezultātu maksājumam — aprēķinu pārbaudi VID EDS.</p><p id="vsaoiPensionerWarning" class="privacy" style="display:none;margin:6px 0 0">Pensionāra statusā lauksaimniecības un intelektuālā īpašuma ienākumiem var būt atšķirīgs sociālās apdrošināšanas statuss. Šo kombināciju kalkulators vēl neatbalsta — pārbaudi kārtību VID EDS.</p></div>
 <div class="field full"><label for="contributionBase">Izvēlētais VSAOI objekts mēnesī (€)</label><input id="contributionBase" type="number" min="780" step="0.01" inputmode="decimal" value="780"><small class="muted">Vismaz 780 €. Vari izvēlēties lielāku summu, ja vēlies maksāt pilno VSAOI no lielākas peļņas daļas.</small></div>
-<div class="field"><label for="profit1">1. mēneša peļņa (€)</label><input id="profit1" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-<div class="field"><label for="profit2">2. mēneša peļņa (€)</label><input id="profit2" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-<div class="field"><label for="profit3">3. mēneša peļņa (€)</label><input id="profit3" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label for="profit1">1. mēneša peļņa (€)</label><input id="profit1" type="number" min="-1000000" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label for="profit2">2. mēneša peļņa (€)</label><input id="profit2" type="number" min="-1000000" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label for="profit3">3. mēneša peļņa (€)</label><input id="profit3" type="number" min="-1000000" step="0.01" inputmode="decimal" placeholder="0,00"></div>
 </div>
 <div class="actions" style="justify-content:flex-start"><button class="btn primary" onclick="calculateVsaoi()">Aprēķināt VSAOI</button><button class="btn secondary" onclick="resetVsaoi()">Notīrīt</button></div>
 <div id="vsaoiResult" class="empty" aria-live="polite">Ievadi peļņu visiem trim ceturkšņa mēnešiem, lai redzētu orientējošo aprēķinu.</div>
-<div class="callout" style="margin-top:14px"><strong>Ja mēneša peļņa nepārsniedz 780 €</strong><p>VSAOI pensiju apdrošināšanai ir 10% no visas mēneša peļņas. Piemēram, ja peļņa ir 550 €, iemaksa ir 55 €. 550 € nav VSAOI slieksnis — tā ir 2026. gada IIN neapliekamā minimuma summa. Ja peļņa sasniedz vismaz 780 €, standarta gadījumā 31,07% maksā no izvēlētā VSAOI objekta (vismaz 780 €), bet 10% — no peļņas daļas virs šī objekta. No 2026. gada pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu par nepietiekamiem ienākumiem. <a href="https://www.vid.gov.lv/lv/saimnieciskas-darbibas-veiceji" target="_blank" rel="noopener">VID skaidrojums par VSAOI ↗</a></p></div><p class="privacy">Aprēķins ir orientējošs un neņem vērā īpašos statusus un atšķirīgas likmes; EDS aprēķins ir noteicošais.</p>
+<div class="callout" style="margin-top:14px"><strong>VSAOI aprēķina pamatprincipi</strong><p>Parastajai saimnieciskajai darbībai, ja mēneša peļņa ir zem 780 €, 10% pensiju iemaksu aprēķina no visas mēneša peļņas. Ja peļņa sasniedz vismaz 780 €, pilno VSAOI maksā no izvēlētā objekta (vismaz 780 €), bet 10% — no peļņas daļas virs šī objekta. Lauksaimniecības un intelektuālā īpašuma ienākumiem 10% daļu aprēķina par gadu atsevišķi. No 2026. gada pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu par nepietiekamiem ienākumiem. <a href="https://www.vid.gov.lv/lv/saimnieciskas-darbibas-veiceji" target="_blank" rel="noopener">VID skaidrojums par VSAOI ↗</a></p></div><p class="privacy">Aprēķins ir orientējošs. Pieejamas standarta 31,07% un vecuma pensijas tiesību gadījumā piemērojamā 29,36% likme. Lauksaimnieciskās ražošanas un intelektuālā īpašuma gada 10% kārtība ir pieejama atsevišķā režīmā. Nekustamā īpašuma apsaimniekotāja īpašais režīms un jauktu darbību proporcionālais aprēķins vēl nav iekļauts. Šādos gadījumos pārbaudi aprēķinu VID EDS. <a href="https://www.vid.gov.lv/lv/pasnodarbinata-socialas-apdrosinasanas-iemaksas" target="_blank" rel="noopener">VID skaidrojums par pašnodarbināto VSAOI ↗</a></p>
 </section>
 
+<section class="tool calculator-panel" id="regime">
+<button type="button" class="calculator-back" onclick="showCalculatorPanel('overview')">← Atpakaļ uz aprēķinu izvēli</button>
+<div class="eyebrow">Orientējošs salīdzinājums · 2026</div>
+<h2>Kurš nodokļu režīms varētu būt izdevīgāks?</h2>
+<p class="muted">Salīdzini vispārējo kārtību ar mikrouzņēmumu nodokli (MUN), izmantojot sava gada apgrozījuma, izdevumu un VSAOI datus.</p>
+<div class="formgrid">
+<div class="field full"><label for="regimeRecordYear">Uzskaites gads</label><input id="regimeRecordYear" type="number" min="2020" max="2100" step="1" value="2026"><small class="muted">Izvēlies gadu, kura ienākumus un izdevumus vēlies salīdzināt.</small></div>
+<div class="field full"><button type="button" class="btn secondary" onclick="fillRegimeFromRecords()">Aizpildīt ieņēmumus un izdevumus no uzskaites</button><small id="regimeRecordsStatus" class="muted" aria-live="polite">Tiks izmantoti šajā pārlūkā saglabātie ieraksti. Dati netiek nosūtīti serverim.</small></div>
+<div class="field"><label for="regimeTurnover">Gada apgrozījums — ieņēmumi (€)</label><input id="regimeTurnover" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Piemēram, 18000" oninput="this.dataset.synced='manual'"></div>
+<div class="field"><label for="regimeExpenses">Gada saimnieciskās darbības izdevumi (€)</label><input id="regimeExpenses" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Piemēram, 6000" oninput="this.dataset.synced='manual'"></div>
+<div class="field"><label for="regimeVsaoi">Vispārējā režīma VSAOI gadā (€)</label><input id="regimeVsaoi" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ievadi faktisko vai aprēķināto summu" oninput="this.dataset.synced='manual'"><small class="muted">Vari pārnest summu no VSAOI aprēķina. Bez šīs summas salīdzinājums nebūs pilnīgs.</small></div>
+<div class="field"><label for="regimeOtherIncome">Citi gada apliekamie ienākumi (€)</label><input id="regimeOtherIncome" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" oninput="this.dataset.synced='manual'"><small class="muted">Ienākumi, kas ietekmē kopējo progresīvo IIN likmi.</small></div>
+<div class="field"><label for="regimeAllowance">Neizmantotais neapliekamais minimums (€)</label><input id="regimeAllowance" type="number" min="0" step="0.01" inputmode="decimal" value="6600" oninput="this.dataset.synced='manual'"></div>
+<div class="field"><label for="regimeDeductions">Citi piemērojamie atvieglojumi (€)</label><input id="regimeDeductions" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" oninput="this.dataset.synced='manual'"></div>
+<div class="field full"><label for="regimeVatStatus">PVN reģistrācijas situācija</label><select id="regimeVatStatus"><option value="eligible">Neesmu vispārīgi reģistrēts PVN maksātājs un neplānoju reģistrēties</option><option value="special">Esmu reģistrēts vai plānoju reģistrēties īpašajā PVN kārtībā (PVN likuma 139.² pants)</option><option value="registered">Esmu vispārīgi reģistrēts PVN maksātājs vai plānoju reģistrēties</option><option value="unsure">Nezinu / man var būt cits īpašs PVN reģistrācijas gadījums</option></select><small class="muted">Īpašajā PVN kārtībā MUN var saglabāt tikai tad, ja izpildās VID nosacījumi, tostarp apgrozījums Latvijā nepārsniedz 50 000 € un netiek sniegti noteikti pakalpojumi citas ES valsts PVN maksātājiem. Ja neesi drošs, izvēlies “Nezinu”.</small></div>
+<div class="field full"><label><input id="regimeMinimumIinExempt" type="checkbox" style="width:auto;margin-right:8px">Šajā gadā faktiski samaksāju VSAOI par sevi/darbiniekiem vai IIN, vai man piemērojams cits VID noteiktais atbrīvojums no minimālā IIN</label><small class="muted">Neatzīmē, ja VSAOI summa iepriekšējā laukā ir tikai aprēķins, bet maksājums vēl nav veikts.</small></div>
+</div>
+<div class="actions" style="justify-content:flex-start"><button class="btn primary" onclick="compareTaxRegimes()">Salīdzināt režīmus</button><button class="btn secondary" onclick="resetTaxRegimeComparison()">Notīrīt</button></div>
+<div id="regimeResult" class="empty" aria-live="polite">Ievadi gada apgrozījumu, izdevumus un VSAOI, lai salīdzinātu aptuveno nodokļu slogu.</div>
+<p class="privacy">MUN 2026. gadā ir 25% no apgrozījuma — izdevumi šo nodokļa bāzi nesamazina. No MUN 80% novirza sociālajai apdrošināšanai, 20% — IIN. Vispārējā režīma aprēķinā izmantota tava ievadītā VSAOI summa un progresīvā IIN prognoze. Salīdzinājums neietver visas individuālās situācijas, īpašos VSAOI režīmus, zaudējumu pārnešanu vai PVN ietekmi. Tas nepārbauda automātiski tavas tiesības izvēlēties MUN. Īpašā PVN reģistrācija saskaņā ar PVN likuma 139.² pantu pati par sevi neizslēdz MUN, ja izpildās VID noteiktie papildu nosacījumi. Pirms režīma maiņas pārbaudi nosacījumus VID. <a href="https://www.vid.gov.lv/lv/mikrouznemumu-nodoklis" target="_blank" rel="noopener">VID skaidrojums par MUN ↗</a> · <a href="https://www.vid.gov.lv/lv/saimnieciskas-darbibas-veiceji" target="_blank" rel="noopener">VID skaidrojums pašnodarbinātajiem ↗</a></p>
+</section>
 <section class="tool calculator-panel" id="iin">
 <button type="button" class="calculator-back" onclick="showCalculatorPanel('overview')">← Atpakaļ uz aprēķinu izvēli</button>
 <div class="eyebrow">Orientējošs aprēķins · 2026</div>
@@ -463,7 +494,7 @@
 <p class="muted">Aprēķins parāda, cik papildu IIN varētu radīt saimnieciskā darbība, ņemot vērā arī citus tavus gada apliekamos ienākumus.</p>
 <div class="formgrid">
 <div class="field"><label for="annualProfit">Saimnieciskās darbības peļņa gadā (€)</label><input id="annualProfit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" readonly><small class="muted">Automātiski no saglabātajiem VSAOI ceturkšņiem.</small></div>
-<div class="field"><label for="annualVsaoi">VSAOI IIN prognozei (€)</label><input id="annualVsaoi" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" readonly><small class="muted">Automātiski no saglabātajiem ceturkšņu aprēķiniem. Pirms deklarācijas salīdzini ar faktiski samaksāto summu EDS.</small><small class="muted">Ievadi tikai to VSAOI summu, kas vēl nav iekļauta saimnieciskās darbības izdevumos.</small></div>
+<div class="field"><label for="annualVsaoi">VSAOI IIN prognozei (€)</label><input id="annualVsaoi" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" readonly oninput="saveManualVsaoiIin()"><small class="muted">Automātiski no saglabātajiem ceturkšņu aprēķiniem; precīzai gada deklarācijas prognozei salīdzini ar faktiski samaksāto summu EDS.</small><label style="display:block;margin-top:8px;font-weight:400"><input id="manualVsaoiIin" type="checkbox" style="width:auto;margin-right:8px" onchange="toggleManualVsaoiIin()">Ievadīt faktiski samaksāto VSAOI manuāli</label><small class="muted">Manuālajā režīmā ievadi attiecīgajā kalendāra gadā faktiski samaksāto VSAOI, arī iepriekšējā gada 4. ceturkšņa maksājumu. Neiekļauj summas, kas jau ierakstītas saimnieciskās darbības izdevumos.</small></div>
 <div class="field"><label for="otherTaxableIncome">Citi gada apliekamie ienākumi (€)</label><input id="otherTaxableIncome" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><small class="muted">Piemēram, darba alga pēc darba ņēmēja VSAOI, pirms neapliekamā minimuma un atvieglojumiem.</small></div>
 <div class="field"><label for="annualAllowance">Neapliekamais minimums gadā (€)</label><input id="annualAllowance" type="number" min="0" step="0.01" inputmode="decimal" value="6600"><small class="muted">2026. gadā līdz 6600 €. Ja tas jau izmantots citur, ievadi 0 vai neizmantoto daļu.</small></div>
 <div class="field full"><label for="otherDeductions">Citi atvieglojumi un attaisnotie izdevumi (€)</label><input id="otherDeductions" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><small class="muted">Ievadi tikai summu, ko vēlies ņemt vērā šajā aptuvenajā aprēķinā.</small></div>
@@ -488,38 +519,100 @@ function loadVsaoiQuarter(){
  try{saved=JSON.parse(localStorage.getItem(vsaoiQuarterKey(q))||'{}')}catch(e){}
  [1,2,3].forEach(i=>document.getElementById('profit'+i).value=saved.values?saved.values[i-1]??'':'');
  document.getElementById('contributionBase').value=saved.base||'780';
+ document.getElementById('contributionStatus').value=saved.status||'standard';
+ document.getElementById('vsaoiActivityType').value=saved.activityType||'ordinary';
+ toggleVsaoiActivity();
  syncIinFromVsaoi();
 }
+function toggleVsaoiActivity(){
+ const special=document.getElementById('vsaoiActivityType').value==='annual_special';
+ const en=document.documentElement.lang==='en';
+ document.getElementById('vsaoiActivityHelp').textContent=special
+  ?(en?'For agricultural production or intellectual property income, the 10% pension contribution is calculated annually from annual income minus the sum of full VSAOI bases. Negative months count in the annual result.':'Lauksaimniecības vai intelektuālā īpašuma ienākumiem 10% pensiju iemaksu aprēķina par gadu: no gada peļņas atņem gada pilno VSAOI objektu summu. Gada aprēķinā ņem vērā arī zaudējumu mēnešus.')
+  :(en?'For ordinary business activity, the 10% pension contribution is calculated separately for each month.':'Parastajai darbībai 10% pensiju iemaksas aprēķina katram mēnesim atsevišķi.');
+ document.getElementById('vsaoiMixedWarning').style.display=special?'block':'none';
+ document.getElementById('vsaoiPensionerWarning').style.display=special&&document.getElementById('contributionStatus').value==='pensioner'?'block':'none';
+}
+function saveManualVsaoiIin(){
+ if(!document.getElementById('manualVsaoiIin').checked)return;
+ const value=Number(document.getElementById('annualVsaoi').value||0);
+ if(Number.isFinite(value)&&value>=0)localStorage.setItem('mansdarbs_vsaoi_iin_manual_v1',String(value));
+}
+function toggleManualVsaoiIin(){
+ const enabled=document.getElementById('manualVsaoiIin').checked;
+ const input=document.getElementById('annualVsaoi');
+ input.readOnly=!enabled;
+ if(enabled){
+  const saved=localStorage.getItem('mansdarbs_vsaoi_iin_manual_v1');
+  if(saved!==null)input.value=saved;
+  else localStorage.setItem('mansdarbs_vsaoi_iin_manual_v1',input.value||'0');
+ }else{
+  localStorage.removeItem('mansdarbs_vsaoi_iin_manual_v1');
+  syncIinFromVsaoi();
+ }
+}
 function syncIinFromVsaoi(){
- let annualProfit=0,annualVsaoi=0;
+ let annualProfit=0,annualVsaoi=0,annualSpecialProfit=0,annualSpecialBase=0,invalidQuarters=0;
  for(let q=1;q<=4;q++){
   let saved={};
-  try{saved=JSON.parse(localStorage.getItem(vsaoiQuarterKey(q))||'{}')}catch(e){}
-  if(saved.rows){
-   annualProfit+=saved.rows.reduce((s,r)=>s+Number(r.profit||0),0);
-   annualVsaoi+=saved.rows.reduce((s,r)=>s+Number(r.total||0),0);
-  }
+  try{saved=JSON.parse(localStorage.getItem(vsaoiQuarterKey(q))||'{}')}catch(e){invalidQuarters++;continue}
+  if(!saved||!Array.isArray(saved.rows)||saved.rows.length!==3){if(saved&&Object.keys(saved).length)invalidQuarters++;continue}
+  const activityType=saved.activityType==='annual_special'?'annual_special':'ordinary';
+  const valid=saved.rows.every(r=>r&&typeof r==='object'&&
+   [r.profit,r.base,r.full,r.pension].every(value=>value!==null&&value!==''&&Number.isFinite(Number(value)))&&
+   Number(r.base)>=0&&Number(r.full)>=0&&Number(r.pension)>=0&&
+   (activityType==='annual_special'||Number(r.profit)>=0));
+  if(!valid){invalidQuarters++;continue}
+  saved.rows.forEach(r=>{
+   const profit=Number(r.profit),base=Number(r.base);
+   annualProfit+=profit;
+   if(activityType==='annual_special'){
+    annualSpecialProfit+=profit;
+    annualSpecialBase+=base;
+    annualVsaoi+=Number(r.full);
+   }else{
+    annualVsaoi+=Number(r.full)+Number(r.pension);
+   }
+  });
  }
+ const annualSpecialPensionBase=Math.round((Math.max(0,annualSpecialProfit-annualSpecialBase)+Number.EPSILON)*100)/100;
+ const annualSpecialPension=Math.round((annualSpecialPensionBase*0.10+Number.EPSILON)*100)/100;
+ annualVsaoi+=annualSpecialPension;
  document.getElementById('annualProfit').value=annualProfit.toFixed(2);
- document.getElementById('annualVsaoi').value=annualVsaoi.toFixed(2);
+ if(!document.getElementById('manualVsaoiIin').checked)document.getElementById('annualVsaoi').value=annualVsaoi.toFixed(2);
+ return {annualSpecialProfit,annualSpecialBase,annualSpecialPensionBase,annualSpecialPension,invalidQuarters};
 }
 function calculateVsaoi(){
  const values=[1,2,3].map(i=>Number(document.getElementById('profit'+i).value||0));
  const chosenBase=Number(document.getElementById('contributionBase').value||780);
- if(values.some(v=>!Number.isFinite(v)||v<0)){alert(uiText('Ievadi korektu peļņu — 0 vai lielāku summu.','Enter a valid profit amount (0 or more).'));return}
+ const status=document.getElementById('contributionStatus').value;
+ const activityType=document.getElementById('vsaoiActivityType').value;
+ const special=activityType==='annual_special';
+ const rate=status==='pensioner'?0.2936:0.3107;
+ if(special&&status==='pensioner'){alert(uiText('Pensionāra statusā lauksaimniecības un intelektuālā īpašuma ienākumiem var būt īpaši izņēmumi. Šo aprēķinu neizmanto — pārbaudi savu situāciju VID EDS.','For pensioners, agricultural and intellectual property income may have special exemptions. Do not use this calculation; verify your situation with VID EDS.'));return}
+ if(values.some(v=>!Number.isFinite(v)||(!special&&v<0))){alert(uiText('Ievadi korektu peļņu. Parastajai darbībai peļņai jābūt 0 vai lielākai; lauksaimniecības gada režīmā drīkst norādīt arī zaudējumus.','Enter valid profit. Ordinary activity must be 0 or more; the annual agricultural mode also allows losses.'));return}
  if(!Number.isFinite(chosenBase)||chosenBase<780){alert(uiText('VSAOI objektam jābūt vismaz 780 €.','The VSAOI contribution base must be at least €780.'));return}
  const rows=values.map((profit,i)=>{
   const base=profit>=780?Math.min(profit,chosenBase):0;
-  const full=base*0.3107;
-  const pension=profit>=780?(profit-base)*0.10:profit*0.10;
+  const full=Math.round((base*rate+Number.EPSILON)*100)/100;
+  const rawPension=special?0:(profit>=780?Math.max(0,profit-base)*0.10:Math.max(0,profit)*0.10);
+  const pension=Math.round((rawPension+Number.EPSILON)*100)/100;
   return {month:i+1,profit,base,full,pension,total:full+pension};
  });
- const total=rows.reduce((s,r)=>s+r.total,0);
  const quarter=document.getElementById('vsaoiQuarter').value;
- localStorage.setItem(vsaoiQuarterKey(quarter),JSON.stringify({values,base:chosenBase,rows}));
- syncIinFromVsaoi();
- const en=document.documentElement.lang==='en';const body=rows.map(r=>'<div class="record"><div><strong>'+(en?'Month ':'')+r.month+(en?'':' . mēnesis')+'</strong><small>'+(en?'Profit: ':'Peļņa: ')+money(r.profit)+' · '+(en?'VSAOI base: ':'VSAOI objekts: ')+money(r.base)+' · 31.07%: '+money(r.full)+' · 10%: '+money(r.pension)+'</small></div><div class="amount">'+money(r.total)+'</div></div>').join('');
- document.getElementById('vsaoiResult').innerHTML='<h3 style="margin:0 0 8px">'+(en?'Calculation result':'Aprēķina rezultāts')+'</h3>'+body+'<div class="record"><strong>'+(en?'Quarter total':'Kopā par ceturksni')+'</strong><strong class="amount">'+money(total)+'</strong></div><p class="privacy">'+(en?'Submit the self-employed report in VID EDS by the 17th of January (for Q4), April (for Q1), July (for Q2) and October (for Q3). VSAOI is generally due by the 23rd of the relevant month. Always confirm the exact deadline and amount in VID EDS.':'Pašnodarbinātā ziņojums EDS jāiesniedz līdz 17. datumam šajos mēnešos: janvārī (par 4. ceturksni), aprīlī (par 1. ceturksni), jūlijā (par 2. ceturksni) un oktobrī (par 3. ceturksni). VSAOI parasti jāsamaksā līdz attiecīgā mēneša 23. datumam. Precīzu termiņu un maksājamo summu vienmēr pārbaudi VID EDS.')+'</p>';
+ localStorage.setItem(vsaoiQuarterKey(quarter),JSON.stringify({values,base:chosenBase,status,activityType,rows}));
+ const annualSummary=syncIinFromVsaoi();
+ const total=rows.reduce((sum,r)=>sum+r.total,0);
+ const en=document.documentElement.lang==='en';
+ const body=rows.map(r=>'<div class="record"><div><strong>'+(en?'Month ':'')+r.month+(en?'':' . mēnesis')+'</strong><small>'+(en?'Profit: ':'Peļņa: ')+money(r.profit)+' · '+(en?'VSAOI base: ':'VSAOI objekts: ')+money(r.base)+' · '+(rate*100).toFixed(2)+'%: '+money(r.full)+(special?'':(' · 10%: '+money(r.pension)))+'</small></div><div class="amount">'+money(r.total)+'</div></div>').join('');
+ let annualNote='';
+ if(special){
+  annualNote='<div class="record"><span>'+(en?'Annual 10% pension contribution base (saved quarters only)':'Gada 10% pensiju iemaksu objekts (tikai saglabātie ceturkšņi)')+'</span><strong class="amount">'+money(annualSummary.annualSpecialPensionBase)+'</strong></div><div class="record"><span>'+(en?'Annual 10% pension contribution estimate':'Aptuvenā gada 10% pensiju iemaksa')+'</span><strong class="amount">'+money(annualSummary.annualSpecialPension)+'</strong></div><p class="privacy">'+(en?'This annual amount is provisional until all four quarters are entered. The annual 10% contribution is generally paid by 23 January of the following year.':'Gada summa ir provizoriska, kamēr nav ievadīti visi četri ceturkšņi. Gada 10% iemaksu parasti samaksā līdz nākamā gada 23. janvārim.')+'</p>';
+ }
+ if(annualSummary.invalidQuarters){
+  annualNote+='<p class="privacy"><strong>'+(en?'Warning: ':'Uzmanību: ')+'</strong>'+(en?annualSummary.invalidQuarters+' saved quarter(s) contain invalid data and were excluded from the annual total. Reopen each affected quarter, check the entered values and save the calculation again.':annualSummary.invalidQuarters+' ceturkšņa saglabātie dati ir nekorekti un netika iekļauti gada kopsummā. Atver attiecīgo ceturksni, pārbaudi ievadītās vērtības un saglabā aprēķinu vēlreiz.')+'</p>';
+ }
+ document.getElementById('vsaoiResult').innerHTML='<h3 style="margin:0 0 8px">'+(en?'Calculation result':'Aprēķina rezultāts')+'</h3>'+body+'<div class="record"><strong>'+(en?'Quarter total':'Kopā par ceturksni')+'</strong><strong class="amount">'+money(total)+'</strong></div>'+annualNote+'<p class="privacy">'+(en?'Submit the self-employed report in VID EDS by the 17th of January (for Q4), April (for Q1), July (for Q2) and October (for Q3). VSAOI is generally due by the 23rd of the relevant month. Always confirm the exact deadline and amount in VID EDS.':'Pašnodarbinātā ziņojums EDS jāiesniedz līdz 17. datumam šajos mēnešos: janvārī (par 4. ceturksni), aprīlī (par 1. ceturksni), jūlijā (par 2. ceturksni) un oktobrī (par 3. ceturksni). VSAOI parasti jāsamaksā līdz attiecīgā mēneša 23. datumam. Precīzu termiņu un maksājamo summu vienmēr pārbaudi VID EDS.')+'</p>';
 }
 function progressiveIin(amount){
  const x=Math.max(0,amount);
@@ -527,6 +620,111 @@ function progressiveIin(amount){
  const second=Math.max(0,x-105300)*0.33;
  const additional=Math.max(0,x-200000)*0.03;
  return first+second+additional;
+}
+function syncTaxRegimeInputs(){
+ const map=[['regimeVsaoi','annualVsaoi'],['regimeOtherIncome','otherTaxableIncome'],['regimeAllowance','annualAllowance'],['regimeDeductions','otherDeductions']];
+ map.forEach(([target,source])=>{
+  const el=document.getElementById(target),sourceEl=document.getElementById(source);
+  if(!el||!sourceEl)return;
+  const value=sourceEl.value;
+  if(value===''){
+   if(el.dataset.synced==='auto'){el.value='';el.dataset.synced='';}
+   return;
+  }
+  if(el.value===''||el.dataset.synced!=='manual'){el.value=value;el.dataset.synced='auto';}
+ });
+}
+function getIndustryTaxComparisonRecords(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('mansdarbs_industry_records_v1')||'[]');
+  return Array.isArray(saved)?saved.filter(item=>item&&['income','expense','refund'].includes(item.flow)&&typeof item.date==='string').map(item=>({
+   kind:item.flow==='income'?'Ienākums':item.flow==='expense'?'Izdevums':'Atmaksa',
+   amount:item.amount,date:item.date,source:'industry'
+  })):[];
+ }catch(_){return[];}
+}
+function clearRegimeRecordPrefill(){
+ let cleared=0;
+ ['regimeTurnover','regimeExpenses'].forEach(id=>{const el=document.getElementById(id);if(el&&el.dataset.synced==='records'){el.value='';el.dataset.synced='';cleared++;}});
+ return cleared>0;
+}
+function fillRegimeFromRecords(){
+ const yearField=document.getElementById('regimeRecordYear');
+ const year=Number(yearField.value);
+ const status=document.getElementById('regimeRecordsStatus');
+ if(!Number.isInteger(year)||year<2020||year>2100){status.textContent='Ievadi derīgu uzskaites gadu.';return;}
+ const baseRecords=getRecords().map(item=>({...item,source:'records'}));
+ const yearRecords=baseRecords.concat(getIndustryTaxComparisonRecords()).filter(item=>typeof item.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&Number(item.date.slice(0,4))===year);
+ if(!yearRecords.length){const cleared=clearRegimeRecordPrefill();status.textContent='Uzskaitē nav atrasts neviens ienākumu vai izdevumu ieraksts par '+year+'. gadu.'+(cleared?' Iepriekš no uzskaites pārņemtās vērtības notīrītas.':'');return;}
+ const validated=yearRecords.filter(item=>{
+  const parts=item.date.split('-').map(Number),date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+  const amount=typeof item.amount==='string'&&item.amount.trim()===''?NaN:Number(item.amount);
+  return date.getUTCFullYear()===parts[0]&&date.getUTCMonth()===parts[1]-1&&date.getUTCDate()===parts[2]&&Number.isFinite(amount)&&amount>=0;
+ }).map(item=>({...item,amount:Number(item.amount)}));
+ const records=validated.filter(item=>item.kind==='Ienākums'||item.kind==='Izdevums');
+ const refundCount=validated.filter(item=>item.kind==='Atmaksa').length;
+ const invalidCount=yearRecords.length-records.length-refundCount;
+ const refundNote=refundCount?(refundCount===1?' 1 klienta atmaksa netika automātiski iekļauta apgrozījumā. Pārbaudi sākotnējā darījuma periodu un, ja nepieciešams, koriģē apgrozījumu manuāli.':' '+refundCount+' klientu atmaksas netika automātiski iekļautas apgrozījumā. Pārbaudi sākotnējā darījuma periodu un, ja nepieciešams, koriģē apgrozījumu manuāli.') : '';
+ if(!records.length){const cleared=clearRegimeRecordPrefill();status.textContent='Atrasti '+yearRecords.length+' ieraksti par '+year+'. gadu, bet nav derīgu ienākumu vai izdevumu ierakstu.'+(invalidCount?' Izlaisti '+invalidCount+' nekorekti ieraksti — pārbaudi to datumu un summu.':'')+refundNote+(cleared?' Iepriekš no uzskaites pārņemtās vērtības notīrītas.':'');return;}
+ const totals=records.reduce((sum,item)=>{if(item.kind==='Ienākums')sum.income+=item.amount;else if(item.kind==='Izdevums')sum.expenses+=item.amount;return sum;},{income:0,expenses:0});
+ const income=document.getElementById('regimeTurnover'),expenses=document.getElementById('regimeExpenses');
+ let preserved=0;
+ if(income.dataset.synced!=='manual'){income.value=totals.income.toFixed(2);income.dataset.synced='records';}else preserved++;
+ if(expenses.dataset.synced!=='manual'){expenses.value=totals.expenses.toFixed(2);expenses.dataset.synced='records';}else preserved++;
+ const industryCount=records.filter(item=>item.source==='industry').length;
+ status.textContent='No uzskaites pārņemti '+year+'. gada dati ('+records.length+' derīgi ieraksti; nozares uzskaite: '+industryCount+'): ieņēmumi '+money(totals.income)+', izdevumi '+money(totals.expenses)+'.'+(invalidCount?' Izlaisti '+invalidCount+' nekorekti ieraksti — pārbaudi to datumu, veidu un summu.':'')+refundNote+(preserved?' Manuāli ievadītie lauki netika pārrakstīti.':'');
+}
+function resetTaxRegimeComparison(){
+ ['regimeTurnover','regimeExpenses','regimeVsaoi','regimeOtherIncome','regimeAllowance','regimeDeductions'].forEach(id=>{const el=document.getElementById(id);el.value='';if(el)el.dataset.synced='';});
+ document.getElementById('regimeAllowance').value='6600';
+ document.getElementById('regimeVatStatus').value='eligible';
+ document.getElementById('regimeMinimumIinExempt').checked=false;
+ document.getElementById('regimeResult').className='empty';
+ document.getElementById('regimeResult').textContent='Ievadi gada apgrozījumu, izdevumus un VSAOI, lai salīdzinātu aptuveno nodokļu slogu.';
+}
+function compareTaxRegimes(){
+ const read=id=>{const value=document.getElementById(id).value;return value===''?null:Number(value);};
+ const turnover=read('regimeTurnover'),expenses=read('regimeExpenses'),vsaoi=read('regimeVsaoi');
+ const other=read('regimeOtherIncome')??0,allowance=read('regimeAllowance'),deductions=read('regimeDeductions')??0;
+ const result=document.getElementById('regimeResult');
+ const vals=[turnover,expenses,vsaoi,other,allowance,deductions];
+ if(vals.some(v=>v===null||!Number.isFinite(v)||v<0)){result.className='empty';result.textContent='Pārbaudi ievadītos datus. Visām summām jābūt norādītām un tās nedrīkst būt negatīvas.';return;}
+ if(expenses>turnover){result.className='empty';result.textContent='Izdevumi ir lielāki par apgrozījumu. Pārbaudi summas — šo situāciju vienkāršotais salīdzinājums vēl neatbalsta.';return;}
+ const profit=turnover-expenses;
+ if(profit>0&&vsaoi===0){result.className='empty';result.textContent='Peļņai ir norādītas pozitīvas vērtības, bet VSAOI ir 0 €. Vispirms pārbaudi VSAOI aprēķinu vai ievadi faktiski samaksāto summu, lai salīdzinājums nebūtu maldinošs.';return;}
+ if(vsaoi>profit){result.className='empty';result.textContent='Norādītā VSAOI summa pārsniedz peļņu. Pārbaudi, vai ievadīta pareizā gada summa un vai tajā nav iekļauti citi maksājumi.';return;}
+ const taxableBusiness=Math.max(0,profit-vsaoi);
+ const totalTaxable=Math.max(0,other+taxableBusiness-Math.min(other+taxableBusiness,allowance+deductions));
+ const otherTaxable=Math.max(0,other-Math.min(other,allowance+deductions));
+ const progressiveBusiness=Math.max(0,progressiveIin(totalTaxable)-progressiveIin(otherTaxable));
+ const exempt=document.getElementById('regimeMinimumIinExempt').checked;
+ const generalIin=!exempt&&progressiveBusiness<50?50:progressiveBusiness;
+ const generalTax=vsaoi+generalIin;
+ const munTax=turnover*0.25;
+ const munSocial=munTax*0.8,munIin=munTax*0.2;
+ const generalNet=profit-generalTax,munNet=profit-munTax;
+ const difference=Math.abs(generalTax-munTax);
+ const winner=generalTax<munTax?'general':munTax<generalTax?'mun':'equal';
+ const status=document.getElementById('regimeVatStatus').value;
+ const eligible=(status==='eligible'||status==='special')&&turnover<=50000;
+ const en=document.documentElement.lang==='en';
+ const row=(label,value)=>'<div class="record"><span>'+label+'</span><strong class="amount">'+money(value)+'</strong></div>';
+ let content='<h3 style="margin:0 0 10px">Aptuvens gada salīdzinājums</h3>'+row('Apgrozījums',turnover)+row('Izdevumi',expenses)+row('Peļņa pirms nodokļiem',profit)+'<hr>'+row('Vispārējais režīms — VSAOI',vsaoi)+row('Vispārējais režīms — IIN',generalIin)+row('Vispārējais režīms — kopā',generalTax)+row('MUN 25% no apgrozījuma',munTax)+row('No MUN sociālajai apdrošināšanai (80%)',munSocial)+row('No MUN IIN daļai (20%)',munIin)+'<hr>'+row('Atlikums vispārējā režīmā',generalNet)+row('Atlikums MUN režīmā',munNet);
+ if(munTax>profit){
+  content+='<p class="privacy"><strong>Uzmanību: MUN var pārsniegt peļņu.</strong> MUN aprēķina no visa apgrozījuma, nevis peļņas. Pēc ievadītajiem izdevumiem MUN '+money(munTax)+' pārsniedz peļņu '+money(profit)+' par '+money(munTax-profit)+'. Šādā situācijā zemāka nodokļa summa pati par sevi nenozīmē, ka režīms ir finansiāli izdevīgāks.</p>';
+ }
+ if(generalTax>profit){
+  content+='<p class="privacy"><strong>Uzmanību: vispārējā režīma nodokļu summa pārsniedz norādīto peļņu.</strong> Pārbaudi, vai VSAOI un IIN ievadīti par vienu un to pašu gadu un vai citi ienākumi vai maksājumi nav sajaukti ar saimnieciskās darbības datiem.</p>';
+ }
+ if(!eligible){
+  content+='<p class="privacy"><strong>Šobrīd MUN izvēli nevar droši ieteikt.</strong> '+(turnover>50000?'Norādītais apgrozījums pārsniedz 50 000 € PVN reģistrācijas slieksni. ':'')+(status==='registered'?'Norādīta vispārīgā PVN reģistrācija vai nodoms reģistrēties. ':'Norādīta neskaidra PVN situācija. ')+'Pārbaudi tiesības un izņēmumus VID.</p>';
+ }else if(winner==='equal'){
+  content+='<p class="privacy">Aprēķinātais nodokļu slogs abos režīmos ir vienāds. Lēmumā ņem vērā arī sociālās apdrošināšanas aizsardzību un administratīvos pienākumus.</p>';
+ }else{
+  content+='<p class="privacy"><strong>'+(winner==='general'?'Pēc ievadītajiem datiem vispārējā režīma nodokļu slogs ir zemāks.':'Pēc ievadītajiem datiem MUN nodokļu slogs ir zemāks.')+'</strong> Starpība aptuveni '+money(difference)+' gadā. Tas nav automātisks ieteikums mainīt režīmu — pārbaudi atbilstību un sociālās apdrošināšanas sekas.</p>';
+ }
+ content+='<p class="privacy">MUN sociālajai apdrošināšanai novirzītā daļa ir '+money(munSocial)+'. Tā nav tieši salīdzināma ar vispārējā režīma VSAOI objektu vai nākotnes pabalstu apmēru. MUN maksā no apgrozījuma arī tad, ja izdevumi ir lieli.</p>';
+ result.className='';result.innerHTML=content;
 }
 function calculateIin(){
  const read=id=>Number(document.getElementById(id).value||0);
@@ -547,17 +745,20 @@ function calculateIin(){
  const afterTax=profit-vsaoi-businessIin;
  const en=document.documentElement.lang==='en';document.getElementById('iinResult').innerHTML='<h3 style="margin:0 0 10px">'+(en?'Your estimated annual tax':'Tava aptuvenā gada prognoze')+'</h3><div class="record"><span>'+(en?'Business profit':'Saimnieciskās darbības peļņa')+'</span><strong class="amount">'+money(profit)+'</strong></div><div class="record"><span>'+(en?'Deductible VSAOI':'Atņemamās VSAOI')+'</span><strong class="amount">− '+money(vsaoi)+'</strong></div><div class="record"><span>'+(en?'Business income included in the IIN tax base':'Saimnieciskās darbības ienākuma daļa IIN bāzē')+'</span><strong class="amount">'+money(businessTaxable)+'</strong></div><div class="record"><span>'+(en?'IIN at progressive rates':'IIN pēc kopējām progresīvajām likmēm')+'</span><strong class="amount">'+money(progressiveBusinessTax)+'</strong></div><div class="record"><span>'+(en?'€50 minimum IIN':'Minimālā IIN piemērošana')+'</span><strong class="amount">'+(minimumIinApplied?'50,00 €':(minimumIinExempt?(en?'Exemption selected':'Atbrīvojums atzīmēts'):(en?'Not required':'Nav nepieciešama')))+'</strong></div><div class="record"><strong>'+(en?'Estimated IIN on business income':'Aprēķinātais IIN no saimnieciskās darbības')+'</strong><strong class="amount">'+money(businessIin)+'</strong></div><div class="record"><strong>'+(en?'Estimated amount left after VSAOI and IIN':'Aptuveni paliek pēc VSAOI un IIN')+'</strong><strong class="amount">'+money(afterTax)+'</strong></div><p class="privacy">'+(en?'Total taxable income after entered deductions: ':'Kopējais apliekamais ienākums pēc ievadītajiem atskaitījumiem: ')+money(taxableTotal)+'. '+(en?'Total IIN on all entered income before advance payments: ':'Kopējais IIN no visiem ievadītajiem ienākumiem pirms avansa maksājumu ieskaita: ')+money(totalTax)+'. '+(en?'The €50 minimum IIN is a separate obligation and is not reduced by the tax-free allowance or other reliefs.':'Minimālais 50 € IIN ir atsevišķs pienākums un netiek samazināts ar neapliekamo minimumu vai citiem atvieglojumiem.')+'</p>';
 }
-function resetIin(){['otherTaxableIncome','otherDeductions'].forEach(id=>document.getElementById(id).value='');document.getElementById('annualAllowance').value='6600';document.getElementById('minimumIinExempt').checked=false;syncIinFromVsaoi();document.getElementById('iinResult').textContent=uiText('Ievadi citus ienākumus un atvieglojumus, lai aprēķinātu prognozi. Peļņa un VSAOI tiek pārnestas no ceturkšņu aprēķina.','Enter other income and reliefs to estimate your tax. Profit and VSAOI are carried over from the quarterly calculator.')}
-function resetVsaoi(){[1,2,3].forEach(i=>document.getElementById('profit'+i).value='');document.getElementById('contributionBase').value='780';document.getElementById('vsaoiResult').textContent=uiText('Ievadi peļņu visiem trim ceturkšņa mēnešiem, lai redzētu orientējošo aprēķinu.','Enter profit for all three months to see an estimate.')}
+function resetIin(){['otherTaxableIncome','otherDeductions'].forEach(id=>document.getElementById(id).value='');document.getElementById('annualAllowance').value='6600';document.getElementById('minimumIinExempt').checked=false;document.getElementById('manualVsaoiIin').checked=false;document.getElementById('annualVsaoi').readOnly=true;localStorage.removeItem('mansdarbs_vsaoi_iin_manual_v1');syncIinFromVsaoi();document.getElementById('iinResult').textContent=uiText('Ievadi citus ienākumus un atvieglojumus, lai aprēķinātu prognozi. Peļņa un VSAOI tiek pārnestas no ceturkšņu aprēķina.','Enter other income and reliefs to estimate your tax. Profit and VSAOI are carried over from the quarterly calculator.')}
+function resetVsaoi(){[1,2,3].forEach(i=>document.getElementById('profit'+i).value='');document.getElementById('contributionBase').value='780';document.getElementById('contributionStatus').value='standard';document.getElementById('vsaoiActivityType').value='ordinary';toggleVsaoiActivity();document.getElementById('vsaoiResult').textContent=uiText('Ievadi peļņu visiem trim ceturkšņa mēnešiem, lai redzētu orientējošo aprēķinu.','Enter profit for all three months to see an estimate.')}
 
-function initVsaoi(){loadVsaoiQuarter();syncIinFromVsaoi()}
+function initVsaoi(){const manual=localStorage.getItem('mansdarbs_vsaoi_iin_manual_v1');if(manual!==null){document.getElementById('manualVsaoiIin').checked=true;document.getElementById('annualVsaoi').readOnly=false;document.getElementById('annualVsaoi').value=manual;}loadVsaoiQuarter();syncIinFromVsaoi()}
 function showCalculatorPanel(panel){
  const overview=document.getElementById('calculatorOverview');
  const vsaoi=document.getElementById('nodokli');
  const iin=document.getElementById('iin');
+ const regime=document.getElementById('regime');
  overview.style.display=panel==='overview'?'block':'none';
  vsaoi.classList.toggle('active',panel==='vsaoi');
  iin.classList.toggle('active',panel==='iin');
+ regime.classList.toggle('active',panel==='regime');
+ if(panel==='regime')syncTaxRegimeInputs();
  if(panel!=='overview')window.scrollTo({top:0,behavior:'smooth'});
 }
 function showAccounting(){const mode=localStorage.getItem('mansdarbs_accounting_mode');showView(mode==='sia'?'sia':mode==='self'||mode==='zs'?'records':'choice')}
@@ -583,7 +784,7 @@ function showGuide(){const home=document.getElementById('homeView'),guide=docume
 function selectStartRoute(route){const resident=route!=='moving';document.getElementById('residentPath').classList.toggle('hidden',!resident);document.getElementById('movingPath').classList.toggle('hidden',resident);document.getElementById('routeResidentButton').classList.toggle('active',resident);document.getElementById('routeMovingButton').classList.toggle('active',!resident);}
 function updateBusinessChecklist(){const food=document.getElementById('startBusinessType')?.value==='food';document.getElementById('foodBusinessInfo')?.classList.toggle('hidden',!food);document.getElementById('otherBusinessInfo')?.classList.toggle('hidden',food);}
 function getRecords(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&['Ienākums','Izdevums'].includes(x.kind)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&typeof x.date==='string').map(x=>({...x,category:typeof x.category==='string'?x.category:''})):[]}catch(e){return []}}
-function saveRecords(items){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items));return true}catch(e){alert(uiText('Neizdevās saglabāt ierakstu. Pārbaudi pārlūka privātuma iestatījumus vai brīvo vietu ierīcē.','Could not save the entry. Check your browser privacy settings or available device storage.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('storage');return false}}
+function saveRecords(items){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items));document.dispatchEvent(new CustomEvent('mansdarbs:records-updated'));return true}catch(e){alert(uiText('Neizdevās saglabāt ierakstu. Pārbaudi pārlūka privātuma iestatījumus vai brīvo vietu ierīcē.','Could not save the entry. Check your browser privacy settings or available device storage.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('storage');return false}}
 function money(n){const lang=document.documentElement.lang==='en'?'en-IE':'lv-LV';return Number(n).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
 function updateRecordCategories(selected=''){
  const kind=document.getElementById('kind')?.value||'Ienākums',field=document.getElementById('category');if(!field)return;
@@ -594,10 +795,10 @@ function updateRecordCategories(selected=''){
  field.value=options.includes(selected)?selected:'';
 }
 function getReportRecords(){
- const base=getRecords();
- let expenses=[];try{expenses=JSON.parse(localStorage.getItem(invoiceExpenseStorageKey())||'[]')}catch(e){}
- const linked=Array.isArray(expenses)?expenses.filter(x=>x&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&typeof x.date==='string').map(x=>({kind:'Izdevums',amount:Number(x.amount),date:x.date,category:'Citi izdevumi',note:(x.description||'Rēķina sadaļas izdevums')+(x.receiptNumber?' · Čeka Nr.: '+x.receiptNumber:''),source:'invoiceExpense',sourceId:x.id})): [];
- return base.concat(linked);
+ const records=getRecords();
+ let invoices=[];try{invoices=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
+ const invoiceExpenses=Array.isArray(invoices)?invoices.flatMap(inv=>(Array.isArray(inv.expenses)?inv.expenses:[]).filter(e=>e&&e.description&&Number.isFinite(Number(e.amount))&&Number(e.amount)>0).map((e,i)=>({kind:'Izdevums',date:inv.date,amount:Math.round(Number(e.amount)*100)/100,category:'Rēķina izdevumi',note:e.description+(e.receiptNumber?' · Čeka Nr.: '+e.receiptNumber:'')+' · Rēķins '+(inv.number||''),source:'invoiceExpense',sourceId:String(inv.id||inv.number||'')+'-'+i}))).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')): [];
+ return records.concat(invoiceExpenses);
 }
 function renderRecords(){
  const items=getReportRecords(),root=document.getElementById('records');
@@ -622,11 +823,12 @@ function renderRecords(){
  }).join('');
  const recordHtml=filtered.map(x=>({x,index:items.indexOf(x)})).reverse().map(({x,index})=>{
   const searchText=[x.kind,x.date,x.category,x.note].join(' ').toLocaleLowerCase('lv-LV');
-  return '<article class="record record-entry" data-search="'+escapeHtml(searchText)+'"><div class="record-main"><strong>'+escapeHtml(x.kind)+(x.source==='invoiceExpense'?' · Rēķina sadaļa':'')+'</strong><div class="record-meta"><span>'+escapeHtml(x.date)+'</span>'+(x.category?'<span class="record-category">'+escapeHtml(x.category)+'</span>':'')+(x.note?'<span>'+escapeHtml(x.note)+'</span>':'')+'</div><div class="record-actions">'+(x.source==='invoiceExpense'?'<button class="textlink" style="border:0;background:none;padding:0;cursor:pointer;color:#a33" onclick="deleteInvoiceExpense('+Number(x.sourceId)+');renderRecords()">Dzēst</button>':'<button class="textlink" style="border:0;background:none;padding:0;cursor:pointer" onclick="editRecord('+index+')">Labot</button><button class="textlink" style="border:0;background:none;padding:0;cursor:pointer;color:#a33" onclick="deleteRecord('+index+')">Dzēst</button>')+'</div></div><div class="amount">'+(x.kind==='Izdevums'?'−':'+')+money(x.amount)+'</div></article>';
+  return '<article class="record record-entry" data-search="'+escapeHtml(searchText)+'"><div class="record-main"><strong>'+escapeHtml(x.kind)+'</strong><div class="record-meta"><span>'+escapeHtml(x.date)+'</span>'+(x.category?'<span class="record-category">'+escapeHtml(x.category)+'</span>':'')+(x.note?'<span>'+escapeHtml(x.note)+'</span>':'')+'</div><div class="record-actions"><button class="textlink" style="border:0;background:none;padding:0;cursor:pointer" onclick="editRecord('+index+')">Labot</button><button class="textlink" style="border:0;background:none;padding:0;cursor:pointer;color:#a33" onclick="deleteRecord('+index+')">Dzēst</button></div></div><div class="amount">'+(x.kind==='Izdevums'?'−':'+')+money(x.amount)+'</div></article>';
  }).join('');
  const noEntries=!items.length?'<div class="empty">Pagaidām nav neviena ieraksta. Pievieno pirmo, kad esi gatavs.</div>':!filtered.length?'<div class="empty">Šajā periodā izvēlētajam veidam ierakstu nav.</div>':'';
  root.innerHTML='<div class="records-toolbar"><div class="field"><label for="monthFilter">Periods</label><select id="monthFilter" onchange="renderRecords()">'+monthOptions+'</select></div><div class="field"><label for="recordKindFilter">Ieraksta veids</label><select id="recordKindFilter" onchange="renderRecords()"><option value="all">Visi</option><option value="Ienākums" '+(selectedKind==='Ienākums'?'selected':'')+'>Ienākumi</option><option value="Izdevums" '+(selectedKind==='Izdevums'?'selected':'')+'>Izdevumi</option></select></div><div class="field"><label for="recordSearch">Meklēt ierakstos</label><input id="recordSearch" type="search" value="'+escapeHtml(search)+'" placeholder="Ieraksta meklēšana" oninput="filterRecordRows(this.value)"></div></div><div class="cards" style="margin-bottom:14px"><div class="card" style="box-shadow:none;padding:14px"><small class="muted">Ienākumi kopā</small><div class="amount">'+money(income)+'</div></div><div class="card" style="box-shadow:none;padding:14px"><small class="muted">Izdevumi kopā</small><div class="amount">'+money(expense)+'</div></div><div class="card" style="box-shadow:none;padding:14px"><small class="muted">Starpība</small><div class="amount">'+money(income-expense)+'</div></div></div><h3 style="margin:22px 0 5px">Pārskats pa mēnešiem</h3><p class="muted" style="font-size:13px;margin:0 0 8px">Kopsavilkums atbilstoši izvēlētajam periodam un ieraksta veidam.</p>'+(monthlyHtml||'<div class="empty">Vēl nav datu mēnešu pārskatam.</div>')+'<h3 style="margin:22px 0 5px">Ieraksti</h3><p class="records-toolbar-count" id="recordSearchCount"></p>'+(recordHtml||noEntries);
  filterRecordRows(search);
+ updateIinWarning();
 }
 function filterRecordRows(value){
  const query=String(value||'').trim().toLocaleLowerCase('lv-LV');let visible=0;
@@ -634,59 +836,105 @@ function filterRecordRows(value){
  const counter=document.getElementById('recordSearchCount');if(counter)counter.textContent=query?('Atrasti ieraksti: '+visible):'';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getIndustryTaxRecords(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('mansdarbs_industry_records_v1')||'[]');
+  return Array.isArray(saved)?saved.filter(item=>{
+   if(!item||!['income','expense','refund'].includes(item.flow))return false;
+   const amount=typeof item.amount==='string'&&item.amount.trim()===''?NaN:Number(item.amount);
+   const parts=String(item.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+   if(!Number.isFinite(amount)||amount<=0||!parts)return false;
+   const y=Number(parts[1]),m=Number(parts[2]),d=Number(parts[3]),date=new Date(y,m-1,d);
+   return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d;
+  }).map(item=>({
+   kind:item.flow==='income'?'Ienākums':item.flow==='refund'?'Atmaksa':'Izdevums',
+   amount:Math.round(Number(item.amount)*100)/100,date:item.date,
+   vatThreshold:item.flow==='income'&&item.vatThreshold===true
+  })):[];
+ }catch(_){return[];}
+}
+function getVatThresholdSummary(items,year){
+ const total=items.reduce((sum,item)=>{
+  if(item.kind!=='Ienākums'||item.vatThreshold!==true||!item.date||item.date.slice(0,4)!==String(year))return sum;
+  const amount=Number(item.amount);
+  return sum+(Number.isFinite(amount)&&amount>0?amount:0);
+ },0);
+ const rounded=Math.round((total+Number.EPSILON)*100)/100;
+ return {total:rounded,remaining:Math.max(0,50000-rounded),level:rounded>=50000?'exceeded':rounded>=45000?'high':rounded>=40000?'notice':'none'};
+}
 function updateIinWarning(){
  const warning=document.getElementById('taxWarning');
  if(!warning)return;
  const date=document.getElementById('date').value;
- const year=date?date.slice(0,4):String(new Date().getFullYear());
- const month=date?date.slice(0,7):new Date().toISOString().slice(0,7);
- const items=getRecords();
+ const now=new Date();
+ const year=date?date.slice(0,4):String(now.getFullYear());
+ const month=date?date.slice(0,7):[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0')].join('-');
+ const baseItems=getRecords();
+ const industryItems=getIndustryTaxRecords();
+ const items=baseItems.concat(industryItems);
  const raw=document.getElementById('amount').value;
  const amount=raw===''?0:Number(raw);
  const kind=document.getElementById('kind').value;
+ const vatChecked=document.getElementById('vatThreshold')?.checked===true&&kind==='Ienākums';
  let annual=0,monthly=0;
- items.forEach((item,index)=>{
-  if(index===editingIndex)return;
+ const relevant=baseItems.filter((item,index)=>index!==editingIndex).concat(industryItems);
+ relevant.forEach(item=>{
   const value=item.kind==='Ienākums'?Number(item.amount):-Number(item.amount);
   if(item.date.slice(0,4)===year)annual+=value;
   if(item.date.slice(0,7)===month)monthly+=value;
  });
  const delta=kind==='Ienākums'?amount:-amount;
- annual+=delta;
- monthly+=delta;
- const monthlyExceeded=monthly>550;
- const annualExceeded=annual>6600;
+ annual+=delta;monthly+=delta;
+ const monthlyExceeded=monthly>550,annualExceeded=annual>6600;
+ const vatItems=relevant.concat(amount>0&&vatChecked?[{kind:'Ienākums',amount,date:date||year+'-01-01',vatThreshold:true}]:[]);
+ const vat=getVatThresholdSummary(vatItems,year);
+ const en=document.documentElement.lang==='en',messages=[];
  if(monthlyExceeded||annualExceeded){
-  warning.hidden=false;
   const reasons=[];
-  if(monthlyExceeded)reasons.push(document.documentElement.lang==='en'?'Recorded profit this month is '+money(monthly)+', above the €550 monthly reference amount.':'Šajā mēnesī uzskaitītā peļņa ir '+money(monthly)+', pārsniedzot 550 € mēneša orientieri.');
-  if(annualExceeded)reasons.push(document.documentElement.lang==='en'?'Recorded profit this year is '+money(annual)+', above the €6,600 annual reference amount.':'Šī gada uzskaitītā peļņa ir '+money(annual)+', pārsniedzot 6600 € gada orientieri.');
-  warning.innerHTML='<strong>⚠ '+(document.documentElement.lang==='en'?'Possible IIN liability — please check!':'Iespējams IIN pienākums — pievērs uzmanību!')+'</strong>'+reasons.join(' ')+'<small>'+(document.documentElement.lang==='en'?'€550 per month and €6,600 per year are reference amounts for the tax-free allowance, not automatic tax thresholds. IIN is based on total taxable income for the year, taking other income, eligible expenses, VSAOI and any unused allowance into account. Check the annual estimate under “Calculators”.':'550 € mēnesī un 6600 € gadā ir neapliekamā minimuma orientieri, nevis automātiskas nodokļa robežas. IIN nosaka pēc kopējiem gada apliekamajiem ienākumiem, ņemot vērā citus ienākumus, attaisnotos izdevumus, VSAOI un neizmantoto neapliekamo minimumu. Pārbaudi gada prognozi sadaļā “Aprēķini”.')+'</small>';
- }else{
-  warning.hidden=true;
-  warning.textContent='';
+  if(monthlyExceeded)reasons.push(en?'Recorded profit this month is '+money(monthly)+', above the €550 monthly reference amount.':'Šajā mēnesī uzskaitītā peļņa ir '+money(monthly)+', pārsniedzot 550 € mēneša orientieri.');
+  if(annualExceeded)reasons.push(en?'Recorded profit this year is '+money(annual)+', above the €6,600 annual reference amount.':'Šī gada uzskaitītā peļņa ir '+money(annual)+', pārsniedzot 6600 € gada orientieri.');
+  messages.push('<strong>⚠ '+(en?'Possible IIN liability — please check!':'Iespējams IIN pienākums — pievērs uzmanību!')+'</strong>'+reasons.join(' ')+'<small>'+(en?'€550 per month and €6,600 per year are reference amounts for the tax-free allowance, not automatic tax thresholds. IIN is based on total taxable income for the year, taking other income, eligible expenses, VSAOI and any unused allowance into account. Check the annual estimate under “Calculators”.':'550 € mēnesī un 6600 € gadā ir neapliekamā minimuma orientieri, nevis automātiskas nodokļa robežas. IIN nosaka pēc kopējiem gada apliekamajiem ienākumiem, ņemot vērā citus ienākumus, attaisnotos izdevumus, VSAOI un neizmantoto neapliekamo minimumu. Pārbaudi gada prognozi sadaļā “Aprēķini”.')+'</small>');
  }
+ if(vat.level!=='none'){
+  const pct=Math.round(vat.total/50000*100);
+  const heading=vat.level==='exceeded'?(en?'Check your VAT registration obligation now':'Pārbaudi PVN reģistrācijas pienākumu'):(vat.level==='high'?(en?'VAT registration threshold is close':'Tuvojies PVN reģistrācijas slieksnim'):(en?'VAT turnover threshold reminder':'Atgādinājums par PVN apgrozījuma slieksni'));
+  const body=en?'Marked qualifying transactions this calendar year: '+money(vat.total)+' ('+pct+'% of €50,000). '+(vat.level==='exceeded'?'The marked amount has reached or exceeded the threshold.':'Remaining to the threshold: '+money(vat.remaining)+'.'):'Šajā kalendāra gadā atzīmētie slieksnī ieskaitāmie darījumi: '+money(vat.total)+' ('+pct+'% no 50 000 €). '+(vat.level==='exceeded'?'Atzīmētais apjoms ir sasniedzis vai pārsniedzis slieksni.':'Līdz slieksnim: '+money(vat.remaining)+'.');
+  const note=en?'The €50,000 threshold is generally calculated by calendar year and includes only specified transactions. Some exempt transactions and mandatory registration cases have special rules. Verify your transaction types and current obligations with VID.':'50 000 € slieksni parasti vērtē kalendāra gadā, un tajā ieskaita tikai noteiktus darījumus. Dažiem neapliekamiem darījumiem un obligātās reģistrācijas gadījumiem ir īpaši noteikumi. Pārbaudi darījumu veidu un pienākumus VID.';
+  messages.push('<strong>⚠ '+heading+'</strong>'+body+'<small>'+note+' <a href="https://www.vid.gov.lv/lv/biezak-uzdotie-jautajumi-katalogs/pievienotas-vertibas-nodokla-jautajumi-par-registraciju-un-ipasajiem-rezimiem-esmu-pvn-maksatajs" target="_blank" rel="noopener">VID skaidrojums</a></small>');
+ }
+ warning.hidden=messages.length===0;
+ warning.innerHTML=messages.join('<div style="height:10px"></div>');
 }
 function addRecord(){
  const amount=Number(document.getElementById('amount').value),date=document.getElementById('date').value,kind=document.getElementById('kind').value,note=document.getElementById('note').value.trim(),category=document.getElementById('category').value;
- if(!Number.isFinite(amount)||amount<=0){alert(uiText('Ievadi summu, kas lielāka par 0.','Enter an amount greater than 0.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('records');return}
- if(!date){alert(uiText('Izvēlies datumu.','Choose a date.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('records');return}
- const items=getRecords(),record={kind,amount:Math.round(amount*100)/100,date,note,category};
+ if(!Number.isFinite(amount)||amount<=0||Math.round((amount+Number.EPSILON)*100)/100<=0){alert(uiText('Ievadi derīgu summu, kas pēc noapaļošanas ir vismaz 0,01 €.','Enter a valid amount of at least €0.01 after rounding.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('records');return}
+ const parts=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ const validDate=!!parts&&(()=>{const y=Number(parts[1]),m=Number(parts[2]),d=Number(parts[3]),check=new Date(y,m-1,d);return check.getFullYear()===y&&check.getMonth()===m-1&&check.getDate()===d;})();
+ if(!validDate){alert(uiText('Izvēlies derīgu datumu.','Choose a valid date.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('records');return}
+ const items=getRecords(),record={kind,amount:Math.round((amount+Number.EPSILON)*100)/100,date,note,category,vatThreshold:kind==='Ienākums'&&document.getElementById('vatThreshold').checked};
  if(editingIndex===null)items.push(record);else items[editingIndex]=record;
  if(!saveRecords(items))return;
  cancelEdit();renderRecords();
 }
 function editRecord(index){
  const item=getRecords()[index];if(!item)return;
- editingIndex=index;document.getElementById('kind').value=item.kind;updateRecordCategories(item.category||'');
- document.getElementById('amount').value=Number(item.amount).toFixed(2);updateIinWarning();
- document.getElementById('date').value=item.date;document.getElementById('note').value=item.note||'';
- document.getElementById('saveRecordButton').textContent='Saglabāt izmaiņas';document.getElementById('cancelEditButton').classList.remove('hidden');
+ editingIndex=index;
+ document.getElementById('kind').value=item.kind;
+ updateRecordCategories(item.category||'');
+ document.getElementById('vatThreshold').checked=item.vatThreshold===true&&item.kind==='Ienākums';
+ document.getElementById('vatThresholdField').hidden=item.kind!=='Ienākums';
+ document.getElementById('date').value=item.date;
+ document.getElementById('amount').value=Number(item.amount).toFixed(2);
+ document.getElementById('note').value=item.note||'';
+ // Recalculate only after the original record's date and values are restored.
+ updateIinWarning();
+ document.getElementById('saveRecordButton').textContent='Saglabāt izmaiņas';
+ document.getElementById('cancelEditButton').classList.remove('hidden');
  document.getElementById('amount').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function cancelEdit(){
  editingIndex=null;document.getElementById('amount').value='';document.getElementById('note').value='';document.getElementById('category').value='';
- updateIinWarning();document.getElementById('saveRecordButton').textContent='Pievienot ierakstu';document.getElementById('cancelEditButton').classList.add('hidden');
+ document.getElementById('vatThreshold').checked=false;document.getElementById('vatThresholdField').hidden=document.getElementById('kind').value!=='Ienākums';updateIinWarning();document.getElementById('saveRecordButton').textContent='Pievienot ierakstu';document.getElementById('cancelEditButton').classList.add('hidden');
 }
 function deleteRecord(index){
  const items=getRecords();if(!items[index])return;
@@ -699,7 +947,7 @@ function clearRecords(){if(!getRecords().length)return;if(confirm(uiText('Vai ti
 function exportCsv(){
  const items=getReportRecords();if(!items.length){alert(uiText('Nav ierakstu, ko eksportēt.','There are no entries to export.'));return}
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"',en=document.documentElement.lang==='en';
- const rows=[[en?'Date':'Datums',en?'Type':'Veids',en?'Category':'Kategorija',en?'Amount (EUR)':'Summa EUR',en?'Description':'Apraksts'],...items.map(x=>[x.date,en?(x.kind==='Ienākums'?'Income':'Expense'):x.kind,x.category||'',Number(x.amount).toFixed(2),x.note||''])];
+ const rows=[[en?'Date':'Datums',en?'Type':'Veids',en?'Category':'Kategorija',en?'Amount (EUR)':'Summa EUR',en?'Description':'Apraksts',en?'Counted in VAT threshold':'Ieskaitīts PVN slieksnī'],...items.map(x=>[x.date,en?(x.kind==='Ienākums'?'Income':'Expense'):x.kind,x.category||'',Number(x.amount).toFixed(2),x.note||'',x.vatThreshold===true?'Yes':'No'])];
  const csv='\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='mansdarbs-uzskaite.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -719,7 +967,7 @@ function importRecordsBackup(event){
    if(!Array.isArray(source)||!source.length)throw new Error('empty');
    const restored=source.map(x=>{
     if(!x||!['Ienākums','Izdevums'].includes(x.kind)||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0||typeof x.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))throw new Error('invalid');
-    return {kind:x.kind,amount:Math.round(Number(x.amount)*100)/100,date:x.date,category:typeof x.category==='string'?x.category.slice(0,80):'',note:typeof x.note==='string'?x.note.slice(0,120):''};
+    return {kind:x.kind,amount:Math.round(Number(x.amount)*100)/100,date:x.date,category:typeof x.category==='string'?x.category.slice(0,80):'',note:typeof x.note==='string'?x.note.slice(0,120):'',vatThreshold:x.kind==='Ienākums'&&x.vatThreshold===true};
    });
    if(!confirm(uiText('Atjaunot ierakstus no rezerves kopijas? Pašreizējie ieraksti tiks aizstāti.','Restore entries from this backup? Your current entries will be replaced.')))return;
    if(saveRecords(restored)){cancelEdit();renderRecords();alert(uiText('Rezerves kopija veiksmīgi atjaunota.','Backup restored successfully.'))}
@@ -786,10 +1034,134 @@ function refreshInvoiceForMode(){
  document.getElementById('invAddress').value=seller.address||'';
  document.getElementById('invBank').value=seller.bank||'';
  document.getElementById('invEmail').value=seller.email||'';
+ applyInvoiceProfileSuggestion();
  document.getElementById('invNumber').value=invoiceNumberNext();
  renderInvoices();
 }
-function invoiceValue(id){return document.getElementById(id).value.trim()}
+function applyInvoiceProfileSuggestion(){
+  const field=document.getElementById('invDescription');if(!field)return;
+  let profile={};try{profile=JSON.parse(localStorage.getItem('mansdarbs_industry_profile_v1')||'{}')}catch(e){}
+  const previous=field.dataset.profileSuggestion||'';
+  if(previous&&field.value===previous)field.value='';
+  const suggestionByJob={
+    'Influenceris / satura veidotājs':'Satura veidošanas pakalpojums',
+    'Blogeris':'Bloga satura veidošana',
+    'YouTube / video veidotājs':'Video satura veidošanas pakalpojums',
+    'Straumētājs':'Tiešraides satura veidošana',
+    'Programmētājs':'Programmēšanas pakalpojums',
+    'Grafiskais dizainers':'Grafiskā dizaina pakalpojums',
+    'Fotogrāfs':'Fotografēšanas pakalpojums',
+    'Mārketinga pakalpojumi':'Mārketinga pakalpojums',
+    'Tekstu autors':'Tekstu sagatavošanas pakalpojums',
+    'Konsultants':'Konsultāciju pakalpojums',
+    'Automašīnu remonts':'Automašīnas remonta pakalpojums',
+    'Traktoru remonts':'Traktora remonta pakalpojums',
+    'Sadzīves tehnikas remonts':'Sadzīves tehnikas remonta pakalpojums',
+    'Elektronikas remonts':'Elektronikas remonta pakalpojums',
+    'Apavu / apģērbu remonts':'Apavu un apģērbu remonta pakalpojums',
+    'Šūšana':'Šūšanas pakalpojums',
+    'Atslēdznieks':'Atslēdznieka pakalpojums',
+    'Citi meistara pakalpojumi':'Meistara pakalpojums',
+    'Lietotu auto tirgotājs':'Lietotas automašīnas pārdošana',
+    'Jaunu auto tirgotājs':'Jaunas automašīnas pārdošana',
+    'Auto komisijas tirdzniecība':'Automašīnas komisijas tirdzniecība',
+    'Auto remonts':'Automašīnas remonta pakalpojums',
+    'Auto rezerves daļu tirdzniecība':'Auto rezerves daļu pārdošana',
+    'Auto noma':'Automašīnas nomas pakalpojums',
+    'Augkopība':'Augu produkcijas realizācija',
+    'Lopkopība':'Lopkopības produkcijas realizācija',
+    'Biškopība':'Biškopības produkcijas realizācija',
+    'Mežsaimniecība':'Mežsaimniecības pakalpojums',
+    'Lauksaimniecības pakalpojumi':'Lauksaimniecības pakalpojums',
+    'Zvejniecība':'Zvejniecības produkcijas realizācija',
+    'Zivju audzēšana':'Audzētu zivju realizācija',
+    'Zivju apstrāde':'Zivju apstrādes pakalpojums',
+    'Pārtikas ražošana':'Pārtikas produktu ražošana',
+    'Mēbeļu izgatavošana':'Mēbeļu izgatavošana',
+    'Metālapstrāde':'Metālapstrādes pakalpojums',
+    'Tekstilizstrādājumi':'Tekstilizstrādājumu izgatavošana',
+    '3D drukāšana':'3D drukas pakalpojums',
+    'Cita ražošana':'Ražošanas pakalpojums',
+    'Būvdarbi':'Būvniecības pakalpojums',
+    'Elektriķis':'Elektromontāžas pakalpojums',
+    'Santehniķis':'Santehnikas pakalpojums',
+    'Apdares darbi':'Apdares darbu pakalpojums',
+    'Jumtu darbi':'Jumta darbu pakalpojums',
+    'Projektēšana':'Projektēšanas pakalpojums',
+    'Mēbeļu pārvadāšana':'Mēbeļu pārvadāšanas pakalpojums',
+    'Kravu pārvadājumi':'Kravu pārvadājumu pakalpojums',
+    'Pasažieru pārvadājumi':'Pasažieru pārvadājumu pakalpojums',
+    'Kurjers / piegāde':'Kurjera un piegādes pakalpojums',
+    'Transporta organizēšana':'Transporta organizēšanas pakalpojums',
+    'Noliktavas pakalpojumi':'Noliktavas pakalpojums',
+    'Frizieris':'Friziera pakalpojums',
+    'Manikīrs / pedikīrs':'Manikīra un pedikīra pakalpojums',
+    'Kosmetologs':'Kosmetoloģijas pakalpojums',
+    'Vizāžists':'Vizāžas pakalpojums',
+    'Skropstu / uzacu meistars':'Skropstu un uzacu kopšanas pakalpojums',
+    'Masieris':'Masāžas pakalpojums',
+    'Tetovētājs':'Tetovēšanas pakalpojums',
+    'Veselības aprūpe':'Veselības aprūpes pakalpojums',
+    'Fizioterapija':'Fizioterapijas pakalpojums',
+    'Aprūpes pakalpojumi':'Aprūpes pakalpojums',
+    'Uztura konsultācijas':'Uztura konsultāciju pakalpojums',
+    'Citi veselības pakalpojumi':'Veselības pakalpojums',
+    'Privātskolotājs':'Privātstundas',
+    'Valodu pasniedzējs':'Valodu apmācības pakalpojums',
+    'Profesionālā apmācība':'Profesionālās apmācības pakalpojums',
+    'Kursu veidotājs':'Mācību kursa izveide',
+    'Instruktors':'Instruktora pakalpojums',
+    'Grāmatvedis':'Grāmatvedības pakalpojums',
+    'Biznesa konsultants':'Biznesa konsultāciju pakalpojums',
+    'Jurists':'Juridisko konsultāciju pakalpojums',
+    'Tulks / tulkotājs':'Tulkošanas pakalpojums',
+    'Projektu vadītājs':'Projektu vadības pakalpojums',
+    'Citi profesionālie pakalpojumi':'Profesionāls pakalpojums',
+    'Nekustamā īpašuma izīrēšana':'Nekustamā īpašuma noma',
+    'Starpniecība':'Nekustamā īpašuma starpniecības pakalpojums',
+    'Pārvaldīšana':'Nekustamā īpašuma pārvaldīšanas pakalpojums',
+    'Uzturēšana':'Nekustamā īpašuma uzturēšanas pakalpojums',
+    'Veikals':'Preču pārdošana',
+    'Internetveikals':'Preču pārdošana internetā',
+    'Preču tālākpārdošana':'Preču tālākpārdošana',
+    'Tirgus tirdzniecība':'Preču tirdzniecība tirgū',
+    'Lietotu preču tirdzniecība':'Lietotu preču pārdošana',
+    'Preču vairumtirdzniecība':'Preču vairumtirdzniecība',
+    'Imports / eksports':'Importa / eksporta darījums',
+    'Izplatīšana':'Preču izplatīšanas pakalpojums',
+    'Pop-up ēdiena stends / food truck':'Ēdienu tirdzniecība',
+    'Kafejnīca / restorāns':'Ēdināšanas pakalpojums',
+    'Ēdiena piegāde':'Ēdiena piegādes pakalpojums',
+    'Konditors':'Konditorejas izstrādājumu izgatavošana',
+    'Ēdiena gatavošana pasākumiem':'Ēdināšana pasākumā',
+    'Pārtikas tirdzniecība':'Pārtikas produktu pārdošana',
+    'Viesu nams':'Izmitināšanas pakalpojums',
+    'Īstermiņa izmitināšana':'Īstermiņa izmitināšanas pakalpojums',
+    'Tūrisma pakalpojumi':'Tūrisma pakalpojums',
+    'Gidu pakalpojumi':'Gida pakalpojums',
+    'Virtuālais asistents':'Virtuālā asistenta pakalpojums',
+    'Datu ievade':'Datu ievades pakalpojums',
+    'Zvanu centra pakalpojumi':'Zvanu centra pakalpojums',
+    'Biroja atbalsts':'Biroja atbalsta pakalpojums',
+    'Telpu uzkopšana':'Telpu uzkopšanas pakalpojums',
+    'Logu mazgāšana':'Logu mazgāšanas pakalpojums',
+    'Teritoriju kopšana':'Teritoriju kopšanas pakalpojums',
+    'Specializētā tīrīšana':'Specializētās tīrīšanas pakalpojums',
+    'Finanšu konsultācijas':'Finanšu konsultāciju pakalpojums',
+    'Apdrošināšanas starpniecība':'Apdrošināšanas starpniecības pakalpojums',
+    'Citi finanšu pakalpojumi':'Finanšu pakalpojums',
+    'Mūziķis':'Muzikālais pakalpojums',
+    'Mākslinieks':'Mākslas darba izveide',
+    'Pasākumu organizēšana':'Pasākuma organizēšanas pakalpojums',
+    'Sporta treneris':'Sporta treniņu pakalpojums',
+    'Fitnesa instruktors':'Fitnesa nodarbības',
+    'Izklaides pakalpojumi':'Izklaides pakalpojums'
+  };
+  const suggestion=suggestionByJob[profile.job]||'';
+  if(!field.value.trim()&&suggestion)field.value=suggestion;
+  field.dataset.profileSuggestion=suggestion;
+}
+ function invoiceValue(id){return document.getElementById(id).value.trim()}
 function invoiceNumberNext(){
  let list=[];
  try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
@@ -802,35 +1174,65 @@ function invoiceNumberNext(){
  },0);
  return prefix+String(max+1).padStart(3,'0');
 }
+function invoiceVatAmount(net,rate){
+ return Math.round((net*rate/100+Number.EPSILON)*100)/100;
+}
 function invoiceData(){
  const qty=Number(invoiceValue('invQty')),price=Number(invoiceValue('invPrice')),vatOn=document.getElementById('invVat').checked,rate=vatOn?Number(invoiceValue('invVatRate')):0;
+ const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).map(row=>({description:row.querySelector('[data-expense-description]').value.trim(),amount:Number(row.querySelector('[data-expense-amount]').value)||0,receiptNumber:row.querySelector('[data-expense-receipt]').value.trim()})).filter(e=>e.description||e.amount||e.receiptNumber);
+ if(expenses.some(e=>!e.description||!Number.isFinite(e.amount)||e.amount<0)){alert(uiText('Pārbaudi izdevumu nosaukumus un summas.','Check expense descriptions and amounts.'));return null}
+ const expenseTotal=Math.round(expenses.reduce((sum,e)=>sum+e.amount,0)*100)/100;
  if(!invoiceValue('invSeller')||!invoiceValue('invBuyer')||!invoiceValue('invDescription')){alert(uiText('Aizpildi izrakstītāja, saņēmēja un pakalpojuma/preces nosaukuma laukus.','Complete the issuer, recipient and service/product fields.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return null}
  if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){alert(uiText('Pārbaudi daudzumu un vienības cenu.','Check the quantity and unit price.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return null}
- const net=Math.round(qty*price*100)/100,vat=Math.round(net*rate)/100,total=net+vat;
- return {number:invoiceValue('invNumber'),date:invoiceValue('invDate'),due:invoiceValue('invDue'),seller:invoiceValue('invSeller'),reg:invoiceValue('invReg'),address:invoiceValue('invAddress'),bank:invoiceValue('invBank'),email:invoiceValue('invEmail'),buyer:invoiceValue('invBuyer'),buyerReg:invoiceValue('invBuyerReg'),buyerAddress:invoiceValue('invBuyerAddress'),description:invoiceValue('invDescription'),qty,price,net,vat,rate,total,currency:'EUR'};
+ const serviceNet=Math.round(qty*price*100)/100,net=Math.round((serviceNet+expenseTotal)*100)/100,vat=invoiceVatAmount(net,rate),total=net+vat;
+ return {expenses,expenseTotal,serviceNet,number:invoiceValue('invNumber'),date:invoiceValue('invDate'),due:invoiceValue('invDue'),seller:invoiceValue('invSeller'),reg:invoiceValue('invReg'),address:invoiceValue('invAddress'),bank:invoiceValue('invBank'),email:invoiceValue('invEmail'),buyer:invoiceValue('invBuyer'),buyerReg:invoiceValue('invBuyerReg'),buyerAddress:invoiceValue('invBuyerAddress'),description:invoiceValue('invDescription'),qty,price,net,vat,rate,total,currency:'EUR'};
 }
 function updateInvoiceTotals(){
  const vatOn=document.getElementById('invVat').checked;
  document.getElementById('vatRateField').hidden=!vatOn;
  const qty=Number(invoiceValue('invQty'))||0,price=Number(invoiceValue('invPrice'))||0,rate=vatOn?(Number(invoiceValue('invVatRate'))||0):0;
- const net=qty*price,vat=net*rate/100;
+ const serviceNet=Math.round(qty*price*100)/100;
+ const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).reduce((sum,row)=>sum+(Number(row.querySelector('[data-expense-amount]').value)||0),0);
+ const expenseTotal=Math.round(expenses*100)/100,net=Math.round((serviceNet+expenseTotal)*100)/100,vat=invoiceVatAmount(net,rate);
+ const expenseLabel=document.getElementById('invoiceExpenseTotal');if(expenseLabel)expenseLabel.textContent=(document.documentElement.lang==='en'?'Expenses total: ':'Izdevumi kopā: ')+money(expenseTotal);
  document.getElementById('invoiceTotals').textContent=document.documentElement.lang==='en'?'Subtotal excl. VAT: '+money(net)+' · VAT: '+money(vat)+' · Total: '+money(net+vat):'Summa bez PVN: '+money(net)+' · PVN: '+money(vat)+' · Kopā: '+money(net+vat);
 }
+function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
+ const root=document.getElementById('invoiceExpenseRows');if(!root)return;
+ const row=document.createElement('div');row.className='invoice-expense-row';
+ const labels=document.documentElement.lang==='en'?['Expense description','Amount (€)','Receipt No.','Remove']:['Izdevumu nosaukums','Summa (€)','Čeka Nr.','Noņemt'];
+ row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
+ row.querySelector('[data-expense-description]').value=description;row.querySelector('[data-expense-amount]').value=amount;row.querySelector('[data-expense-receipt]').value=receiptNumber;
+ row.addEventListener('input',updateInvoiceTotals);root.appendChild(row);updateInvoiceTotals();
+}
+function removeInvoiceExpenseRow(button){button.closest('.invoice-expense-row').remove();updateInvoiceTotals();}
 function invoicePrintHtml(x){
  const line=(label,value)=>value?'<p><strong>'+label+':</strong> '+escapeHtml(value)+'</p>':'';
+ const expenseRows=(x.expenses||[]).map(e=>'<tr><td>'+escapeHtml(e.description)+'</td><td>—</td><td>—</td><td>'+money(e.amount)+'</td></tr>').join('');
+ const receiptRows=(x.expenses||[]).filter(e=>e.receiptNumber).map(e=>'<p>'+escapeHtml(e.description)+' — čeka Nr. '+escapeHtml(e.receiptNumber)+'</p>').join('');
  const vatSummary=x.rate>0?'<p>Summa bez PVN: <strong>'+money(x.net)+'</strong></p><p>PVN '+x.rate+'%: <strong>'+money(x.vat)+'</strong></p>':'<p>PVN netiek piemērots.</p>';
- return '<div><h1>RĒĶINS</h1><h2>'+escapeHtml(x.number)+'</h2><p>Izrakstīšanas datums: '+escapeHtml(x.date)+' · Apmaksas termiņš: '+escapeHtml(x.due||'Nav norādīts')+'</p><div style="display:flex;gap:50px;margin-top:24px"><div style="flex:1"><h3>Izrakstītājs</h3><p><strong>'+escapeHtml(x.seller)+'</strong></p>'+line('Reģ. Nr.',x.reg)+line('Adrese',x.address)+line('Kontakti',x.email)+line('IBAN',x.bank)+'</div><div style="flex:1"><h3>Saņēmējs</h3><p><strong>'+escapeHtml(x.buyer)+'</strong></p>'+line('Reģ. Nr.',x.buyerReg)+line('Adrese',x.buyerAddress)+'</div></div><table><thead><tr><th>Apraksts</th><th>Daudzums</th><th>Cena</th><th>Summa</th></tr></thead><tbody><tr><td>'+escapeHtml(x.description)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.net)+'</td></tr></tbody></table><div class="invoice-total">'+vatSummary+'<h2>Kopā apmaksai: '+money(x.total)+'</h2></div><p style="margin-top:24px">Paldies par sadarbību!</p><div class="invoice-footer">Dokuments ir sagatavots elektroniski un ir derīgs bez paraksta.</div></div>';
+ return '<div><h1>RĒĶINS</h1><h2>'+escapeHtml(x.number)+'</h2><p>Izrakstīšanas datums: '+escapeHtml(x.date)+' · Apmaksas termiņš: '+escapeHtml(x.due||'Nav norādīts')+'</p><div style="display:flex;gap:50px;margin-top:24px"><div style="flex:1"><h3>Izrakstītājs</h3><p><strong>'+escapeHtml(x.seller)+'</strong></p>'+line('Reģ. Nr.',x.reg)+line('Adrese',x.address)+line('Kontakti',x.email)+line('IBAN',x.bank)+'</div><div style="flex:1"><h3>Saņēmējs</h3><p><strong>'+escapeHtml(x.buyer)+'</strong></p>'+line('Reģ. Nr.',x.buyerReg)+line('Adrese',x.buyerAddress)+'</div></div><table><thead><tr><th>Apraksts</th><th>Daudzums</th><th>Cena</th><th>Summa</th></tr></thead><tbody><tr><td>'+escapeHtml(x.description)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.serviceNet===undefined?x.net:x.serviceNet)+'</td></tr>'+expenseRows+'</tbody></table>'+(receiptRows?'<h3>Izdevumu čeku numuri</h3>'+receiptRows:'')+'<div class="invoice-total">'+vatSummary+'<h2>Kopā apmaksai: '+money(x.total)+'</h2></div><p style="margin-top:24px">Paldies par sadarbību!</p><div class="invoice-footer">Dokuments ir sagatavots elektroniski un ir derīgs bez paraksta.</div></div>';
 }
 function runInvoicePrint(){
  applyLanguage();
  const el=document.getElementById('invoicePrint');if(!el)return;
  const parent=el.parentNode,next=el.nextSibling;
+ let restored=false;
+ const restore=()=>{
+  if(restored)return;
+  restored=true;
+  document.body.classList.remove('invoice-printing');
+  if(parent){
+   if(next&&next.parentNode===parent)parent.insertBefore(el,next);
+   else parent.appendChild(el);
+  }
+  window.removeEventListener('afterprint',restore);
+ };
  document.body.appendChild(el);
  document.body.classList.add('invoice-printing');
- const restore=()=>{document.body.classList.remove('invoice-printing');if(parent)parent.insertBefore(el,next);window.removeEventListener('afterprint',restore)};
  window.addEventListener('afterprint',restore);
- window.print();
- setTimeout(()=>{if(document.body.classList.contains('invoice-printing'))restore()},3000);
+ try{window.print()}catch(error){restore();throw error}
+ setTimeout(restore,3000);
 }
 function previewInvoice(){
  const x=invoiceData();if(!x)return;
@@ -865,32 +1267,10 @@ function deleteInvoice(id){
  renderInvoices();
 }
 function resetInvoiceForm(){
+ document.getElementById('invoiceExpenseRows').innerHTML='';
  ['invSeller','invReg','invAddress','invBank','invEmail','invBuyer','invBuyerReg','invBuyerAddress','invDescription','invPrice'].forEach(id=>document.getElementById(id).value='');
- document.getElementById('invQty').value='1';document.getElementById('invVat').checked=false;updateInvoiceTotals();
+ document.getElementById('invQty').value='1';document.getElementById('invVat').checked=false;applyInvoiceProfileSuggestion();updateInvoiceTotals();
 }
-
-function invoiceExpenseStorageKey(){return localStorage.getItem('mansdarbs_accounting_mode')==='zs'?'mansdarbs_invoice_expenses_zs_v1':'mansdarbs_invoice_expenses_v1'}
-function loadInvoiceExpenses(){try{return JSON.parse(localStorage.getItem(invoiceExpenseStorageKey())||'[]')}catch(e){return []}}
-function renderInvoiceExpenses(){
- const root=document.getElementById('invoiceExpenseList');if(!root)return;
- const list=loadInvoiceExpenses();
- root.innerHTML=list.length?'<h4 style="margin:16px 0 6px">Pievienotie izdevumi</h4>'+list.slice().reverse().map(x=>'<div class="invoice-saved"><div><strong>'+escapeHtml(x.description)+'</strong><small class="muted" style="display:block">'+escapeHtml(x.date)+' · Čeka Nr.: '+escapeHtml(x.receiptNumber||'—')+'</small></div><div style="text-align:right"><strong>'+money(x.amount)+'</strong><div><button class="textlink" type="button" style="border:0;background:none;padding:4px;cursor:pointer;color:#a33" onclick="deleteInvoiceExpense('+Number(x.id)+')">Dzēst</button></div></div></div>').join(''):'<div class="empty">Pagaidām nav pievienotu izdevumu.</div>';
-}
-function addInvoiceExpense(){
- const date=document.getElementById('invExpenseDate').value,description=document.getElementById('invExpenseDescription').value.trim(),amount=Number(document.getElementById('invExpenseAmount').value),receiptNumber=document.getElementById('invExpenseReceipt').value.trim();
- if(!date||!description||!Number.isFinite(amount)||amount<=0){alert(uiText('Aizpildi datumu, aprakstu un summu, kas lielāka par 0.','Enter a date, description and an amount greater than 0.'));return}
- const list=loadInvoiceExpenses();list.push({id:Date.now(),date,description,amount:Math.round(amount*100)/100,receiptNumber});
- try{localStorage.setItem(invoiceExpenseStorageKey(),JSON.stringify(list))}catch(e){alert(uiText('Neizdevās saglabāt izdevumu pārlūkā.','Could not save the expense in this browser.'));return}
- document.getElementById('invExpenseDescription').value='';document.getElementById('invExpenseAmount').value='';document.getElementById('invExpenseReceipt').value='';
- renderInvoiceExpenses();renderRecords();
-}
-function deleteInvoiceExpense(id){
- if(!confirm(uiText('Vai dzēst šo izdevumu?','Delete this expense?')))return;
- const list=loadInvoiceExpenses().filter(x=>x.id!==id);
- try{localStorage.setItem(invoiceExpenseStorageKey(),JSON.stringify(list))}catch(e){}
- renderInvoiceExpenses();renderRecords();
-}
-
 function initInvoice(){
  const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
  document.getElementById('invDate').value=date;document.getElementById('invNumber').value=invoiceNumberNext();
@@ -900,7 +1280,9 @@ function initInvoice(){
  document.getElementById('invAddress').value=seller.address||'';
  document.getElementById('invBank').value=seller.bank||'';
  document.getElementById('invEmail').value=seller.email||'';
- document.getElementById('invQty').addEventListener('input',updateInvoiceTotals);document.getElementById('invPrice').addEventListener('input',updateInvoiceTotals);renderInvoices();renderInvoiceExpenses();updateInvoiceTotals();
+ applyInvoiceProfileSuggestion();
+ document.addEventListener('mansdarbs:industry-profile-updated',applyInvoiceProfileSuggestion);
+ document.getElementById('invQty').addEventListener('input',updateInvoiceTotals);document.getElementById('invPrice').addEventListener('input',updateInvoiceTotals);renderInvoices();updateInvoiceTotals();
 }
 
 const today=new Date();document.getElementById('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
@@ -917,7 +1299,7 @@ siaRender();
 </script>
 <script>
 const LANGUAGE_KEY='mansdarbs_language_v1';
-const EN_TRANSLATIONS={"Kategorija (nav obligāta)":"Category (optional)","Bez kategorijas":"Uncategorised","Pakalpojums":"Service","Preču pārdošana":"Sale of goods","Cits ienākums":"Other income","Materiāli un preces":"Materials and goods","Transports":"Transport","Instrumenti un aprīkojums":"Tools and equipment","Sakari":"Communications","Telpas un komunālie":"Premises and utilities","Citi izdevumi":"Other expenses","Visi periodi":"All periods","Periods":"Period","Ieraksta veids":"Entry type","Meklēt aprakstā":"Search description","Meklēt ierakstos":"Search records","Ienākumi kopā":"Total income","Izdevumi kopā":"Total expenses","Starpība":"Difference","Pārskats pa mēnešiem":"Monthly overview","Kopsavilkums atbilstoši izvēlētajam periodam un ieraksta veidam.":"Summary for the selected period and entry type.","Ieraksti":"Entries","Visi":"All","Ienākumi":"Income","Izdevumi":"Expenses","Pagaidām nav neviena ieraksta. Pievieno pirmo, kad esi gatavs.":"No entries yet. Add your first one when you are ready.","Pievieno pirmo, kad esi gatavs.":"Add your first one when you are ready.","Ieraksta meklēšana":"Search entries","Atrasti ieraksti: ":"Entries found: ","Datu rezerves kopija":"Data backup","Atjaunot kopiju":"Restore backup","Lejupielādēt CSV":"Download CSV","Dzēst visus ierakstus":"Delete all entries","CSV paredzēts darbam izklājlapā. JSON rezerves kopija ļauj atjaunot ierakstus arī citā ierīcē.":"Use CSV in a spreadsheet. The JSON backup can restore your entries on another device.","Šajā periodā izvēlētajam veidam ierakstu nav.":"No entries for this type in the selected period.","Vēl nav datu mēnešu pārskatam.":"No monthly data yet.","Sākums":"Home","Aprēķini":"Calculators","Uzskaite":"Records","Vienkāršāks ikdienas palīgs pašnodarbinātajiem":"A simpler everyday toolkit for self-employed people","Sāc savu darbību.":"Start your own activity.","Vai sakārto jau esošo.":"We’ll organise the rest.","Neatkarīgi no tā, vai tikai plāno strādāt patstāvīgi vai jau pieņem pasūtījumus un kārto saimniecisko darbību — šeit atradīsi saprotamus skaidrojumus, aprēķinus un ikdienas uzskaites rīkus.":"Whether you are planning to work independently or already take on jobs and manage a business, you will find clear guidance, calculations and everyday tools here.","Bezmaksas sākums":"Free to get started","Bez Mansdarbs konta":"No account needed","EDS dati paliek VID":"Your EDS data stays with VID","Vēl tikai plāno sākt?":"Planning to get started?","Uzzini, kā reģistrēt saimniecisko darbību, ko ņemt vērā un kādi ir pirmie soļi.":"Learn how to register your business activity and what the first steps are.","Uzzināt, kā sākt":"Learn how to get started","Jau strādā patstāvīgi?":"Already self-employed?","Seko ienākumiem un izdevumiem, veic aprēķinus un sakārto ikdienas uzskaiti.":"Track income and expenses, calculate taxes and keep your records organised.","Atvērt uzskaiti":"Open records","Tavs ceļš līdz reģistrācijai":"Your path to registration","Reģistrācija nav jāveic Mansdarbs.":"Registration is not done through Mansdarbs.","Mansdarbs palīdz sagatavoties. Oficiālo reģistrāciju tu pats veic VID EDS sistēmā.":"Mansdarbs helps you prepare. You complete the official registration yourself in the VID EDS system.","Saproti, ko vēlies darīt":"Decide what you want to do","Padomā, kādu pakalpojumu vai darbu piedāvāsi. Šajā posmā nav jāaizpilda gara anketa un nekas nav jāiesniedz.":"Think about the service or work you want to offer. There is no long form to fill in at this stage.","Iepazīsties ar VID skaidrojumu":"Read the VID guidance","VID oficiālajā lapā ir aprakstīts, kā reģistrēt un veikt saimniecisko darbību.":"The official VID website explains how to register and carry out business activity.","Lasīt VID reģistrācijas ceļvedi ↗":"Read the VID registration guide ↗","Reģistrējies VID EDS":"Register with VID EDS","Atver VID EDS un veic reģistrāciju oficiālajā sistēmā. Mansdarbs neprasa un neglabā tavu EDS paroli vai piekļuves datus.":"Open VID EDS and complete your registration. Mansdarbs does not ask for or store your EDS password or login details.","Atvērt VID EDS ↗":"Open VID EDS ↗","Atgriezies, kad esi gatavs":"Come back when you are ready","Vari izmantot Mansdarbs ienākumu un izdevumu uzskaitei, pārskatiem un citiem ikdienas rīkiem. Kontu sākumā veidot nav nepieciešams.":"Use Mansdarbs to track income and expenses and access everyday tools. No account is needed to get started.","Izmēģināt uzskaiti →":"Try the records tool →","Tev nav jāizlemj viss uzreiz.":"You do not have to decide everything right away.","Vēlos sākt strādāt oficiāli":"I want to work legally","Vēlos saprast, kā reģistrēt saimniecisko darbību un kas jādara vispirms.":"I want to understand how to register my business activity and what to do first.","Iepriekš minētie soļi palīdzēs saprast, ar ko sākt.":"The steps above will help you understand where to begin.","Pašnodarbinātais":"Self-employed","Mainīt":"Change","SIA uzskaite":"Company records","Ienākumi bez PVN":"Income excluding VAT","Izdevumi bez PVN":"Expenses excluding VAT","Reģistrēt darījumu":"Record a transaction","Darījuma veids":"Transaction type","Pārdošana / ieņēmumi":"Sale / income","Pirkums / izdevumi":"Purchase / expense","Datums":"Date","Darījuma apraksts":"Transaction description","Summa bez PVN (€)":"Amount excluding VAT (€)","PVN likme":"VAT rate","Izdevumu konts":"Expense account","Pievienot darījumu":"Add transaction","Uzskaite · sākuma izvēle":"Records · initial choice","Kādu darbības veidu vēlies uzskaitīt?":"Which type of activity would you like to track?","Bezmaksas rīks · bez konta":"Free tool · no account required","Vienkārša ienākumu un izdevumu uzskaite":"Simple income and expense tracking","Ieraksta veids":"Entry type","Ienākums":"Income","Izdevums":"Expense","Summa (€)":"Amount (€)","Apraksts (nav obligāts)":"Description (optional)","Pievienot ierakstu":"Add entry","Atcelt labošanu":"Cancel edit","Notīrīt uzskaiti":"Clear records","Lejupielādēt uzskaiti":"Download records","Rēķina izveide":"Create an invoice","Rēķina numurs":"Invoice number","Izrakstīšanas datums":"Issue date","Apmaksas termiņš":"Payment due date","Valūta":"Currency","Rēķina izrakstītājs":"Invoice issuer","Vārds, uzvārds / uzņēmums":"Full name / company","Reģistrācijas numurs (ja attiecas)":"Registration number (if applicable)","Adrese":"Address","Bankas konts (IBAN)":"Bank account (IBAN)","E-pasts / tālrunis":"Email / phone","Rēķina saņēmējs":"Invoice recipient","Pakalpojums vai prece":"Service or product","Nosaukums / apraksts":"Name / description","Daudzums":"Quantity","Cena par vienību (€)":"Price per unit (€)","Esmu PVN maksātājs — piemērot PVN":"I am VAT-registered — apply VAT","PVN likme (%)":"VAT rate (%)","Saglabāt rēķinu":"Save invoice","Priekšskatīt / drukāt":"Preview / print","Notīrīt formu":"Clear form","Nodokļu palīgs · 2026":"Tax assistant · 2026","Ko vēlies aprēķināt?":"What would you like to calculate?","VSAOI aprēķins":"Social contributions (VSAOI)","IIN prognoze":"Personal income tax estimate","Atvērt aprēķinu":"Open calculator","Īsumā par nodokļiem":"A brief guide to taxes","Ceturksnis":"Quarter","Aprēķināt VSAOI":"Calculate VSAOI","Notīrīt":"Clear","Aprēķināt IIN":"Calculate IIN","Galvenā navigācija":"Main navigation","Vienkāršākai saimnieciskajai darbībai Latvijā":"Business made simpler in Latvia","Izvēlies, ar ko sākt":"Choose where to start","Uzņēmumu grāmatvedība · SIA":"Company bookkeeping · SIA","Sāc uzskaiti uzreiz. Uzņēmuma nosaukumu, reģistrācijas numuru, adresi un citus rekvizītus ievadīsi tikai tad, kad tie būs vajadzīgi, piemēram, izrakstot pirmo rēķinu.":"Start tracking straight away. Add your company name, registration number, address and other details only when you need them, for example when issuing your first invoice.","Uzņēmuma rekvizīti vēl nav ievadīti. Tie nav nepieciešami, lai sāktu uzskaiti.":"Company details have not been added yet. You can start tracking without them.","Rezultāts pirms nodokļiem":"Profit before tax","PVN starpība":"VAT balance","Ievadītā summa ir bez PVN. PVN likmi izvēlies atbilstoši konkrētajam darījumam.":"Enter the amount excluding VAT. Choose the VAT rate that applies to this transaction.","Materiāli un preces":"Materials and goods","Pakalpojumi":"Services","Transporta izdevumi":"Transport costs","Citi saimnieciskie izdevumi":"Other business expenses","Darījumu žurnāls":"Transaction log","Pagaidām darījumu nav.":"No transactions yet.","Grāmatojumu pārskats":"Journal entries","Katram darījumam tiek izveidots līdzsvarots debeta un kredīta ieraksts. Kontu numuri šajā prototipā ir sākotnēji piemēri.":"Each transaction creates a balanced debit and credit entry. Account codes are examples used in this prototype.","Grāmatojumi parādīsies pēc pirmā darījuma.":"Journal entries will appear after your first transaction.","Svarīgi: šī ir pirmā SIA funkcijas prototipa versija. Dati tiek glabāti tikai šajā pārlūkā (localStorage), nav piesaistīti kontam vai sinhronizēti ar grāmatvedi. Tā vēl nav pilnvērtīga vai juridiski pārbaudīta grāmatvedības sistēma; pirms reālas uzskaites jāievieš servera datubāze, lietotāju piekļuves tiesības, pilns kontu plāns, dokumentu piesaiste, labojumu/auditācijas žurnāls un normatīvo prasību pārbaude.":"Important: this is an early SIA bookkeeping prototype. Data is stored only in this browser (localStorage), is not linked to an account and is not synced with an accountant. It is not yet a complete or legally reviewed accounting system. Before using it for real accounts, server-side storage, access controls, a full chart of accounts, document attachments, an audit trail and legal compliance checks must be added.","Uzskaite · sākuma izvēle":"Records · setup","Izvēlies vienu reizi. Mansdarbs turpmāk atvērs atbilstošo uzskaites vidi. Izvēli vēlāk varēsi mainīt.":"Choose once. Mansdarbs will open the right workspace next time. You can change this later.","Ienākumu un izdevumu uzskaite, nodokļu aprēķini un rēķini.":"Track income and expenses, estimate taxes and create invoices.","Uzņēmuma darījumi, PVN pārskats un divkāršās grāmatvedības prototips.":"Company transactions, VAT overview and a double-entry bookkeeping prototype.","Izvēlēties pašnodarbināto":"Choose self-employed","Izvēlēties SIA":"Choose SIA","Bezmaksas rīks · bez konta":"Free tool · no account needed","Ievadi summu. Aprakstu vari atstāt tukšu. Nav jānorāda, kur, kam vai par ko saņēmi naudu.":"Enter an amount. The description is optional. You do not need to say where, from whom or why you received the money.","Vari atstāt tukšu":"Leave blank if you like","Pagaidām nav neviena ieraksta. Pievieno pirmo, kad esi gatavs.":"No entries yet. Add your first one whenever you're ready.","Privātums: šī demonstrācijas versija datus saglabā tikai tavā pārlūkprogrammā šajā ierīcē. Tie netiek nosūtīti Mansdarbs serverim. Iztīrot pārlūka datus vai mainot ierīci, ieraksti var pazust. Šis rīks vēl nav oficiāls grāmatvedības reģistrs un neveic nodokļu aprēķinus.":"Privacy: this demo stores data only in your browser on this device. Nothing is sent to the Mansdarbs server. Entries may be lost if you clear browser data or switch devices. This is not an official accounting register and does not calculate taxes.","Uzskaite · rēķini":"Records · invoices","Aizpildi informāciju, saglabā rēķinu un izdrukā to vai saglabā PDF formātā. Rēķini tiek glabāti tikai šajā pārlūkā.":"Fill in the details, save your invoice, then print it or save it as a PDF. Invoices are stored only in this browser.","Tavs vārds vai uzņēmuma nosaukums":"Your name or company name","Reģistrācijas numurs":"Registration number","Juridiskā vai deklarētā adrese":"Registered or declared address","Kontakti (nav obligāti)":"Contact details (optional)","Klienta vārds vai uzņēmuma nosaukums":"Customer name or company name","Klienta adrese":"Customer address","Piemēram, traktora remonta pakalpojums":"For example, tractor repair service","Kopā: 0,00 €":"Total: €0.00","Pirms izsūtīšanas pārbaudi rekvizītus, darījuma aprakstu, PVN piemērošanu un citus obligātos laukus atbilstoši konkrētajam darījumam. Ja neesi PVN maksātājs, PVN neatzīmē. Šis ir vienkāršs rēķina sagatavošanas rīks, nevis grāmatvedības vai juridiskās atbilstības pārbaude.":"Before sending, check the details, transaction description, VAT treatment and any other required fields for your situation. If you are not VAT-registered, leave VAT unchecked. This is a basic invoice tool, not an accounting or legal compliance check.","Izvēlies sev vajadzīgo aprēķinu. Vispirms īsi iepazīsties ar pamatprincipu — detalizētās ievades tabulas atvērsies tikai tad, kad tās izvēlēsies.":"Choose the calculation you need. Start with a quick overview; detailed input fields open only when you select a calculator.","Ceturkšņa sociālās iemaksas un pensiju apdrošināšana":"Quarterly social contributions and pension insurance","Gada ienākuma nodokļa aptuvenais aprēķins":"Estimated annual personal income tax","VSAOI ir sociālās apdrošināšanas iemaksas, bet IIN ir iedzīvotāju ienākuma nodoklis. Tie ir divi atšķirīgi aprēķini. VSAOI dati pēc aprēķina tiek izmantoti arī IIN prognozē, lai nebūtu viss jāievada atkārtoti.":"VSAOI are social insurance contributions; IIN is personal income tax. These are separate calculations. Saved VSAOI results are carried into the IIN estimate, so you do not have to enter them again.","← Atpakaļ uz aprēķinu izvēli":"← Back to calculators","Orientējošs aprēķins · 2026":"Estimate · 2026","VSAOI aprēķins par ceturksni":"Quarterly VSAOI estimate","Ievadi katra mēneša peļņu — ieņēmumi mīnus ar saimniecisko darbību saistītie izdevumi. Aprēķins paredzēts vispārējā režīma pašnodarbinātajam, kuram piemēro standarta 31,07% likmi.":"Enter your profit for each month — income minus business-related expenses. This calculator is for self-employed people under the general tax regime using the standard 31.07% rate.","1. ceturksnis (janvāris–marts)":"Q1 (January–March)","2. ceturksnis (aprīlis–jūnijs)":"Q2 (April–June)","3. ceturksnis (jūlijs–septembris)":"Q3 (July–September)","4. ceturksnis (oktobris–decembris)":"Q4 (October–December)","Katru ceturksni saglabā atsevišķi. IIN prognozē automātiski ieskaitīsies visi saglabātie ceturkšņi.":"Each quarter is saved separately. All saved quarters are automatically included in the IIN estimate.","Izvēlētais VSAOI objekts mēnesī (€)":"Monthly VSAOI contribution base (€)","Vismaz 780 €. Vari izvēlēties lielāku summu, ja vēlies maksāt pilno VSAOI no lielākas peļņas daļas.":"At least €780. You can choose a higher amount if you want full VSAOI to cover a larger share of your profit.","1. mēneša peļņa (€)":"Month 1 profit (€)","2. mēneša peļņa (€)":"Month 2 profit (€)","3. mēneša peļņa (€)":"Month 3 profit (€)","Ievadi peļņu visiem trim ceturkšņa mēnešiem, lai redzētu orientējošo aprēķinu.":"Enter profit for all three months to see an estimate.","Ja mēneša peļņa nepārsniedz 780 €":"If monthly profit is below €780","VSAOI pensiju apdrošināšanai ir 10% no visas mēneša peļņas. Piemēram, ja peļņa ir 550 €, iemaksa ir 55 €. 550 € nav VSAOI slieksnis — tā ir 2026. gada IIN neapliekamā minimuma summa. Ja peļņa sasniedz vismaz 780 €, standarta gadījumā 31,07% maksā no izvēlētā VSAOI objekta (vismaz 780 €), bet 10% — no peļņas daļas virs šī objekta. No 2026. gada pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu par nepietiekamiem ienākumiem.":"When monthly profit is below €780, the pension insurance contribution is 10% of the full monthly profit. For example, €550 profit means a €55 contribution. €550 is not a VSAOI threshold; it is the 2026 IIN tax-free allowance per month. From profit of €780 or more, the standard 31.07% applies to the chosen contribution base (at least €780), and 10% applies to profit above that base. From 2026, self-employed people are no longer charged a minimum VSAOI top-up for low income.","VID skaidrojums par VSAOI ↗":"VID guidance on VSAOI ↗","Aprēķins ir orientējošs un neņem vērā īpašos statusus un atšķirīgas likmes; EDS aprēķins ir noteicošais.":"This is an estimate and does not account for special statuses or different rates. The calculation in VID EDS takes precedence.","IIN prognoze par gadu":"Annual IIN estimate","Aprēķins parāda, cik papildu IIN varētu radīt saimnieciskā darbība, ņemot vērā arī citus tavus gada apliekamos ienākumus.":"Estimate the additional IIN your business activity may generate, taking your other taxable income for the year into account.","Saimnieciskās darbības peļņa gadā (€)":"Annual business profit (€)","Automātiski no saglabātajiem VSAOI ceturkšņiem.":"Filled in from saved VSAOI quarters.","VSAOI IIN prognozei (€)":"VSAOI for IIN estimate (€)","Automātiski no saglabātajiem ceturkšņu aprēķiniem. Pirms deklarācijas salīdzini ar faktiski samaksāto summu EDS.":"Filled in from saved quarterly calculations. Before filing, compare this with the amount actually paid in VID EDS.","Ievadi tikai to VSAOI summu, kas vēl nav iekļauta saimnieciskās darbības izdevumos.":"Enter only VSAOI contributions not already included in your business expenses.","Citi gada apliekamie ienākumi (€)":"Other taxable income for the year (€)","Piemēram, darba alga pēc darba ņēmēja VSAOI, pirms neapliekamā minimuma un atvieglojumiem.":"For example, salary after employee social contributions, before the tax-free allowance and reliefs.","Neapliekamais minimums gadā (€)":"Annual tax-free allowance (€)","2026. gadā līdz 6600 €. Ja tas jau izmantots citur, ievadi 0 vai neizmantoto daļu.":"Up to €6,600 in 2026. If it has already been used elsewhere, enter 0 or the unused portion.","Citi atvieglojumi un attaisnotie izdevumi (€)":"Other tax reliefs and eligible expenses (€)","Ievadi tikai summu, ko vēlies ņemt vērā šajā aptuvenajā aprēķinā.":"Enter only the amount you want included in this estimate.","Man ir tiesības uz atbrīvojumu no minimālā 50 € IIN":"I qualify for an exemption from the €50 minimum IIN","Atzīmē, ja attiecīgajā gadā esi veicis VSAOI par sevi vai darbiniekiem, maksājis IIN, tas ir pirmais vai nākamais gads pēc reģistrācijas, vai gads, kurā darbību izbeidzi. Īpašie proporcionālie izņēmumi (bērna kopšana līdz 2 gadu vecumam un darbnespējas lapa B) šajā vienkāršotajā rīkā nav aprēķināti.":"Tick this if, during the year, you paid VSAOI for yourself or employees, paid IIN, it is your first or second year after registration, or the year you ceased activity. Special prorated exemptions (parental care until age 2 and a B-type sick leave certificate) are not covered by this simplified tool.","Ievadi gada peļņu un, ja nepieciešams, arī citus ienākumus, lai aprēķinātu prognozi.":"Enter annual profit and, if relevant, other income to calculate an estimate.","Aprēķins izmanto 2026. gada progresīvās IIN likmes: 25,5% līdz 105 300 € un 33% virs šīs summas, kā arī 3% papildu likmi ienākumu daļai virs 200 000 €. Pašnodarbinātā VSAOI, kas nav iekļautas izdevumos, tiek atskaitītas no saimnieciskās darbības peļņas. Neapliekamais minimums pēc noklusējuma ir 6600 € gadā. Ja IIN no saimnieciskās darbības nepārsniedz 50 € un nav piemērojams VID noteikts izņēmums, aprēķinā tiek piemērots minimālais 50 € IIN. Atzīmē atbrīvojumu tikai tad, ja atbilsti kādam no VID noteiktajiem nosacījumiem. Aprēķins neietver iepriekšējo gadu zaudējumus, pilnu individuālo atvieglojumu un attaisnoto izdevumu ierobežojumu izvērtējumu, kā arī īpašos proporcionālos izņēmumus. Rezultāts ir informatīvs, nevis VID aprēķins.":"This estimate uses Latvia's 2026 progressive IIN rates: 25.5% up to €105,300, 33% above that, plus an additional 3% on income above €200,000. Self-employed VSAOI not included in expenses are deducted from business profit. The default tax-free allowance is €6,600 per year. If IIN from business activity is below €50 and no VID exemption applies, a minimum €50 IIN is included. Tick the exemption only if you meet VID's conditions. This estimate does not include losses from previous years, a full assessment of personal relief and eligible expense limits, or special prorated exemptions. It is for guidance only and is not an official VID calculation.","VID metodiskais materiāls par IIN no saimnieciskās darbības ↗":"VID guide to IIN on business income ↗","VID IIN likmes ↗":"VID IIN rates ↗","VID oficiālā informācija":"Official VID information","Atbalstīt Mansdarbs izstrādi":"Support Mansdarbs development","Paldies, ka palīdzi Mansdarbs augt!":"Thank you for helping Mansdarbs grow!","Mansdarbs pamatfunkcijas paliks bez maksas. Ja šis rīks tev noder, nākotnē varēsi brīvprātīgi atbalstīt tā uzturēšanu, serveru izmaksas un jaunu funkciju izstrādi.":"Mansdarbs core features will remain free. If you find this tool useful, you will be able to voluntarily support its maintenance, server costs and development of new features.","Atbalsta maksājumu rekvizīti un dokumentu noformēšanas kārtība tiks publicēta pēc juridiski korekta saņēmēja un uzskaites modeļa sakārtošanas. Līdz tam maksājumus neveic.":"Support payment details and documentation procedures will be published once the legally appropriate recipient and accounting model are in place. Please do not make payments before then.","Ja plāno maksāt no uzņēmuma konta, pirms pārskaitījuma saskaņo maksājuma pamatojumu un nodokļu uzskaiti ar savu grāmatvedi. Brīvprātīgs atbalsts automātiski nav atskaitāms uzņēmuma izdevums vai nodokļu ziņā atskaitāms ziedojums.":"If you plan to pay from a company account, confirm the payment purpose and tax treatment with your accountant before transferring. Voluntary support is not automatically a deductible business expense or a tax-deductible donation.","Mansdarbs · Palīgs saimnieciskās darbības sākšanai un ikdienas uzskaitei · ":"Mansdarbs · Tools to start and manage self-employment · ","Apmeklējumu skaitam izmantots ārējs skaitītājs. Tas saņem tehniskos pieprasījuma datus; Mansdarbs tam nenosūta tavus ienākumu, izdevumu vai rēķinu datus.":"An external counter measures visits using technical request data. Mansdarbs does not send it your income, expense or invoice data.","Jau esi reģistrējies?":"Already registered?","Atvērt uzskaiti":"Open records","Aprēķini":"Calculators","Visi mēneši":"All months","Ienākumi:":"Income:","Izdevumi:":"Expenses:","Labot":"Edit","Dzēst":"Delete","Rādīt periodu":"Show period","Ienākumi kopā":"Total income","Izdevumi kopā":"Total expenses","Starpība":"Balance","Pārskats pa mēnešiem":"Monthly overview","Pozitīva vai negatīva starpība starp reģistrētajiem ienākumiem un izdevumiem.":"Difference between recorded income and expenses.","Ieraksti":"Entries","Šajā mēnesī ierakstu nav.":"No entries for this month.","⚠ Iespējams IIN pienākums — pievērs uzmanību!":"⚠ Possible IIN liability — please check!","Šajā mēnesī uzskaitītā peļņa ir ":"Recorded profit this month is "," pārsniedzot 550 € mēneša orientieri.":" , above the €550 monthly reference amount.","Šī gada uzskaitītā peļņa ir ":"Recorded profit this year is "," pārsniedzot 6600 € gada orientieri.":" , above the €6,600 annual reference amount.","550 € mēnesī un 6600 € gadā ir neapliekamā minimuma orientieri, nevis automātiskas nodokļa robežas. IIN nosaka pēc kopējiem gada apliekamajiem ienākumiem, ņemot vērā citus ienākumus, attaisnotos izdevumus, VSAOI un neizmantoto neapliekamo minimumu. Pārbaudi gada prognozi sadaļā “Aprēķini”.":"€550 per month and €6,600 per year are reference amounts for the tax-free allowance, not automatic tax thresholds. IIN is based on total taxable income for the year, taking other income, eligible expenses, VSAOI and any unused allowance into account. Check the annual estimate under “Calculators”.","Vai dzēst šo ierakstu?":"Delete this entry?","Vai tiešām dzēst visus šīs ierīces demonstrācijas ierakstus?":"Delete all demo entries on this device?","Nav ierakstu, ko eksportēt.":"There are no entries to export.","Veids":"Type","Summa EUR":"Amount (EUR)","Uzņēmuma rekvizīti nav ievadīti — tos varēsi pievienot vēlāk, izrakstot rēķinu.":"Company details are not set up yet. You can add them later when creating an invoice.","Aktīvais uzņēmums: ":"Active company: ","Ieņēmumi":"Income","Izdevumi":"Expenses","Bez PVN":"Excl. VAT","Kopā":"Total","Pircēju parādi":"Accounts receivable","Aprēķinātais PVN":"Output VAT","Priekšnodoklis":"Input VAT","Piegādātāju parādi":"Accounts payable","Debeta kopsumma: ":"Total debits: ","Kredīta kopsumma: ":"Total credits: ","Summa bez PVN: ":"Subtotal excl. VAT: ","PVN: ":"VAT: ","PVN netiek piemērots.":"VAT not applied.","RĒĶINS":"INVOICE","Izrakstīšanas datums: ":"Issue date: ","Apmaksas termiņš: ":"Due date: ","Nav norādīts":"Not specified","Izrakstītājs":"From","Saņēmējs":"Bill to","Apraksts":"Description","Cena":"Unit price","Summa":"Amount","Kopā apmaksai: ":"Total due: ","Paldies par sadarbību!":"Thank you for your business!","Dokuments ir sagatavots elektroniski un ir derīgs bez paraksta.":"This document was generated electronically and is valid without a signature.","Saglabātie rēķini":"Saved invoices","Pagaidām nav saglabātu rēķinu.":"No saved invoices yet.","Drukāt":"Print","Vai dzēst šo rēķinu?":"Delete this invoice?","Aizpildi izrakstītāja, saņēmēja un pakalpojuma/preces nosaukuma laukus.":"Complete the issuer, recipient and service/product fields.","Pārbaudi daudzumu un vienības cenu.":"Check the quantity and unit price.","Norādi rēķina numuru un izrakstīšanas datumu.":"Enter an invoice number and issue date.","Šāds rēķina numurs jau ir saglabāts.":"This invoice number has already been used.","Rēķins saglabāts šajā pārlūkā.":"Invoice saved in this browser.","Ievadi summu, kas lielāka par 0.":"Enter an amount greater than 0.","Izvēlies datumu.":"Choose a date.","Saglabāt izmaiņas":"Save changes","Vai mainīt uzskaites veidu? Saglabātie dati netiks dzēsti.":"Change the tracking type? Your saved data will not be deleted.","Neizdevās saglabāt ierakstu. Pārbaudi pārlūka privātuma iestatījumus vai brīvo vietu ierīcē.":"Could not save the entry. Check your browser privacy settings or available device storage.","Neizdevās dzēst ierakstus pārlūka ierobežojumu dēļ.":"Could not delete entries due to browser restrictions.","Neizdevās saglabāt SIA datus šajā pārlūkā.":"Could not save company data in this browser.","Neizdevās atvērt SIA uzskaiti. Pārlādē lapu un mēģini vēlreiz.":"Could not open company records. Reload the page and try again.","Aizpildi datumu, aprakstu un summu, kas lielāka par 0.":"Enter a date, description and an amount greater than 0.","Neizdevās saglabāt rēķinu pārlūkā.":"Could not save the invoice in this browser.","Kontakti":"Contact details","Reģ. Nr.":"Reg. no.","Uzskaites veids: ":"Accounting mode: ","Ieņēmumi bez PVN":"Revenue excl. VAT","Summa bez PVN: ":"Subtotal excl. VAT: ","Kopā: ":"Total: ","Palīgs saimnieciskās darbības sākšanai un ikdienas uzskaitei":"Tools to start and manage self-employment","Zemnieku saimniecība (Z/S)":"Farm (Z/S)","Bezmaksas rēķinu izrakstīšana un saglabāšana. Z/S specifiska grāmatvedības uzskaite tiks pievienota atsevišķi.":"Create and save invoices for free. Dedicated farm bookkeeping features will be added separately.","Izvēlēties Z/S":"Choose farm (Z/S)","Z/S · bezmaksas rēķini":"Farm · free invoices","7210 · Materiāli un preces":"7210 · Materials and goods","7440 · Pakalpojumi":"7440 · Services","7550 · Transporta izdevumi":"7550 · Transport costs","7610 · Citi saimnieciskie izdevumi":"7610 · Other business expenses","Valsts sociālās apdrošināšanas obligātās iemaksas (VSAOI)":"Latvian social insurance contributions (VSAOI)","iedzīvotāju ienākuma nodoklis (IIN)":"Latvian personal income tax (IIN)","Tavs ceļš līdz oficiālam biznesam Latvijā":"Your path to starting a business in Latvia","Sāc savu biznesu Latvijā — soli pa solim.":"Start a business in Latvia — step by step.","Izvēlies, vai jau dzīvo Latvijā vai plāno pārcelties. Mansdarbs palīdzēs saprast secību un atrast oficiālās iestādes. Reģistrāciju un atļaujas izsniedz valsts iestādes, nevis Mansdarbs.":"Choose whether you already live in Latvia or plan to move here. Mansdarbs explains the steps and points you to official authorities. Registrations and permits are issued by public authorities, not Mansdarbs.","Es jau dzīvoju Latvijā":"I already live in Latvia","Vēlos sākt legālu uzņēmējdarbību šeit.":"I want to start a legal business here.","Vēlos pārcelties uz Latviju":"I want to move to Latvia","Vēlos noskaidrot uzturēšanās un biznesa sākšanas iespējas.":"I want to understand my residence and business options.","Ja jau dzīvo Latvijā":"If you already live in Latvia","Pārbaudi savas tiesības strādāt":"Check your right to work","Ja neesi Latvijas vai ES/EEZ pilsonis, pārbaudi, vai tava vīza vai uzturēšanās atļauja ļauj veikt tieši šādu uzņēmējdarbību. Tiesības uzturēties Latvijā automātiski nenozīmē tiesības strādāt jebkurā veidā.":"If you are not a Latvian or EU/EEA citizen, check whether your visa or residence permit allows this type of business activity. The right to stay in Latvia does not automatically mean you can work in any capacity.","Izvēlies uzņēmējdarbības formu":"Choose a business structure","Vienkāršākai individuālai darbībai var derēt reģistrācija VID kā saimnieciskās darbības veicējam. Ja plāno restorānu, darbiniekus, partnerus vai lielāku risku, izvērtē SIA. Izvēle atkarīga no darbības un atbildības.":"For solo work, registering as self-employed with VID may be suitable. If you plan to open a restaurant, hire staff, work with partners or take on greater business risks, consider an SIA (limited liability company). The right choice depends on your activity and liability.","Reģistrē darbību un uzņēmuma adresi":"Register your activity and business address","Pašnodarbinātie reģistrē saimniecisko darbību VID. SIA reģistrē Uzņēmumu reģistrā un nokārto nodokļu pienākumus VID. Ja veikals vai ēdināšanas vieta atrodas citā adresē, pārbaudi arī struktūrvienības reģistrāciju.":"Self-employed people register their activity with VID. An SIA is registered with the Register of Enterprises, followed by tax registration with VID. If your shop or restaurant operates at another address, check whether the business location must also be registered.","Sakārto nozarei vajadzīgās atļaujas":"Get any permits required for your industry","Prasības atšķiras pēc tā, ko pārdosi vai kādu pakalpojumu sniegsi. Pārtikas uzņēmumam pirms darba sākšanas jāsakārto PVD reģistrācija vai atzīšana.":"Requirements depend on what you sell or which services you provide. Food businesses must complete the relevant PVD registration or approval before starting operations.","Sagatavo nodokļus un ikdienas uzskaiti":"Set up taxes and daily bookkeeping","Pārbaudi PVN pienākumu, kases aparāta prasības, darbinieku reģistrāciju un grāmatvedību. Mansdarbs var palīdzēt ar ikdienas uzskaiti un orientējošiem aprēķiniem.":"Check VAT obligations, cash register rules, employee registration and accounting. Mansdarbs can help with everyday records and indicative calculations.","Ja vēlies pārcelties uz Latviju":"If you plan to move to Latvia","Svarīgi — vispirms noskaidro uzturēšanās pamatu.":"Important — check your residence route first.","Uzņēmuma reģistrēšana pati par sevi nedod tiesības pārcelties uz Latviju vai šeit strādāt. Pirms maksā par telpām, dibini uzņēmumu vai pērc biļeti, pārbaudi savu konkrēto uzturēšanās un darba tiesību ceļu PMLP vai Latvijas pārstāvniecībā.":"Registering a company does not by itself give you the right to move to or work in Latvia. Before renting premises, setting up a company or booking travel, confirm your specific residence and work route with OCMA (PMLP) or a Latvian embassy.","Noskaidro, kāds uzturēšanās pamats tev var būt piemērots":"Find out which residence route may apply to you","Ja esi Indijas pilsonis, tu esi trešās valsts pilsonis. Noteikumi atšķiras atkarībā no tā, vai plāno būt pašnodarbinātais, individuālais komersants, uzņēmuma valdes loceklis vai darbinieks. Vienkārši kļūt par SIA īpašnieku nav tas pats, kas iegūt uzturēšanās atļauju.":"If you are a foreign citizen, you are a non-EU national. The rules differ depending on whether you plan to be self-employed, a registered individual merchant, a company board member or an employee. Simply owning shares in an SIA is not the same as qualifying for a residence permit.","Pārbaudi pašnodarbinātā vai uzņēmēja nosacījumus":"Check the self-employed or business-owner requirements","PMLP publicē atsevišķas prasības pašnodarbinātajiem un komersantiem. Pašnodarbinātā uzturēšanās atļaujas ceļā var būt vajadzīgs zvērināta revidenta apstiprināts biznesa plāns, pietiekami finanšu līdzekļi un citi dokumenti. Atļaujas termiņš un nosacījumi ir atkarīgi no konkrētā pamata.":"OCMA publishes separate requirements for self-employed people and business owners. The self-employed residence route may require a business plan approved by a sworn auditor, sufficient funds and other documents. Permit duration and conditions depend on the legal basis.","Sazinies ar PMLP pirms uzņēmuma dibināšanas":"Contact OCMA before setting up a company","Nosūti savas ieceres aprakstu un pajautā, kurš uzturēšanās pamats attiecas uz tavu situāciju, kādi ir aktuālie finanšu kritēriji un kādi dokumenti jāiesniedz no Indijas. Nepaļaujies uz veciem blogiem vai vispārīgu padomu internetā.":"Describe your plan and ask which residence route applies to you, what financial criteria are currently in force and which documents must be provided from India. Do not rely on old blog posts or generic online advice.","Sagatavo biznesa plānu un budžetu":"Prepare a business plan and budget","Aprēķini telpu īri, aprīkojumu, preces, algas, nodokļus, atļaujas un dzīvošanas izmaksas. Ja tavs uzturēšanās pamats prasa biznesa plānu vai kapitālu, pārbaudi prasības ar PMLP un profesionālu konsultantu.":"Estimate rent, equipment, stock, wages, taxes, permits and living costs. If your residence route requires a business plan or investment, confirm the requirements with OCMA and a qualified adviser.","Pēc atļaujas — reģistrē un sāc darbību":"Once authorised, register and start operating","Kad ir skaidrs, ka drīksti dzīvot un strādāt Latvijā, seko vietējai uzņēmuma reģistrācijai, VID, PVD un citām konkrētās nozares prasībām.":"Once your right to live and work in Latvia is confirmed, follow the local company registration, VID, PVD and any other industry-specific requirements.","Izvēlies savu biznesa ideju":"Choose your business idea","Kādu uzņēmumu vēlies sākt?":"What kind of business do you want to start?","Izvēlies darbības veidu, lai redzētu papildu prasības.":"Choose an activity to see additional requirements.","Biznesa veids":"Business type","Kafejnīca, restorāns vai cits ēdināšanas uzņēmums":"Café, restaurant or other food business","Veikals vai preču tirdzniecība":"Shop or retail business","Remonts, uzkopšana vai citi pakalpojumi":"Repairs, cleaning or other services","Cits biznesa veids":"Other business","Ja vēlies atvērt kafejnīcu, restorānu vai citu ēdināšanas uzņēmumu":"If you plan to open a café, restaurant or other food business","Tev būs jāatrod telpas, kuras drīkst izmantot šādai darbībai, jāsagatavo telpu plāns un dokumenti par tiesībām telpas izmantot, jāreģistrē pārtikas uzņēmums PVD un jāizpilda higiēnas prasības. Ēdiena gatavošanas uzņēmumam, kuram nav vajadzīga atzīšana, PVD veic pirmsreģistrācijas pārbaudi. PVD reģistrācijas process sākas pēc atbilstošu dokumentu iesniegšanas; nesāc ēdiena gatavošanu komerciālai pārdošanai, kamēr nav izpildītas visas prasības.":"You will need suitable premises, a floor plan and proof that you can use the premises, PVD food business registration and compliance with hygiene rules. For food preparation businesses that do not require approval, PVD carries out a pre-registration inspection. The PVD process starts after the required documents are submitted. Do not start preparing food for commercial sale until all requirements are met.","Pārbaudi savas nozares noteikumus":"Check the rules for your industry","Veikalam, tirdzniecībai un pakalpojumiem var būt atšķirīgas prasības, piemēram, kases aparāts, licence, darba aizsardzība vai īpašas kvalifikācijas apliecinājums. Pārbaudi konkrēto darbības veidu VID un attiecīgajā uzraudzības iestādē, pirms sāc darbu.":"Retail and service businesses may have specific requirements, such as a cash register, licence, workplace safety measures or proof of qualifications. Check your exact activity with VID and the relevant regulator before opening.","Mansdarbs ir ceļvedis, nevis valsts iestāde.":"Mansdarbs is a guide, not a government authority.","Prasības var atšķirties pēc pilsonības, uzturēšanās statusa, uzņēmējdarbības formas un nozares. Pirms svarīga lēmuma pārbaudi jaunāko informāciju pie VID, Uzņēmumu reģistra, PMLP un PVD. Mansdarbs neprasa tavu EDS paroli un neveic reģistrāciju tavā vietā.":"Requirements vary by nationality, residence status, business structure and industry. Before making important decisions, confirm the latest rules with VID, the Register of Enterprises, OCMA and PVD. Mansdarbs never asks for your EDS password and does not register your business for you.","PMLP: tiesības strādāt Latvijā ↗":"PMLP: rights to work in Latvia ↗",
+const EN_TRANSLATIONS={"Izdevumu nosaukums":"Expense description","Izdevumi":"Expenses","Pievienot izdevumus":"Add expenses","Summa (€)":"Amount (€)","Čeka Nr.":"Receipt No.","Noņemt":"Remove","Izdevumi kopā: ":"Expenses total: ","Piem., rezerves daļas":"e.g. Spare parts","Čeka numurs":"Receipt number","Izdevumu čeku numuri":"Expense receipt numbers","Pārbaudi izdevumu nosaukumus un summas.":"Check expense descriptions and amounts.","Kategorija (nav obligāta)":"Category (optional)","Bez kategorijas":"Uncategorised","Pakalpojums":"Service","Preču pārdošana":"Sale of goods","Cits ienākums":"Other income","Materiāli un preces":"Materials and goods","Transports":"Transport","Instrumenti un aprīkojums":"Tools and equipment","Sakari":"Communications","Telpas un komunālie":"Premises and utilities","Citi izdevumi":"Other expenses","Visi periodi":"All periods","Periods":"Period","Ieraksta veids":"Entry type","Meklēt aprakstā":"Search description","Meklēt ierakstos":"Search records","Ienākumi kopā":"Total income","Izdevumi kopā":"Total expenses","Starpība":"Difference","Pārskats pa mēnešiem":"Monthly overview","Kopsavilkums atbilstoši izvēlētajam periodam un ieraksta veidam.":"Summary for the selected period and entry type.","Ieraksti":"Entries","Visi":"All","Ienākumi":"Income","Izdevumi":"Expenses","Pagaidām nav neviena ieraksta. Pievieno pirmo, kad esi gatavs.":"No entries yet. Add your first one when you are ready.","Pievieno pirmo, kad esi gatavs.":"Add your first one when you are ready.","Ieraksta meklēšana":"Search entries","Atrasti ieraksti: ":"Entries found: ","Datu rezerves kopija":"Data backup","Atjaunot kopiju":"Restore backup","Lejupielādēt CSV":"Download CSV","Dzēst visus ierakstus":"Delete all entries","CSV paredzēts darbam izklājlapā. JSON rezerves kopija ļauj atjaunot ierakstus arī citā ierīcē.":"Use CSV in a spreadsheet. The JSON backup can restore your entries on another device.","Šajā periodā izvēlētajam veidam ierakstu nav.":"No entries for this type in the selected period.","Vēl nav datu mēnešu pārskatam.":"No monthly data yet.","Sākums":"Home","Aprēķini":"Calculators","Uzskaite":"Records","Vienkāršāks ikdienas palīgs pašnodarbinātajiem":"A simpler everyday toolkit for self-employed people","Sāc savu darbību.":"Start your own activity.","Vai sakārto jau esošo.":"We’ll organise the rest.","Neatkarīgi no tā, vai tikai plāno strādāt patstāvīgi vai jau pieņem pasūtījumus un kārto saimniecisko darbību — šeit atradīsi saprotamus skaidrojumus, aprēķinus un ikdienas uzskaites rīkus.":"Whether you are planning to work independently or already take on jobs and manage a business, you will find clear guidance, calculations and everyday tools here.","Bezmaksas sākums":"Free to get started","Bez Mansdarbs konta":"No account needed","EDS dati paliek VID":"Your EDS data stays with VID","Vēl tikai plāno sākt?":"Planning to get started?","Uzzini, kā reģistrēt saimniecisko darbību, ko ņemt vērā un kādi ir pirmie soļi.":"Learn how to register your business activity and what the first steps are.","Uzzināt, kā sākt":"Learn how to get started","Jau strādā patstāvīgi?":"Already self-employed?","Seko ienākumiem un izdevumiem, veic aprēķinus un sakārto ikdienas uzskaiti.":"Track income and expenses, calculate taxes and keep your records organised.","Atvērt uzskaiti":"Open records","Tavs ceļš līdz reģistrācijai":"Your path to registration","Reģistrācija nav jāveic Mansdarbs.":"Registration is not done through Mansdarbs.","Mansdarbs palīdz sagatavoties. Oficiālo reģistrāciju tu pats veic VID EDS sistēmā.":"Mansdarbs helps you prepare. You complete the official registration yourself in the VID EDS system.","Saproti, ko vēlies darīt":"Decide what you want to do","Padomā, kādu pakalpojumu vai darbu piedāvāsi. Šajā posmā nav jāaizpilda gara anketa un nekas nav jāiesniedz.":"Think about the service or work you want to offer. There is no long form to fill in at this stage.","Iepazīsties ar VID skaidrojumu":"Read the VID guidance","VID oficiālajā lapā ir aprakstīts, kā reģistrēt un veikt saimniecisko darbību.":"The official VID website explains how to register and carry out business activity.","Lasīt VID reģistrācijas ceļvedi ↗":"Read the VID registration guide ↗","Reģistrējies VID EDS":"Register with VID EDS","Atver VID EDS un veic reģistrāciju oficiālajā sistēmā. Mansdarbs neprasa un neglabā tavu EDS paroli vai piekļuves datus.":"Open VID EDS and complete your registration. Mansdarbs does not ask for or store your EDS password or login details.","Atvērt VID EDS ↗":"Open VID EDS ↗","Atgriezies, kad esi gatavs":"Come back when you are ready","Vari izmantot Mansdarbs ienākumu un izdevumu uzskaitei, pārskatiem un citiem ikdienas rīkiem. Kontu sākumā veidot nav nepieciešams.":"Use Mansdarbs to track income and expenses and access everyday tools. No account is needed to get started.","Izmēģināt uzskaiti →":"Try the records tool →","Tev nav jāizlemj viss uzreiz.":"You do not have to decide everything right away.","Vēlos sākt strādāt oficiāli":"I want to work legally","Vēlos saprast, kā reģistrēt saimniecisko darbību un kas jādara vispirms.":"I want to understand how to register my business activity and what to do first.","Iepriekš minētie soļi palīdzēs saprast, ar ko sākt.":"The steps above will help you understand where to begin.","Pašnodarbinātais":"Self-employed","Mainīt":"Change","SIA uzskaite":"Company records","Ienākumi bez PVN":"Income excluding VAT","Izdevumi bez PVN":"Expenses excluding VAT","Reģistrēt darījumu":"Record a transaction","Darījuma veids":"Transaction type","Pārdošana / ieņēmumi":"Sale / income","Pirkums / izdevumi":"Purchase / expense","Datums":"Date","Darījuma apraksts":"Transaction description","Summa bez PVN (€)":"Amount excluding VAT (€)","PVN likme":"VAT rate","Izdevumu konts":"Expense account","Pievienot darījumu":"Add transaction","Uzskaite · sākuma izvēle":"Records · initial choice","Kādu darbības veidu vēlies uzskaitīt?":"Which type of activity would you like to track?","Bezmaksas rīks · bez konta":"Free tool · no account required","Vienkārša ienākumu un izdevumu uzskaite":"Simple income and expense tracking","Ieraksta veids":"Entry type","Ienākums":"Income","Izdevums":"Expense","Summa (€)":"Amount (€)","Apraksts (nav obligāts)":"Description (optional)","Pievienot ierakstu":"Add entry","Atcelt labošanu":"Cancel edit","Notīrīt uzskaiti":"Clear records","Lejupielādēt uzskaiti":"Download records","Rēķina izveide":"Create an invoice","Rēķina numurs":"Invoice number","Izrakstīšanas datums":"Issue date","Apmaksas termiņš":"Payment due date","Valūta":"Currency","Rēķina izrakstītājs":"Invoice issuer","Vārds, uzvārds / uzņēmums":"Full name / company","Reģistrācijas numurs (ja attiecas)":"Registration number (if applicable)","Adrese":"Address","Bankas konts (IBAN)":"Bank account (IBAN)","E-pasts / tālrunis":"Email / phone","Rēķina saņēmējs":"Invoice recipient","Pakalpojums vai prece":"Service or product","Nosaukums / apraksts":"Name / description","Daudzums":"Quantity","Cena par vienību (€)":"Price per unit (€)","Esmu PVN maksātājs — piemērot PVN":"I am VAT-registered — apply VAT","PVN likme (%)":"VAT rate (%)","Saglabāt rēķinu":"Save invoice","Priekšskatīt / drukāt":"Preview / print","Notīrīt formu":"Clear form","Nodokļu palīgs · 2026":"Tax assistant · 2026","Ko vēlies aprēķināt?":"What would you like to calculate?","VSAOI aprēķins":"Social contributions (VSAOI)","IIN prognoze":"Personal income tax estimate","Atvērt aprēķinu":"Open calculator","Īsumā par nodokļiem":"A brief guide to taxes","Ceturksnis":"Quarter","Aprēķināt VSAOI":"Calculate VSAOI","Notīrīt":"Clear","Aprēķināt IIN":"Calculate IIN","Galvenā navigācija":"Main navigation","Vienkāršākai saimnieciskajai darbībai Latvijā":"Business made simpler in Latvia","Izvēlies, ar ko sākt":"Choose where to start","Uzņēmumu grāmatvedība · SIA":"Company bookkeeping · SIA","Sāc uzskaiti uzreiz. Uzņēmuma nosaukumu, reģistrācijas numuru, adresi un citus rekvizītus ievadīsi tikai tad, kad tie būs vajadzīgi, piemēram, izrakstot pirmo rēķinu.":"Start tracking straight away. Add your company name, registration number, address and other details only when you need them, for example when issuing your first invoice.","Uzņēmuma rekvizīti vēl nav ievadīti. Tie nav nepieciešami, lai sāktu uzskaiti.":"Company details have not been added yet. You can start tracking without them.","Rezultāts pirms nodokļiem":"Profit before tax","PVN starpība":"VAT balance","Ievadītā summa ir bez PVN. PVN likmi izvēlies atbilstoši konkrētajam darījumam.":"Enter the amount excluding VAT. Choose the VAT rate that applies to this transaction.","Materiāli un preces":"Materials and goods","Pakalpojumi":"Services","Transporta izdevumi":"Transport costs","Citi saimnieciskie izdevumi":"Other business expenses","Darījumu žurnāls":"Transaction log","Pagaidām darījumu nav.":"No transactions yet.","Grāmatojumu pārskats":"Journal entries","Katram darījumam tiek izveidots līdzsvarots debeta un kredīta ieraksts. Kontu numuri šajā prototipā ir sākotnēji piemēri.":"Each transaction creates a balanced debit and credit entry. Account codes are examples used in this prototype.","Grāmatojumi parādīsies pēc pirmā darījuma.":"Journal entries will appear after your first transaction.","Svarīgi: šī ir pirmā SIA funkcijas prototipa versija. Dati tiek glabāti tikai šajā pārlūkā (localStorage), nav piesaistīti kontam vai sinhronizēti ar grāmatvedi. Tā vēl nav pilnvērtīga vai juridiski pārbaudīta grāmatvedības sistēma; pirms reālas uzskaites jāievieš servera datubāze, lietotāju piekļuves tiesības, pilns kontu plāns, dokumentu piesaiste, labojumu/auditācijas žurnāls un normatīvo prasību pārbaude.":"Important: this is an early SIA bookkeeping prototype. Data is stored only in this browser (localStorage), is not linked to an account and is not synced with an accountant. It is not yet a complete or legally reviewed accounting system. Before using it for real accounts, server-side storage, access controls, a full chart of accounts, document attachments, an audit trail and legal compliance checks must be added.","Uzskaite · sākuma izvēle":"Records · setup","Izvēlies vienu reizi. Mansdarbs turpmāk atvērs atbilstošo uzskaites vidi. Izvēli vēlāk varēsi mainīt.":"Choose once. Mansdarbs will open the right workspace next time. You can change this later.","Ienākumu un izdevumu uzskaite, nodokļu aprēķini un rēķini.":"Track income and expenses, estimate taxes and create invoices.","Uzņēmuma darījumi, PVN pārskats un divkāršās grāmatvedības prototips.":"Company transactions, VAT overview and a double-entry bookkeeping prototype.","Izvēlēties pašnodarbināto":"Choose self-employed","Izvēlēties SIA":"Choose SIA","Bezmaksas rīks · bez konta":"Free tool · no account needed","Ievadi summu. Aprakstu vari atstāt tukšu. Nav jānorāda, kur, kam vai par ko saņēmi naudu.":"Enter an amount. The description is optional. You do not need to say where, from whom or why you received the money.","Vari atstāt tukšu":"Leave blank if you like","Pagaidām nav neviena ieraksta. Pievieno pirmo, kad esi gatavs.":"No entries yet. Add your first one whenever you're ready.","Privātums: šī demonstrācijas versija datus saglabā tikai tavā pārlūkprogrammā šajā ierīcē. Tie netiek nosūtīti Mansdarbs serverim. Iztīrot pārlūka datus vai mainot ierīci, ieraksti var pazust. Šis rīks vēl nav oficiāls grāmatvedības reģistrs un neveic nodokļu aprēķinus.":"Privacy: this demo stores data only in your browser on this device. Nothing is sent to the Mansdarbs server. Entries may be lost if you clear browser data or switch devices. This is not an official accounting register and does not calculate taxes.","Uzskaite · rēķini":"Records · invoices","Aizpildi informāciju, saglabā rēķinu un izdrukā to vai saglabā PDF formātā. Rēķini tiek glabāti tikai šajā pārlūkā.":"Fill in the details, save your invoice, then print it or save it as a PDF. Invoices are stored only in this browser.","Tavs vārds vai uzņēmuma nosaukums":"Your name or company name","Reģistrācijas numurs":"Registration number","Juridiskā vai deklarētā adrese":"Registered or declared address","Kontakti (nav obligāti)":"Contact details (optional)","Klienta vārds vai uzņēmuma nosaukums":"Customer name or company name","Klienta adrese":"Customer address","Piemēram, traktora remonta pakalpojums":"For example, tractor repair service","Kopā: 0,00 €":"Total: €0.00","Pirms izsūtīšanas pārbaudi rekvizītus, darījuma aprakstu, PVN piemērošanu un citus obligātos laukus atbilstoši konkrētajam darījumam. Ja neesi PVN maksātājs, PVN neatzīmē. Šis ir vienkāršs rēķina sagatavošanas rīks, nevis grāmatvedības vai juridiskās atbilstības pārbaude.":"Before sending, check the details, transaction description, VAT treatment and any other required fields for your situation. If you are not VAT-registered, leave VAT unchecked. This is a basic invoice tool, not an accounting or legal compliance check.","Izvēlies sev vajadzīgo aprēķinu. Vispirms īsi iepazīsties ar pamatprincipu — detalizētās ievades tabulas atvērsies tikai tad, kad tās izvēlēsies.":"Choose the calculation you need. Start with a quick overview; detailed input fields open only when you select a calculator.","Ceturkšņa sociālās iemaksas un pensiju apdrošināšana":"Quarterly social contributions and pension insurance","Gada ienākuma nodokļa aptuvenais aprēķins":"Estimated annual personal income tax","VSAOI ir sociālās apdrošināšanas iemaksas, bet IIN ir iedzīvotāju ienākuma nodoklis. Tie ir divi atšķirīgi aprēķini. VSAOI dati pēc aprēķina tiek izmantoti arī IIN prognozē, lai nebūtu viss jāievada atkārtoti.":"VSAOI are social insurance contributions; IIN is personal income tax. These are separate calculations. Saved VSAOI results are carried into the IIN estimate, so you do not have to enter them again.","← Atpakaļ uz aprēķinu izvēli":"← Back to calculators","Orientējošs aprēķins · 2026":"Estimate · 2026","VSAOI aprēķins par ceturksni":"Quarterly VSAOI estimate","Ievadi katra mēneša peļņu — ieņēmumi mīnus ar saimniecisko darbību saistītie izdevumi. Aprēķins paredzēts vispārējā režīma pašnodarbinātajam, kuram piemēro standarta 31,07% likmi.":"Enter your profit for each month — income minus business-related expenses. This calculator is for self-employed people under the general tax regime using the standard 31.07% rate.","1. ceturksnis (janvāris–marts)":"Q1 (January–March)","2. ceturksnis (aprīlis–jūnijs)":"Q2 (April–June)","3. ceturksnis (jūlijs–septembris)":"Q3 (July–September)","4. ceturksnis (oktobris–decembris)":"Q4 (October–December)","Katru ceturksni saglabā atsevišķi. IIN prognozē automātiski ieskaitīsies visi saglabātie ceturkšņi.":"Each quarter is saved separately. All saved quarters are automatically included in the IIN estimate.","Izvēlētais VSAOI objekts mēnesī (€)":"Monthly VSAOI contribution base (€)","Vismaz 780 €. Vari izvēlēties lielāku summu, ja vēlies maksāt pilno VSAOI no lielākas peļņas daļas.":"At least €780. You can choose a higher amount if you want full VSAOI to cover a larger share of your profit.","1. mēneša peļņa (€)":"Month 1 profit (€)","2. mēneša peļņa (€)":"Month 2 profit (€)","3. mēneša peļņa (€)":"Month 3 profit (€)","Ievadi peļņu visiem trim ceturkšņa mēnešiem, lai redzētu orientējošo aprēķinu.":"Enter profit for all three months to see an estimate.","Ja mēneša peļņa nepārsniedz 780 €":"If monthly profit is below €780","VSAOI pensiju apdrošināšanai ir 10% no visas mēneša peļņas. Piemēram, ja peļņa ir 550 €, iemaksa ir 55 €. 550 € nav VSAOI slieksnis — tā ir 2026. gada IIN neapliekamā minimuma summa. Ja peļņa sasniedz vismaz 780 €, standarta gadījumā 31,07% maksā no izvēlētā VSAOI objekta (vismaz 780 €), bet 10% — no peļņas daļas virs šī objekta. No 2026. gada pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu par nepietiekamiem ienākumiem.":"When monthly profit is below €780, the pension insurance contribution is 10% of the full monthly profit. For example, €550 profit means a €55 contribution. €550 is not a VSAOI threshold; it is the 2026 IIN tax-free allowance per month. From profit of €780 or more, the standard 31.07% applies to the chosen contribution base (at least €780), and 10% applies to profit above that base. From 2026, self-employed people are no longer charged a minimum VSAOI top-up for low income.","VID skaidrojums par VSAOI ↗":"VID guidance on VSAOI ↗","Aprēķins ir orientējošs un neņem vērā īpašos statusus un atšķirīgas likmes; EDS aprēķins ir noteicošais.":"This is an estimate and does not account for special statuses or different rates. The calculation in VID EDS takes precedence.","IIN prognoze par gadu":"Annual IIN estimate","Aprēķins parāda, cik papildu IIN varētu radīt saimnieciskā darbība, ņemot vērā arī citus tavus gada apliekamos ienākumus.":"Estimate the additional IIN your business activity may generate, taking your other taxable income for the year into account.","Saimnieciskās darbības peļņa gadā (€)":"Annual business profit (€)","Automātiski no saglabātajiem VSAOI ceturkšņiem.":"Filled in from saved VSAOI quarters.","VSAOI IIN prognozei (€)":"VSAOI for IIN estimate (€)","Automātiski no saglabātajiem ceturkšņu aprēķiniem. Pirms deklarācijas salīdzini ar faktiski samaksāto summu EDS.":"Filled in from saved quarterly calculations. Before filing, compare this with the amount actually paid in VID EDS.","Ievadi tikai to VSAOI summu, kas vēl nav iekļauta saimnieciskās darbības izdevumos.":"Enter only VSAOI contributions not already included in your business expenses.","Citi gada apliekamie ienākumi (€)":"Other taxable income for the year (€)","Piemēram, darba alga pēc darba ņēmēja VSAOI, pirms neapliekamā minimuma un atvieglojumiem.":"For example, salary after employee social contributions, before the tax-free allowance and reliefs.","Neapliekamais minimums gadā (€)":"Annual tax-free allowance (€)","2026. gadā līdz 6600 €. Ja tas jau izmantots citur, ievadi 0 vai neizmantoto daļu.":"Up to €6,600 in 2026. If it has already been used elsewhere, enter 0 or the unused portion.","Citi atvieglojumi un attaisnotie izdevumi (€)":"Other tax reliefs and eligible expenses (€)","Ievadi tikai summu, ko vēlies ņemt vērā šajā aptuvenajā aprēķinā.":"Enter only the amount you want included in this estimate.","Man ir tiesības uz atbrīvojumu no minimālā 50 € IIN":"I qualify for an exemption from the €50 minimum IIN","Atzīmē, ja attiecīgajā gadā esi veicis VSAOI par sevi vai darbiniekiem, maksājis IIN, tas ir pirmais vai nākamais gads pēc reģistrācijas, vai gads, kurā darbību izbeidzi. Īpašie proporcionālie izņēmumi (bērna kopšana līdz 2 gadu vecumam un darbnespējas lapa B) šajā vienkāršotajā rīkā nav aprēķināti.":"Tick this if, during the year, you paid VSAOI for yourself or employees, paid IIN, it is your first or second year after registration, or the year you ceased activity. Special prorated exemptions (parental care until age 2 and a B-type sick leave certificate) are not covered by this simplified tool.","Ievadi gada peļņu un, ja nepieciešams, arī citus ienākumus, lai aprēķinātu prognozi.":"Enter annual profit and, if relevant, other income to calculate an estimate.","Aprēķins izmanto 2026. gada progresīvās IIN likmes: 25,5% līdz 105 300 € un 33% virs šīs summas, kā arī 3% papildu likmi ienākumu daļai virs 200 000 €. Pašnodarbinātā VSAOI, kas nav iekļautas izdevumos, tiek atskaitītas no saimnieciskās darbības peļņas. Neapliekamais minimums pēc noklusējuma ir 6600 € gadā. Ja IIN no saimnieciskās darbības nepārsniedz 50 € un nav piemērojams VID noteikts izņēmums, aprēķinā tiek piemērots minimālais 50 € IIN. Atzīmē atbrīvojumu tikai tad, ja atbilsti kādam no VID noteiktajiem nosacījumiem. Aprēķins neietver iepriekšējo gadu zaudējumus, pilnu individuālo atvieglojumu un attaisnoto izdevumu ierobežojumu izvērtējumu, kā arī īpašos proporcionālos izņēmumus. Rezultāts ir informatīvs, nevis VID aprēķins.":"This estimate uses Latvia's 2026 progressive IIN rates: 25.5% up to €105,300, 33% above that, plus an additional 3% on income above €200,000. Self-employed VSAOI not included in expenses are deducted from business profit. The default tax-free allowance is €6,600 per year. If IIN from business activity is below €50 and no VID exemption applies, a minimum €50 IIN is included. Tick the exemption only if you meet VID's conditions. This estimate does not include losses from previous years, a full assessment of personal relief and eligible expense limits, or special prorated exemptions. It is for guidance only and is not an official VID calculation.","VID metodiskais materiāls par IIN no saimnieciskās darbības ↗":"VID guide to IIN on business income ↗","VID IIN likmes ↗":"VID IIN rates ↗","VID oficiālā informācija":"Official VID information","Atbalstīt Mansdarbs izstrādi":"Support Mansdarbs development","Paldies, ka palīdzi Mansdarbs augt!":"Thank you for helping Mansdarbs grow!","Mansdarbs pamatfunkcijas paliks bez maksas. Ja šis rīks tev noder, nākotnē varēsi brīvprātīgi atbalstīt tā uzturēšanu, serveru izmaksas un jaunu funkciju izstrādi.":"Mansdarbs core features will remain free. If you find this tool useful, you will be able to voluntarily support its maintenance, server costs and development of new features.","Atbalsta maksājumu rekvizīti un dokumentu noformēšanas kārtība tiks publicēta pēc juridiski korekta saņēmēja un uzskaites modeļa sakārtošanas. Līdz tam maksājumus neveic.":"Support payment details and documentation procedures will be published once the legally appropriate recipient and accounting model are in place. Please do not make payments before then.","Ja plāno maksāt no uzņēmuma konta, pirms pārskaitījuma saskaņo maksājuma pamatojumu un nodokļu uzskaiti ar savu grāmatvedi. Brīvprātīgs atbalsts automātiski nav atskaitāms uzņēmuma izdevums vai nodokļu ziņā atskaitāms ziedojums.":"If you plan to pay from a company account, confirm the payment purpose and tax treatment with your accountant before transferring. Voluntary support is not automatically a deductible business expense or a tax-deductible donation.","Mansdarbs · Palīgs saimnieciskās darbības sākšanai un ikdienas uzskaitei · ":"Mansdarbs · Tools to start and manage self-employment · ","Apmeklējumu skaitam izmantots ārējs skaitītājs. Tas saņem tehniskos pieprasījuma datus; Mansdarbs tam nenosūta tavus ienākumu, izdevumu vai rēķinu datus.":"An external counter measures visits using technical request data. Mansdarbs does not send it your income, expense or invoice data.","Jau esi reģistrējies?":"Already registered?","Atvērt uzskaiti":"Open records","Aprēķini":"Calculators","Visi mēneši":"All months","Ienākumi:":"Income:","Izdevumi:":"Expenses:","Labot":"Edit","Dzēst":"Delete","Rādīt periodu":"Show period","Ienākumi kopā":"Total income","Izdevumi kopā":"Total expenses","Starpība":"Balance","Pārskats pa mēnešiem":"Monthly overview","Pozitīva vai negatīva starpība starp reģistrētajiem ienākumiem un izdevumiem.":"Difference between recorded income and expenses.","Ieraksti":"Entries","Šajā mēnesī ierakstu nav.":"No entries for this month.","⚠ Iespējams IIN pienākums — pievērs uzmanību!":"⚠ Possible IIN liability — please check!","Šajā mēnesī uzskaitītā peļņa ir ":"Recorded profit this month is "," pārsniedzot 550 € mēneša orientieri.":" , above the €550 monthly reference amount.","Šī gada uzskaitītā peļņa ir ":"Recorded profit this year is "," pārsniedzot 6600 € gada orientieri.":" , above the €6,600 annual reference amount.","550 € mēnesī un 6600 € gadā ir neapliekamā minimuma orientieri, nevis automātiskas nodokļa robežas. IIN nosaka pēc kopējiem gada apliekamajiem ienākumiem, ņemot vērā citus ienākumus, attaisnotos izdevumus, VSAOI un neizmantoto neapliekamo minimumu. Pārbaudi gada prognozi sadaļā “Aprēķini”.":"€550 per month and €6,600 per year are reference amounts for the tax-free allowance, not automatic tax thresholds. IIN is based on total taxable income for the year, taking other income, eligible expenses, VSAOI and any unused allowance into account. Check the annual estimate under “Calculators”.","Vai dzēst šo ierakstu?":"Delete this entry?","Vai tiešām dzēst visus šīs ierīces demonstrācijas ierakstus?":"Delete all demo entries on this device?","Nav ierakstu, ko eksportēt.":"There are no entries to export.","Veids":"Type","Summa EUR":"Amount (EUR)","Uzņēmuma rekvizīti nav ievadīti — tos varēsi pievienot vēlāk, izrakstot rēķinu.":"Company details are not set up yet. You can add them later when creating an invoice.","Aktīvais uzņēmums: ":"Active company: ","Ieņēmumi":"Income","Izdevumi":"Expenses","Bez PVN":"Excl. VAT","Kopā":"Total","Pircēju parādi":"Accounts receivable","Aprēķinātais PVN":"Output VAT","Priekšnodoklis":"Input VAT","Piegādātāju parādi":"Accounts payable","Debeta kopsumma: ":"Total debits: ","Kredīta kopsumma: ":"Total credits: ","Summa bez PVN: ":"Subtotal excl. VAT: ","PVN: ":"VAT: ","PVN netiek piemērots.":"VAT not applied.","RĒĶINS":"INVOICE","Izrakstīšanas datums: ":"Issue date: ","Apmaksas termiņš: ":"Due date: ","Nav norādīts":"Not specified","Izrakstītājs":"From","Saņēmējs":"Bill to","Apraksts":"Description","Cena":"Unit price","Summa":"Amount","Kopā apmaksai: ":"Total due: ","Paldies par sadarbību!":"Thank you for your business!","Dokuments ir sagatavots elektroniski un ir derīgs bez paraksta.":"This document was generated electronically and is valid without a signature.","Saglabātie rēķini":"Saved invoices","Pagaidām nav saglabātu rēķinu.":"No saved invoices yet.","Drukāt":"Print","Vai dzēst šo rēķinu?":"Delete this invoice?","Aizpildi izrakstītāja, saņēmēja un pakalpojuma/preces nosaukuma laukus.":"Complete the issuer, recipient and service/product fields.","Pārbaudi daudzumu un vienības cenu.":"Check the quantity and unit price.","Norādi rēķina numuru un izrakstīšanas datumu.":"Enter an invoice number and issue date.","Šāds rēķina numurs jau ir saglabāts.":"This invoice number has already been used.","Rēķins saglabāts šajā pārlūkā.":"Invoice saved in this browser.","Ievadi summu, kas lielāka par 0.":"Enter an amount greater than 0.","Izvēlies datumu.":"Choose a date.","Saglabāt izmaiņas":"Save changes","Vai mainīt uzskaites veidu? Saglabātie dati netiks dzēsti.":"Change the tracking type? Your saved data will not be deleted.","Neizdevās saglabāt ierakstu. Pārbaudi pārlūka privātuma iestatījumus vai brīvo vietu ierīcē.":"Could not save the entry. Check your browser privacy settings or available device storage.","Neizdevās dzēst ierakstus pārlūka ierobežojumu dēļ.":"Could not delete entries due to browser restrictions.","Neizdevās saglabāt SIA datus šajā pārlūkā.":"Could not save company data in this browser.","Neizdevās atvērt SIA uzskaiti. Pārlādē lapu un mēģini vēlreiz.":"Could not open company records. Reload the page and try again.","Aizpildi datumu, aprakstu un summu, kas lielāka par 0.":"Enter a date, description and an amount greater than 0.","Neizdevās saglabāt rēķinu pārlūkā.":"Could not save the invoice in this browser.","Kontakti":"Contact details","Reģ. Nr.":"Reg. no.","Uzskaites veids: ":"Accounting mode: ","Ieņēmumi bez PVN":"Revenue excl. VAT","Summa bez PVN: ":"Subtotal excl. VAT: ","Kopā: ":"Total: ","Palīgs saimnieciskās darbības sākšanai un ikdienas uzskaitei":"Tools to start and manage self-employment","Zemnieku saimniecība (Z/S)":"Farm (Z/S)","Bezmaksas rēķinu izrakstīšana un saglabāšana. Z/S specifiska grāmatvedības uzskaite tiks pievienota atsevišķi.":"Create and save invoices for free. Dedicated farm bookkeeping features will be added separately.","Izvēlēties Z/S":"Choose farm (Z/S)","Z/S · bezmaksas rēķini":"Farm · free invoices","7210 · Materiāli un preces":"7210 · Materials and goods","7440 · Pakalpojumi":"7440 · Services","7550 · Transporta izdevumi":"7550 · Transport costs","7610 · Citi saimnieciskie izdevumi":"7610 · Other business expenses","Valsts sociālās apdrošināšanas obligātās iemaksas (VSAOI)":"Latvian social insurance contributions (VSAOI)","iedzīvotāju ienākuma nodoklis (IIN)":"Latvian personal income tax (IIN)","Tavs ceļš līdz oficiālam biznesam Latvijā":"Your path to starting a business in Latvia","Sāc savu biznesu Latvijā — soli pa solim.":"Start a business in Latvia — step by step.","Izvēlies, vai jau dzīvo Latvijā vai plāno pārcelties. Mansdarbs palīdzēs saprast secību un atrast oficiālās iestādes. Reģistrāciju un atļaujas izsniedz valsts iestādes, nevis Mansdarbs.":"Choose whether you already live in Latvia or plan to move here. Mansdarbs explains the steps and points you to official authorities. Registrations and permits are issued by public authorities, not Mansdarbs.","Es jau dzīvoju Latvijā":"I already live in Latvia","Vēlos sākt legālu uzņēmējdarbību šeit.":"I want to start a legal business here.","Vēlos pārcelties uz Latviju":"I want to move to Latvia","Vēlos noskaidrot uzturēšanās un biznesa sākšanas iespējas.":"I want to understand my residence and business options.","Ja jau dzīvo Latvijā":"If you already live in Latvia","Pārbaudi savas tiesības strādāt":"Check your right to work","Ja neesi Latvijas vai ES/EEZ pilsonis, pārbaudi, vai tava vīza vai uzturēšanās atļauja ļauj veikt tieši šādu uzņēmējdarbību. Tiesības uzturēties Latvijā automātiski nenozīmē tiesības strādāt jebkurā veidā.":"If you are not a Latvian or EU/EEA citizen, check whether your visa or residence permit allows this type of business activity. The right to stay in Latvia does not automatically mean you can work in any capacity.","Izvēlies uzņēmējdarbības formu":"Choose a business structure","Vienkāršākai individuālai darbībai var derēt reģistrācija VID kā saimnieciskās darbības veicējam. Ja plāno restorānu, darbiniekus, partnerus vai lielāku risku, izvērtē SIA. Izvēle atkarīga no darbības un atbildības.":"For solo work, registering as self-employed with VID may be suitable. If you plan to open a restaurant, hire staff, work with partners or take on greater business risks, consider an SIA (limited liability company). The right choice depends on your activity and liability.","Reģistrē darbību un uzņēmuma adresi":"Register your activity and business address","Pašnodarbinātie reģistrē saimniecisko darbību VID. SIA reģistrē Uzņēmumu reģistrā un nokārto nodokļu pienākumus VID. Ja veikals vai ēdināšanas vieta atrodas citā adresē, pārbaudi arī struktūrvienības reģistrāciju.":"Self-employed people register their activity with VID. An SIA is registered with the Register of Enterprises, followed by tax registration with VID. If your shop or restaurant operates at another address, check whether the business location must also be registered.","Sakārto nozarei vajadzīgās atļaujas":"Get any permits required for your industry","Prasības atšķiras pēc tā, ko pārdosi vai kādu pakalpojumu sniegsi. Pārtikas uzņēmumam pirms darba sākšanas jāsakārto PVD reģistrācija vai atzīšana.":"Requirements depend on what you sell or which services you provide. Food businesses must complete the relevant PVD registration or approval before starting operations.","Sagatavo nodokļus un ikdienas uzskaiti":"Set up taxes and daily bookkeeping","Pārbaudi PVN pienākumu, kases aparāta prasības, darbinieku reģistrāciju un grāmatvedību. Mansdarbs var palīdzēt ar ikdienas uzskaiti un orientējošiem aprēķiniem.":"Check VAT obligations, cash register rules, employee registration and accounting. Mansdarbs can help with everyday records and indicative calculations.","Ja vēlies pārcelties uz Latviju":"If you plan to move to Latvia","Svarīgi — vispirms noskaidro uzturēšanās pamatu.":"Important — check your residence route first.","Uzņēmuma reģistrēšana pati par sevi nedod tiesības pārcelties uz Latviju vai šeit strādāt. Pirms maksā par telpām, dibini uzņēmumu vai pērc biļeti, pārbaudi savu konkrēto uzturēšanās un darba tiesību ceļu PMLP vai Latvijas pārstāvniecībā.":"Registering a company does not by itself give you the right to move to or work in Latvia. Before renting premises, setting up a company or booking travel, confirm your specific residence and work route with OCMA (PMLP) or a Latvian embassy.","Noskaidro, kāds uzturēšanās pamats tev var būt piemērots":"Find out which residence route may apply to you","Ja esi Indijas pilsonis, tu esi trešās valsts pilsonis. Noteikumi atšķiras atkarībā no tā, vai plāno būt pašnodarbinātais, individuālais komersants, uzņēmuma valdes loceklis vai darbinieks. Vienkārši kļūt par SIA īpašnieku nav tas pats, kas iegūt uzturēšanās atļauju.":"If you are a foreign citizen, you are a non-EU national. The rules differ depending on whether you plan to be self-employed, a registered individual merchant, a company board member or an employee. Simply owning shares in an SIA is not the same as qualifying for a residence permit.","Pārbaudi pašnodarbinātā vai uzņēmēja nosacījumus":"Check the self-employed or business-owner requirements","PMLP publicē atsevišķas prasības pašnodarbinātajiem un komersantiem. Pašnodarbinātā uzturēšanās atļaujas ceļā var būt vajadzīgs zvērināta revidenta apstiprināts biznesa plāns, pietiekami finanšu līdzekļi un citi dokumenti. Atļaujas termiņš un nosacījumi ir atkarīgi no konkrētā pamata.":"OCMA publishes separate requirements for self-employed people and business owners. The self-employed residence route may require a business plan approved by a sworn auditor, sufficient funds and other documents. Permit duration and conditions depend on the legal basis.","Sazinies ar PMLP pirms uzņēmuma dibināšanas":"Contact OCMA before setting up a company","Nosūti savas ieceres aprakstu un pajautā, kurš uzturēšanās pamats attiecas uz tavu situāciju, kādi ir aktuālie finanšu kritēriji un kādi dokumenti jāiesniedz no Indijas. Nepaļaujies uz veciem blogiem vai vispārīgu padomu internetā.":"Describe your plan and ask which residence route applies to you, what financial criteria are currently in force and which documents must be provided from India. Do not rely on old blog posts or generic online advice.","Sagatavo biznesa plānu un budžetu":"Prepare a business plan and budget","Aprēķini telpu īri, aprīkojumu, preces, algas, nodokļus, atļaujas un dzīvošanas izmaksas. Ja tavs uzturēšanās pamats prasa biznesa plānu vai kapitālu, pārbaudi prasības ar PMLP un profesionālu konsultantu.":"Estimate rent, equipment, stock, wages, taxes, permits and living costs. If your residence route requires a business plan or investment, confirm the requirements with OCMA and a qualified adviser.","Pēc atļaujas — reģistrē un sāc darbību":"Once authorised, register and start operating","Kad ir skaidrs, ka drīksti dzīvot un strādāt Latvijā, seko vietējai uzņēmuma reģistrācijai, VID, PVD un citām konkrētās nozares prasībām.":"Once your right to live and work in Latvia is confirmed, follow the local company registration, VID, PVD and any other industry-specific requirements.","Izvēlies savu biznesa ideju":"Choose your business idea","Kādu uzņēmumu vēlies sākt?":"What kind of business do you want to start?","Izvēlies darbības veidu, lai redzētu papildu prasības.":"Choose an activity to see additional requirements.","Biznesa veids":"Business type","Kafejnīca, restorāns vai cits ēdināšanas uzņēmums":"Café, restaurant or other food business","Veikals vai preču tirdzniecība":"Shop or retail business","Remonts, uzkopšana vai citi pakalpojumi":"Repairs, cleaning or other services","Cits biznesa veids":"Other business","Ja vēlies atvērt kafejnīcu, restorānu vai citu ēdināšanas uzņēmumu":"If you plan to open a café, restaurant or other food business","Tev būs jāatrod telpas, kuras drīkst izmantot šādai darbībai, jāsagatavo telpu plāns un dokumenti par tiesībām telpas izmantot, jāreģistrē pārtikas uzņēmums PVD un jāizpilda higiēnas prasības. Ēdiena gatavošanas uzņēmumam, kuram nav vajadzīga atzīšana, PVD veic pirmsreģistrācijas pārbaudi. PVD reģistrācijas process sākas pēc atbilstošu dokumentu iesniegšanas; nesāc ēdiena gatavošanu komerciālai pārdošanai, kamēr nav izpildītas visas prasības.":"You will need suitable premises, a floor plan and proof that you can use the premises, PVD food business registration and compliance with hygiene rules. For food preparation businesses that do not require approval, PVD carries out a pre-registration inspection. The PVD process starts after the required documents are submitted. Do not start preparing food for commercial sale until all requirements are met.","Pārbaudi savas nozares noteikumus":"Check the rules for your industry","Veikalam, tirdzniecībai un pakalpojumiem var būt atšķirīgas prasības, piemēram, kases aparāts, licence, darba aizsardzība vai īpašas kvalifikācijas apliecinājums. Pārbaudi konkrēto darbības veidu VID un attiecīgajā uzraudzības iestādē, pirms sāc darbu.":"Retail and service businesses may have specific requirements, such as a cash register, licence, workplace safety measures or proof of qualifications. Check your exact activity with VID and the relevant regulator before opening.","Mansdarbs ir ceļvedis, nevis valsts iestāde.":"Mansdarbs is a guide, not a government authority.","Prasības var atšķirties pēc pilsonības, uzturēšanās statusa, uzņēmējdarbības formas un nozares. Pirms svarīga lēmuma pārbaudi jaunāko informāciju pie VID, Uzņēmumu reģistra, PMLP un PVD. Mansdarbs neprasa tavu EDS paroli un neveic reģistrāciju tavā vietā.":"Requirements vary by nationality, residence status, business structure and industry. Before making important decisions, confirm the latest rules with VID, the Register of Enterprises, OCMA and PVD. Mansdarbs never asks for your EDS password and does not register your business for you.","PMLP: tiesības strādāt Latvijā ↗":"PMLP: rights to work in Latvia ↗",
 "VID: pirmie soļi uzņēmējiem ↗":"VID: First steps for entrepreneurs ↗",
 "Reģistrēt SIA ↗":"Register an SIA ↗",
 "VID: saimnieciskās darbības reģistrācija ↗":"VID: Self-employed registration ↗",
@@ -930,6 +1312,38 @@ const EN_TRANSLATIONS={"Kategorija (nav obligāta)":"Category (optional)","Bez k
 "PMLP oficiālā informācija ↗":"PMLP official information ↗",
 "PVD: pārtikas uzņēmuma reģistrācija ↗":"PVD: register a food business ↗",
 "PVD: telpas un pirmsreģistrācijas pārbaude ↗":"PVD: premises and pre-registration inspection ↗",
+
+"Sociālās apdrošināšanas statuss":"Social insurance status",
+"Pašnodarbinātais — 31,07%":"Self-employed — 31.07%",
+"Pašnodarbinātais, kurš sasniedzis vecumu, kas dod tiesības uz vecuma pensiju — 29,36%":"Self-employed person eligible for an old-age pension — 29.36%",
+"Izvēlies pensionāra likmi tikai tad, ja tev ir tiesības uz valsts vecuma pensiju (arī priekšlaicīgi). Ja neesi pārliecināts par savu statusu, atstāj standarta likmi un pārbaudi to VID.":"Choose the pensioner rate only if you are entitled to a state old-age pension (including early retirement). If unsure, keep the standard rate and verify your status with VID.",
+"Aprēķins ir orientējošs. Pašlaik pieejamas standarta 31,07% un vecuma pensijas tiesību gadījumā piemērojamā 29,36% likme. Nekustamā īpašuma apsaimniekotāja īpašais režīms, lauksaimnieciskās ražošanas un intelektuālā īpašuma gada kārtība, kā arī jauktu darbību proporcionālais aprēķins vēl nav iekļauts. Šādos gadījumos neizmanto šo rezultātu kā maksājuma summu — pārbaudi kārtību VID EDS.":"This is an estimate. The calculator currently supports the standard 31.07% rate and the 29.36% rate for people eligible for an old-age pension. It does not yet cover the special real-estate manager rules, annual treatment of agricultural production and intellectual property income, or proportional calculations for mixed activities. Do not use this result as a payment amount in those cases; verify the rules in VID EDS.",
+"VID skaidrojums par pašnodarbināto VSAOI ↗":"VID guidance on self-employed social contributions ↗",
+
+"Saimnieciskās darbības ienākuma veids":"Type of business income",
+"Parastā saimnieciskā darbība":"Ordinary business activity",
+"Lauksaimnieciskā ražošana vai intelektuālais īpašums":"Agricultural production or intellectual property",
+"Parastajai darbībai 10% pensiju iemaksas aprēķina katram mēnesim atsevišķi.":"For ordinary business activity, the 10% pension contribution is calculated separately for each month.",
+"Lauksaimniecības vai intelektuālā īpašuma ienākumiem 10% pensiju iemaksu aprēķina par gadu: no gada peļņas atņem gada pilno VSAOI objektu summu. Gada aprēķinā ņem vērā arī zaudējumu mēnešus.":"For agricultural production or intellectual property income, the 10% pension contribution is calculated annually: annual profit minus the sum of full VSAOI bases. Loss-making months are also included in the annual calculation.",
+"Šo režīmu izmanto tikai tad, ja attiecīgajos mēnešos ienākumi ir no lauksaimnieciskās ražošanas vai intelektuālā īpašuma. Ja tajā pašā ceturksnī ir arī cita saimnieciskā darbība, nepieciešams VID proporcijas aprēķins — šo vienkāršoto režīmu neizmanto.":"Use this mode only when the income in the relevant months is from agricultural production or intellectual property. If you also have other business activity in the same quarter, a proportional calculation is required — do not use this simplified mode.",
+"Ievadi korektu peļņu. Parastajai darbībai peļņai jābūt 0 vai lielākai; lauksaimniecības gada režīmā drīkst norādīt arī zaudējumus.":"Enter valid profit. Ordinary activity must be 0 or more; the annual agricultural mode also allows losses.",
+"Gada 10% pensiju iemaksu objekts (tikai saglabātie ceturkšņi)":"Annual 10% pension contribution base (saved quarters only)",
+"Aptuvenā gada 10% pensiju iemaksa":"Estimated annual 10% pension contribution",
+"Gada summa ir provizoriska, kamēr nav ievadīti visi četri ceturkšņi. Gada 10% iemaksu parasti samaksā līdz nākamā gada 23. janvārim.":"This annual amount is provisional until all four quarters are entered. The annual 10% contribution is generally paid by 23 January of the following year.",
+
+"VSAOI aprēķina pamatprincipi":"VSAOI calculation basics",
+"Parastajai saimnieciskajai darbībai, ja mēneša peļņa ir zem 780 €, 10% pensiju iemaksu aprēķina no visas mēneša peļņas. Ja peļņa sasniedz vismaz 780 €, pilno VSAOI maksā no izvēlētā objekta (vismaz 780 €), bet 10% — no peļņas daļas virs šī objekta. Lauksaimniecības un intelektuālā īpašuma ienākumiem 10% daļu aprēķina par gadu atsevišķi. No 2026. gada pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu par nepietiekamiem ienākumiem.":"For ordinary business activity, if monthly profit is below €780, the 10% pension contribution is calculated on all monthly profit. If profit reaches at least €780, full VSAOI is paid on the selected base (at least €780), and 10% on profit above that base. For agricultural production and intellectual property income, the 10% portion is calculated annually. From 2026, self-employed people are no longer subject to a minimum VSAOI top-up for insufficient income.",
+"Aprēķins ir orientējošs. Pieejamas standarta 31,07% un vecuma pensijas tiesību gadījumā piemērojamā 29,36% likme. Lauksaimnieciskās ražošanas un intelektuālā īpašuma gada 10% kārtība ir pieejama atsevišķā režīmā. Nekustamā īpašuma apsaimniekotāja īpašais režīms un jauktu darbību proporcionālais aprēķins vēl nav iekļauts. Šādos gadījumos pārbaudi aprēķinu VID EDS.":"This is an estimate. The standard 31.07% rate and the 29.36% rate for people eligible for an old-age pension are available. The annual 10% treatment for agricultural production and intellectual property is available as a separate mode. The special real-estate manager regime and proportional calculations for mixed activities are not yet included. Verify those cases in VID EDS.",
+
+"Ievadīt faktiski samaksāto VSAOI manuāli":"Enter VSAOI actually paid manually",
+"Automātiski no saglabātajiem ceturkšņu aprēķiniem; precīzai gada deklarācijas prognozei salīdzini ar faktiski samaksāto summu EDS.":"Automatically estimated from saved quarterly calculations; for a more accurate annual tax estimate, compare with the amount actually paid in VID EDS.",
+"Manuālajā režīmā ievadi attiecīgajā kalendāra gadā faktiski samaksāto VSAOI, arī iepriekšējā gada 4. ceturkšņa maksājumu. Neiekļauj summas, kas jau ierakstītas saimnieciskās darbības izdevumos.":"In manual mode, enter VSAOI actually paid during the relevant calendar year, including the previous year's Q4 payment. Do not include amounts already recorded as business expenses.",
+
+"Pensionāra statusā lauksaimniecības un intelektuālā īpašuma ienākumiem var būt atšķirīgs sociālās apdrošināšanas statuss. Šo kombināciju kalkulators vēl neatbalsta — pārbaudi kārtību VID EDS.":"For pensioners, agricultural and intellectual property income may have a different social insurance status. This combination is not yet supported by the calculator — verify the rules in VID EDS.",
+"Pensionāra statusā lauksaimniecības un intelektuālā īpašuma ienākumiem var būt īpaši izņēmumi. Šo aprēķinu neizmanto — pārbaudi savu situāciju VID EDS.":"For pensioners, agricultural and intellectual property income may have special exemptions. Do not use this calculation; verify your situation with VID EDS.",
+
+"SVARĪGI — ja ir jaukta saimnieciskā darbība:":"IMPORTANT — if you have mixed business activities:",
+"Ja tajā pašā ceturksnī ir arī citi saimnieciskās darbības ienākumi, VSAOI 10% daļai jāpiemēro VID noteiktais proporcijas aprēķins. Šis kalkulators to vēl neatbalsta. Neievadi abu darbību kopējo peļņu šajā režīmā un neizmanto rezultātu maksājumam — aprēķinu pārbaudi VID EDS.":"If you also have income from other business activities in the same quarter, the VID proportional calculation must be applied to the 10% VSAOI portion. This calculator does not yet support it. Do not enter combined profit from both activities in this mode or use the result for payment — verify the calculation in VID EDS.",
 };
 Object.assign(EN_TRANSLATIONS,{"Atbalsta iespējas":"Support opportunities","Pieejamais finansējums un projekti":"Available funding and projects","Atrodi atbalstu savai nozarei, darbībai vai biznesa iecerei.":"Find support for your industry, activity or business idea.","Pārbaudu pieejamās iespējas…":"Checking available opportunities…"});
 function uiText(lv,en){return document.documentElement.lang==='en'?en:lv}
@@ -975,7 +1389,9 @@ function applyLanguage(){
 
 </script>
 <script src="contextual-help.js?v=1"></script>
-<script src="industry-modules.js?v=80a1e8e"></script>
+<script src="industry-modules.js?v=unified4"></script>
+<script src="quick-product-accounting.js?v=4"></script>
+<script src="context-engine.js?v=3"></script>
 <script src="funding-discovery.js?v=1"></script>
 <script src="funding-ui.js?v=1"></script>
 
