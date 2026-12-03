@@ -794,8 +794,14 @@ function updateRecordCategories(selected=''){
  field.innerHTML='<option value="">Bez kategorijas</option>'+options.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join('');
  field.value=options.includes(selected)?selected:'';
 }
+function getReportRecords(){
+ const records=getRecords();
+ let invoices=[];try{invoices=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
+ const invoiceExpenses=Array.isArray(invoices)?invoices.flatMap(inv=>(Array.isArray(inv.expenses)?inv.expenses:[]).filter(e=>e&&e.description&&Number.isFinite(Number(e.amount))&&Number(e.amount)>0).map((e,i)=>({kind:'Izdevums',date:inv.date,amount:Math.round(Number(e.amount)*100)/100,category:'Rēķina izdevumi',note:e.description+(e.receiptNumber?' · Čeka Nr.: '+e.receiptNumber:'')+' · Rēķins '+(inv.number||''),source:'invoiceExpense',sourceId:String(inv.id||inv.number||'')+'-'+i}))).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')): [];
+ return records.concat(invoiceExpenses);
+}
 function renderRecords(){
- const items=getRecords(),root=document.getElementById('records');
+ const items=getReportRecords(),root=document.getElementById('records');
  const selected=document.getElementById('monthFilter')?.value||'all';
  const selectedKind=document.getElementById('recordKindFilter')?.value||'all';
  const search=document.getElementById('recordSearch')?.value||'';
@@ -939,7 +945,7 @@ function deleteRecord(index){
 }
 function clearRecords(){if(!getRecords().length)return;if(confirm(uiText('Vai tiešām dzēst visus šīs ierīces demonstrācijas ierakstus?','Delete all demo entries on this device?'))){try{localStorage.removeItem(STORAGE_KEY);cancelEdit();renderRecords()}catch(e){alert(uiText('Neizdevās dzēst ierakstus pārlūka ierobežojumu dēļ.','Could not delete entries due to browser restrictions.'))}}}
 function exportCsv(){
- const items=getRecords();if(!items.length){alert(uiText('Nav ierakstu, ko eksportēt.','There are no entries to export.'));return}
+ const items=getReportRecords();if(!items.length){alert(uiText('Nav ierakstu, ko eksportēt.','There are no entries to export.'));return}
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"',en=document.documentElement.lang==='en';
  const rows=[[en?'Date':'Datums',en?'Type':'Veids',en?'Category':'Kategorija',en?'Amount (EUR)':'Summa EUR',en?'Description':'Apraksts',en?'Counted in VAT threshold':'Ieskaitīts PVN slieksnī'],...items.map(x=>[x.date,en?(x.kind==='Ienākums'?'Income':'Expense'):x.kind,x.category||'',Number(x.amount).toFixed(2),x.note||'',x.vatThreshold===true?'Yes':'No'])];
  const csv='\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n');
