@@ -600,7 +600,7 @@ function getReportRecords(){
  return base.concat(linked);
 }
 function renderRecords(){
- const items=getRecords(),root=document.getElementById('records');
+ const items=getReportRecords(),root=document.getElementById('records');
  const selected=document.getElementById('monthFilter')?.value||'all';
  const selectedKind=document.getElementById('recordKindFilter')?.value||'all';
  const search=document.getElementById('recordSearch')?.value||'';
