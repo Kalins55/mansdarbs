@@ -1221,9 +1221,8 @@ function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
 function insertInvoiceExpenseComma(button){
  const input=button.parentElement.querySelector('[data-expense-amount]');
  if(!input||/[,.]/.test(input.value))return;
+ input.value=input.value+',';
  input.focus();
- const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
- input.setRangeText(',',start,end,'end');
  input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function removeInvoiceExpenseRow(button){button.closest('.invoice-expense-row').remove();updateInvoiceTotals();}
