@@ -1214,7 +1214,7 @@ function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
  const root=document.getElementById('invoiceExpenseRows');if(!root)return;
  const row=document.createElement('div');row.className='invoice-expense-row';
  const labels=document.documentElement.lang==='en'?['Expense description','Amount (€)','Receipt No.','Remove']:['Izdevumu nosaukums','Summa (€)','Čeka Nr.','Noņemt'];
- row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><div class="expense-amount-control"><input data-expense-amount type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0,00" aria-label="Izdevumu summa"><button class="btn secondary expense-comma-button" type="button" aria-label="Ievietot komatu">,</button></div></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
+ row.innerHTML='<div class="field expense-name"><label>'+labels[0]+'</label><input data-expense-description maxlength="120" placeholder="'+(document.documentElement.lang==='en'?'e.g. Spare parts':'Piem., rezerves daļas')+'"></div><div class="field"><label>'+labels[1]+'</label><div class="expense-amount-control"><input data-expense-amount type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0,00" aria-label="Izdevumu summa"><button class="btn secondary expense-comma-button" type="button" aria-label="Ievietot komatu">,</button></div></div><div class="field"><label>'+labels[2]+'</label><input data-expense-receipt maxlength="60" placeholder="'+(document.documentElement.lang==='en'?'Receipt number':'Čeka numurs')+'"></div><button class="btn secondary" type="button" onclick="removeInvoiceExpenseRow(this)">'+labels[3]+'</button>';
  const commaButton=row.querySelector('.expense-comma-button');
  commaButton.addEventListener('pointerdown',event=>{event.preventDefault();insertInvoiceExpenseComma(commaButton)});
  commaButton.addEventListener('click',event=>{if(event.detail===0)insertInvoiceExpenseComma(commaButton)});
@@ -1224,10 +1224,12 @@ function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
 function insertInvoiceExpenseComma(button){
  const input=button.parentElement.querySelector('[data-expense-amount]');
  if(!input||/[,.]/.test(input.value))return;
- const start=Number.isInteger(input.selectionStart)?input.selectionStart:input.value.length;
- const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;
- input.setRangeText(',',start,end,'end');
+ const start=typeof input.selectionStart==='number'?input.selectionStart:input.value.length;
+ const end=typeof input.selectionEnd==='number'?input.selectionEnd:start;
+ input.value=input.value.slice(0,start)+','+input.value.slice(end);
+ const caret=start+1;
  try{input.focus({preventScroll:true})}catch(e){input.focus()}
+ try{input.setSelectionRange(caret,caret)}catch(e){}
  input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function removeInvoiceExpenseRow(button){button.closest('.invoice-expense-row').remove();updateInvoiceTotals();}
