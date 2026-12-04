@@ -139,9 +139,10 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
-  document.addEventListener('languagechange', function () {
+  const languageObserver = new MutationObserver(function () {
     const old = document.getElementById('paymentsAccordion');
     if (old) old.remove();
     render();
   });
+  languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
