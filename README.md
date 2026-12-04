@@ -130,3 +130,8 @@ Pievienots lokāls atlases modulis `funding-discovery.js`, kas lasa jau saglabā
 Sākumlapā ir kompakta finansējuma sadaļa, kas izmanto lietotāja pārlūkprogrammā saglabāto nozares profilu, lai atlasītu nozares un starpnozaru atbalsta iespējas. Finansējuma katalogs tiek ielādēts kā publiski statiski dati; lietotāja nozares profils, finanšu ieraksti un dokumenti netiek nosūtīti atlases servera pieprasījumā. Rezultātos tiek parādīts atbalsta veids, pieteikšanās statuss un termiņš, summa vai kopējais programmas budžets, oficiālais avots un pēdējās pārbaudes datums. Aizdevumi ir skaidri marķēti kā atmaksājami.
 
 Pašreizējais katalogs ir sākotnējs un nav pilns visu Latvijas vai ES iespēju saraksts. Programmu statusi un nosacījumi ir manuāli pārbaudāmi; automātiska avotu uzraudzība un paziņojumi vēl nav ieviesti. Skatīt `docs/sector-funding-discovery.md`.
+
+
+## Maksājumu pieņemšana ar karti
+
+Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa priekšskatījums ielu muzikantiem, māksliniekiem un pašnodarbinātajiem. Pašlaik tas saglabā tikai lietotāja interesi lokālajā pārlūkā; karšu maksājumi un termināļu pieslēgšana vēl nav aktivizēti. Plānotā drošā arhitektūra, PSP izvēles kritēriji, webhook pārbaudes un uzskaites prasības aprakstītas [maksājumu pieņemšanas attīstības plānā](docs/payment-acceptance-roadmap.md). Mansdarbs neglabās karšu datus un neapstrādās klientu naudu.
