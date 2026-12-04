@@ -415,7 +415,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="invoice-expenses"><strong>Izdevumi</strong><p class="muted" style="font-size:13px;margin:4px 0 10px">Pievieno materiālus, rezerves daļas, transportu vai citus ar darbu saistītus izdevumus un norādi čeka numuru.</p><div id="invoiceExpenseRows"></div><button class="btn secondary" type="button" onclick="addInvoiceExpenseRow()">+ Pievienot izdevumus</button><div class="muted" id="invoiceExpenseTotal" style="margin-top:8px">Izdevumi kopā: 0,00 €</div></div>
 <div class="empty" id="invoiceTotals">Kopā: 0,00 €</div>
 <div class="actions" style="justify-content:flex-start">
-<button class="btn primary" onclick="saveInvoice()">Saglabāt rēķinu</button>
+<button class="btn primary" id="saveInvoiceButton" onclick="saveInvoice()">Saglabāt rēķinu</button>
 <button class="btn secondary" onclick="previewInvoice()">Priekšskatīt / drukāt</button>
 <button class="btn secondary" onclick="resetInvoiceForm()">Notīrīt formu</button>
 </div>
@@ -1239,21 +1239,36 @@ function previewInvoice(){
  document.getElementById('invoicePrint').innerHTML=invoicePrintHtml(x);
  runInvoicePrint();
 }
+let editingInvoiceId=null;
 function saveInvoice(){
  const x=invoiceData();if(!x)return;
  if(!x.number||!x.date){alert(uiText('Norādi rēķina numuru un izrakstīšanas datumu.','Enter an invoice number and issue date.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return}
  saveInvoiceSeller(x);
  let list=[];try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
- if(list.some(i=>i.number===x.number)){alert(uiText('Šāds rēķina numurs jau ir saglabāts.','This invoice number has already been used.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return}
- list.push({...x,id:Date.now(),savedAt:new Date().toISOString()});
+ if(list.some(i=>i.number===x.number&&i.id!==editingInvoiceId)){alert(uiText('Šāds rēķina numurs jau ir saglabāts.','This invoice number has already been used.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return}
+ const editing=editingInvoiceId!==null,existing=list.find(i=>i.id===editingInvoiceId);
+ const saved={...x,id:editingInvoiceId??Date.now(),savedAt:existing?.savedAt||new Date().toISOString()};
+ if(editing){const index=list.findIndex(i=>i.id===editingInvoiceId);if(index<0){alert(uiText('Šo saglabāto rēķinu vairs nevar atrast.','The saved invoice could not be found.'));editingInvoiceId=null;return}list[index]=saved}else list.push(saved);
  try{localStorage.setItem(invoiceStorageKey(),JSON.stringify(list))}catch(e){alert('Neizdevās saglabāt rēķinu pārlūkā.');if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('storage');return}
- renderInvoices();document.getElementById('invoicePrint').innerHTML=invoicePrintHtml(x);document.getElementById('invNumber').value=invoiceNumberNext();
- alert(uiText('Rēķins saglabāts šajā pārlūkā.','Invoice saved in this browser.'));
+ editingInvoiceId=null;const saveButton=document.getElementById('saveInvoiceButton');if(saveButton)saveButton.textContent=uiText('Saglabāt rēķinu','Save invoice');
+ renderInvoices();document.getElementById('invoicePrint').innerHTML=invoicePrintHtml(saved);document.getElementById('invNumber').value=invoiceNumberNext();
+ alert(editing?uiText('Rēķina izmaiņas saglabātas.','Invoice changes saved.'):uiText('Rēķins saglabāts šajā pārlūkā.','Invoice saved in this browser.'));
 }
 function renderInvoices(){
  let list=[];try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
  const root=document.getElementById('savedInvoices');if(!root)return;
- root.innerHTML='<h3 style="margin:20px 0 5px">Saglabātie rēķini</h3>'+(list.length?list.slice().reverse().map(x=>'<div class="invoice-saved"><div><strong>'+escapeHtml(x.number)+'</strong><small class="muted" style="display:block">'+escapeHtml(x.buyer)+' · '+escapeHtml(x.date)+'</small></div><div style="text-align:right"><strong>'+money(x.total)+'</strong><div><button class="textlink" style="border:0;background:none;padding:4px;cursor:pointer" onclick="printSavedInvoice('+Number(x.id)+')">Drukāt</button> <button class="textlink" style="border:0;background:none;padding:4px;cursor:pointer;color:#a33" onclick="deleteInvoice('+Number(x.id)+')">Dzēst</button></div></div></div>').join(''):'<div class="empty">Pagaidām nav saglabātu rēķinu.</div>');
+ root.innerHTML='<h3 style="margin:20px 0 5px">Saglabātie rēķini</h3>'+(list.length?list.slice().reverse().map(x=>'<div class="invoice-saved"><div><strong>'+escapeHtml(x.number)+'</strong><small class="muted" style="display:block">'+escapeHtml(x.buyer)+' · '+escapeHtml(x.date)+'</small></div><div style="text-align:right"><strong>'+money(x.total)+'</strong><div><button class="textlink" style="border:0;background:none;padding:4px;cursor:pointer" onclick="editSavedInvoice('+Number(x.id)+')">Rediģēt</button> <button class="textlink" style="border:0;background:none;padding:4px;cursor:pointer" onclick="printSavedInvoice('+Number(x.id)+')">Drukāt</button> <button class="textlink" style="border:0;background:none;padding:4px;cursor:pointer;color:#a33" onclick="deleteInvoice('+Number(x.id)+')">Dzēst</button></div></div></div>').join(''):'<div class="empty">Pagaidām nav saglabātu rēķinu.</div>');
+}
+function editSavedInvoice(id){
+ let list=[];try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
+ const x=list.find(i=>i.id===id);if(!x)return;
+ editingInvoiceId=id;
+ const values={invNumber:x.number,invDate:x.date,invDue:x.due||'',invSeller:x.seller,invReg:x.reg,invAddress:x.address,invBank:x.bank,invEmail:x.email,invBuyer:x.buyer,invBuyerReg:x.buyerReg,invBuyerAddress:x.buyerAddress,invDescription:x.description,invQty:x.qty,invPrice:x.price,invVatRate:x.rate||21};
+ Object.entries(values).forEach(([key,value])=>{const field=document.getElementById(key);if(field)field.value=value??''});
+ document.getElementById('invVat').checked=Number(x.rate)>0;
+ const root=document.getElementById('invoiceExpenseRows');root.innerHTML='';(x.expenses||[]).forEach(e=>addInvoiceExpenseRow(e.description,e.amount,e.receiptNumber));
+ const saveButton=document.getElementById('saveInvoiceButton');if(saveButton)saveButton.textContent=uiText('Saglabāt izmaiņas','Save changes');
+ updateInvoiceTotals();document.getElementById('invNumber').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function printSavedInvoice(id){
  let list=[];try{list=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
@@ -1267,6 +1282,7 @@ function deleteInvoice(id){
  renderInvoices();
 }
 function resetInvoiceForm(){
+ editingInvoiceId=null;const saveButton=document.getElementById('saveInvoiceButton');if(saveButton)saveButton.textContent=uiText('Saglabāt rēķinu','Save invoice');
  document.getElementById('invoiceExpenseRows').innerHTML='';
  ['invSeller','invReg','invAddress','invBank','invEmail','invBuyer','invBuyerReg','invBuyerAddress','invDescription','invPrice'].forEach(id=>document.getElementById(id).value='');
  document.getElementById('invQty').value='1';document.getElementById('invVat').checked=false;applyInvoiceProfileSuggestion();updateInvoiceTotals();
