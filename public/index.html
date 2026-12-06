@@ -1010,13 +1010,27 @@ function importRecordsBackup(event){
     const entries=Object.entries(backup.appStorage);
     if(!entries.length||entries.some(([key,value])=>!key.startsWith('mansdarbs')||typeof value!=='string'))throw new Error('invalid app storage');
     if(!confirm(uiText('Atjaunot visus Mansdarbs datus no rezerves kopijas? Pašreizējie Mansdarbs dati šajā pārlūkā tiks aizstāti.','Restore all Mansdarbs data from this backup? Current Mansdarbs data in this browser will be replaced.')))return;
+    const previousStorage={};
     try{
+     for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('mansdarbs'))previousStorage[key]=localStorage.getItem(key)}
+    }catch(e){alert(uiText('Neizdevās droši nolasīt pašreizējos datus. Atjaunošana netika sākta.','Could not safely read the current data. Restore was not started.'));return}
+    try{
+     Object.keys(previousStorage).forEach(key=>localStorage.removeItem(key));
      for(const [key,value] of entries)localStorage.setItem(key,value);
-     const restoreKeys=new Set(entries.map(([key])=>key));
-     const removeKeys=[];
-     for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('mansdarbs')&&!restoreKeys.has(key))removeKeys.push(key)}
-     removeKeys.forEach(key=>localStorage.removeItem(key));
-    }catch(e){alert(uiText('Neizdevās pilnībā atjaunot datus. Esošie dati var būt saglabājušies daļēji — izveido pašreizējo rezerves kopiju un mēģini vēlreiz.','Could not fully restore the data. Some data may have been restored — create a backup of the current data and try again.'));return}
+     for(const [key,value] of entries){if(localStorage.getItem(key)!==value)throw new Error('restore verification failed')}
+    }catch(e){
+     try{
+      const currentKeys=[];
+      for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('mansdarbs'))currentKeys.push(key)}
+      currentKeys.forEach(key=>localStorage.removeItem(key));
+      for(const [key,value] of Object.entries(previousStorage))localStorage.setItem(key,value);
+      for(const [key,value] of Object.entries(previousStorage)){if(localStorage.getItem(key)!==value)throw new Error('rollback verification failed')}
+      alert(uiText('Atjaunošana neizdevās. Iepriekšējie dati ir atjaunoti. Pārbaudi brīvo vietu pārlūkā un mēģini vēlreiz.','Restore failed. Your previous data has been restored. Check available browser storage and try again.'));
+     }catch(rollbackError){
+      alert(uiText('Atjaunošana un iepriekšējo datu atgriešana neizdevās pilnībā. Neaizver šo lapu; saglabā lejupielādēto rezerves kopiju un sazinies ar atbalstu.','Restore and rollback both failed. Do not close this page; keep the downloaded backup file and contact support.'));
+     }
+     return;
+    }
     cancelEdit();renderRecords();renderInvoices();if(typeof siaRender==='function')siaRender();alert(uiText('Visi Mansdarbs dati veiksmīgi atjaunoti.','All Mansdarbs data restored successfully.'));
     return;
    }
