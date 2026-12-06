@@ -1031,7 +1031,8 @@ function importRecordsBackup(event){
      }
      return;
     }
-    cancelEdit();renderRecords();renderInvoices();if(typeof siaRender==='function')siaRender();alert(uiText('Visi Mansdarbs dati veiksmīgi atjaunoti.','All Mansdarbs data restored successfully.'));
+    alert(uiText('Visi Mansdarbs dati veiksmīgi atjaunoti. Lapa tagad tiks atsvaidzināta.','All Mansdarbs data restored successfully. The page will now refresh.'));
+    location.reload();
     return;
    }
    const source=Array.isArray(backup)?backup:backup.records;
