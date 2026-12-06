@@ -991,27 +991,46 @@ function exportCsv(){
 }
 function exportRecordsBackup(){
  const items=getRecords();let invoices=[];try{invoices=JSON.parse(localStorage.getItem(invoiceStorageKey())||'[]')}catch(e){}
- if(!items.length&&!invoices.length){alert(uiText('Nav ierakstu vai rēķinu, ko saglabāt kopijā.','There are no entries or invoices to back up.'));return}
- const backup={app:'Mansdarbs',version:2,exportedAt:new Date().toISOString(),records:items,invoices};
+ const appStorage={};
+ try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('mansdarbs'))appStorage[key]=localStorage.getItem(key)}}catch(e){alert(uiText('Neizdevās nolasīt visus datus no pārlūka.','Could not read all browser data.'));return}
+ if(!Object.keys(appStorage).length){alert(uiText('Nav Mansdarbs datu, ko saglabāt kopijā.','There is no Mansdarbs data to back up.'));return}
+ const backup={app:'Mansdarbs',version:3,exportedAt:new Date().toISOString(),records:items,invoices,appStorage};
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='mansdarbs-uzskaite-rezerves-kopija.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ a.href=url;a.download='mansdarbs-pilna-rezerves-kopija.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function importRecordsBackup(event){
  const input=event.target,file=input.files&&input.files[0];if(!file)return;
  const reader=new FileReader();
  reader.onload=()=>{
   try{
-   const backup=JSON.parse(String(reader.result||'')),source=Array.isArray(backup)?backup:backup&&backup.records;
+   const backup=JSON.parse(String(reader.result||''));
+   if(!backup||backup.app!=='Mansdarbs')throw new Error('invalid backup');
+   const isFullBackup=backup.version>=3&&backup.appStorage&&typeof backup.appStorage==='object'&&!Array.isArray(backup.appStorage);
+   if(isFullBackup){
+    const entries=Object.entries(backup.appStorage);
+    if(!entries.length||entries.some(([key,value])=>!key.startsWith('mansdarbs')||typeof value!=='string'))throw new Error('invalid app storage');
+    if(!confirm(uiText('Atjaunot visus Mansdarbs datus no rezerves kopijas? Pašreizējie Mansdarbs dati šajā pārlūkā tiks aizstāti.','Restore all Mansdarbs data from this backup? Current Mansdarbs data in this browser will be replaced.')))return;
+    try{
+     for(const [key,value] of entries)localStorage.setItem(key,value);
+     const restoreKeys=new Set(entries.map(([key])=>key));
+     const removeKeys=[];
+     for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('mansdarbs')&&!restoreKeys.has(key))removeKeys.push(key)}
+     removeKeys.forEach(key=>localStorage.removeItem(key));
+    }catch(e){alert(uiText('Neizdevās pilnībā atjaunot datus. Esošie dati var būt saglabājušies daļēji — izveido pašreizējo rezerves kopiju un mēģini vēlreiz.','Could not fully restore the data. Some data may have been restored — create a backup of the current data and try again.'));return}
+    cancelEdit();renderRecords();renderInvoices();if(typeof siaRender==='function')siaRender();alert(uiText('Visi Mansdarbs dati veiksmīgi atjaunoti.','All Mansdarbs data restored successfully.'));
+    return;
+   }
+   const source=Array.isArray(backup)?backup:backup.records;
    if(!Array.isArray(source)||!source.length)throw new Error('empty');
    const restored=source.map(x=>{
-    if(!x||!['Ienākums','Izdevums'].includes(x.kind)||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0||typeof x.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))throw new Error('invalid');
+    if(!x||!['Ienākums','Izdevums'].includes(x.kind)||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0||typeof x.date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date))throw new Error('invalid');
     return {kind:x.kind,amount:Math.round(Number(x.amount)*100)/100,date:x.date,category:typeof x.category==='string'?x.category.slice(0,80):'',note:typeof x.note==='string'?x.note.slice(0,120):'',vatThreshold:x.kind==='Ienākums'&&x.vatThreshold===true};
    });
    const restoredInvoices=Array.isArray(backup.invoices)?backup.invoices.filter(x=>x&&typeof x==='object'&&typeof x.number==='string'&&typeof x.date==='string'&&Number.isFinite(Number(x.total))):[];
-   if(!confirm(uiText('Atjaunot ierakstus un rēķinus no rezerves kopijas? Pašreizējie ieraksti un rēķini tiks aizstāti.','Restore entries and invoices from this backup? Your current entries and invoices will be replaced.')))return;
+   if(!confirm(uiText('Atjaunot ierakstus un rēķinus no vecākas rezerves kopijas? Pašreizējie ieraksti un rēķini tiks aizstāti.','Restore entries and invoices from this older backup? Current entries and invoices will be replaced.')))return;
    if(saveRecords(restored)){
     try{localStorage.setItem(invoiceStorageKey(),JSON.stringify(restoredInvoices))}catch(e){alert(uiText('Ieraksti atjaunoti, bet rēķinus neizdevās saglabāt.','Entries restored, but invoices could not be saved.'));return}
-    cancelEdit();renderRecords();renderInvoices();alert(uiText('Rezerves kopija veiksmīgi atjaunota.','Backup restored successfully.'))
+    cancelEdit();renderRecords();renderInvoices();alert(uiText('Vecākā rezerves kopija veiksmīgi atjaunota.','Older backup restored successfully.'))
    }
   }catch(e){alert(uiText('Šī nav derīga Mansdarbs uzskaites rezerves kopija. Esošie ieraksti nav mainīti.','This is not a valid Mansdarbs records backup. Your existing entries have not been changed.'))}
   finally{input.value=''}
