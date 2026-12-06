@@ -26,6 +26,17 @@ Minutoo is the Estonian sibling of Mansdarbs, not a translation-only fork. Keep 
 
 This is a product implementation baseline, not a substitute for checking the consolidated legislation and official MTA guidance before every release.
 
+
+### Entrepreneur account (ettevõtluskonto)
+
+- Include this as a distinct route in the start-up guide, not as a FIE tax regime. It is a simplified personal account product currently available through LHV.
+- Business income tax is generally 20% of receipts; where the person has joined the funded pension, the rate increases to 22%, 24% or 26% according to the selected 2%, 4% or 6% contribution.
+- No business expense deductions or personal tax deductions are available against receipts taxed through the entrepreneur account.
+- If receipts exceed €40,000 per calendar year, the person must register as an entrepreneur (FIE or OÜ) and assess VAT registration.
+- Assess suitability carefully: low-cost services and self-produced goods with low material costs may fit; businesses with significant materials, stock or other direct expenses may not.
+- When the account holder provides services to an Estonian legal person, the payer may incur an additional 22/78 income-tax liability. The user must tell the payer that the entrepreneur account is being used. Do not market the account as a universal substitute for FIE/OÜ.
+- Source: MTA entrepreneur account guide: https://www.emta.ee/en/private-client/taxes-and-payment/taxable-income/entrepreneur-account
+
 ### FIE
 
 - FIE is a natural person conducting business and is not a separate legal person. The FIE is responsible for business obligations with their own assets. Explain this prominently in the FIE/OÜ comparison.
