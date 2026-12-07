@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='minutoo-shell-v1';
+const CACHE='minutoo-shell-v2';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
