@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e9f4ec">
 <meta name="description" content="Minutoo — lihtne töö ja ettevõtluse igapäevane abiline Eestis.">
-<link rel="canonical" href="https://minutoo.ee/">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Minutoo — alusta lihtsalt</title>
 <style>
 :root{color-scheme:light;--green:#28734f;--green2:#e8f3eb;--ink:#17231c;--muted:#66736b;--line:#dce6de;--bg:#f6f8f5;--white:#fff}
@@ -108,6 +109,9 @@ $('langBtn').addEventListener('click',()=>{
  render()
 });
 load();
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+}
 })();
 </script>
 </body></html>
