@@ -29,12 +29,12 @@
 <div class="field"><label for="date" data-et="Kuupäev" data-en="Date">Kuupäev</label><input id="date" type="date" required></div>
 <div class="field"><label for="amount" data-et="Summa (€)" data-en="Amount (€)">Summa (€)</label><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></div>
 <div class="field"><label for="description" data-et="Kirjeldus" data-en="Description">Kirjeldus</label><input id="description" type="text" maxlength="120" placeholder="..."></div>
-<div class="full actions"><button class="btn primary" type="submit" data-et="Lisa kirje" data-en="Add entry">Lisa kirje</button><button class="btn secondary" type="button" id="exportBtn" data-et="Laadi CSV alla" data-en="Download CSV">Laadi CSV alla</button></div>
+<div class="full actions"><button class="btn primary" type="submit" data-et="Lisa kirje" data-en="Add entry">Lisa kirje</button><button class="btn secondary" type="button" id="exportBtn" data-et="Laadi CSV alla" data-en="Download CSV">Laadi CSV alla</button><button class="btn secondary" type="button" id="backupBtn" data-et="Tee varukoopia" data-en="Save backup">Tee varukoopia</button><button class="btn secondary" type="button" id="restoreBtn" data-et="Taasta varukoopia" data-en="Restore backup">Taasta varukoopia</button><input id="backupFile" class="hidden" type="file" accept="application/json,.json"></div>
 </form>
 <div class="stats"><div class="stat"><small data-et="Tulud kokku" data-en="Total income">Tulud kokku</small><strong id="incomeTotal">0,00 €</strong></div><div class="stat"><small data-et="Kulud kokku" data-en="Total expenses">Kulud kokku</small><strong id="expenseTotal">0,00 €</strong></div></div>
 <div class="stat"><small data-et="Vahe (enne makse)" data-en="Difference (before tax)">Vahe (enne makse)</small><strong id="balance">0,00 €</strong></div>
 <div id="entries" class="entries" aria-live="polite"></div>
-<p style="color:var(--muted);font-size:12px;margin:14px 0 0" data-et="Andmed salvestatakse ainult selle seadme brauserisse. Enne brauseriandmete kustutamist laadi CSV alla. See ülevaade ei arvuta makse ega esita deklaratsioone." data-en="Data is saved only in this device's browser. Download a CSV before clearing browser data. This overview does not calculate taxes or submit declarations.">Andmed salvestatakse ainult selle seadme brauserisse. Enne brauseriandmete kustutamist laadi CSV alla. See ülevaade ei arvuta makse ega esita deklaratsioone.</p>
+<p style="color:var(--muted);font-size:12px;margin:14px 0 0" data-et="Andmed salvestatakse ainult selle seadme brauserisse. CSV sobib tabelarvutuseks; JSON-varukoopia abil saad andmed hiljem taastada. See ülevaade ei arvuta makse ega esita deklaratsioone." data-en="Data is saved only in this device's browser. CSV is for spreadsheets; a JSON backup lets you restore your records later. This overview does not calculate taxes or submit declarations.">Andmed salvestatakse ainult selle seadme brauserisse. Enne brauseriandmete kustutamist laadi CSV alla. See ülevaade ei arvuta makse ega esita deklaratsioone.</p>
 </div></section>
 <section class="section"><h2 data-et="Ametlikud allikad" data-en="Official resources">Ametlikud allikad</h2><div class="links"><a href="https://www.emta.ee/en" target="_blank" rel="noopener">EMTA / e-MTA ↗</a><a href="https://ariregister.rik.ee/eng" target="_blank" rel="noopener" data-et="Äriregister ↗" data-en="Business Register ↗">Äriregister ↗</a><a href="https://www.eesti.ee/en" target="_blank" rel="noopener">Eesti.ee ↗</a></div></section>
 </main>
@@ -67,11 +67,34 @@ $('recordForm').addEventListener('submit',e=>{
  records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind:$('kind').value,date:$('date').value,amount,description:$('description').value.trim().slice(0,120)});
  save();$('amount').value='';$('description').value='';render()
 });
-$('date').value=new Date().toISOString().slice(0,10);
+const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('date').value=localDate();
 $('exportBtn').addEventListener('click',()=>{
  const rows=[[t('Kuupäev','Date'),t('Liik','Type'),t('Kirjeldus','Description'),t('Summa EUR','Amount EUR')],...records.map(r=>[r.date,r.kind==='income'?t('Tulu','Income'):t('Kulu','Expense'),r.description,r.amount.toFixed(2)])];
  const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='minutoo-tulud-kulud.csv';a.click();URL.revokeObjectURL(url)
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='minutoo-tulud-kulud.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+});
+$('backupBtn').addEventListener('click',()=>{
+ const payload={format:'minutoo-backup',version:1,exportedAt:new Date().toISOString(),records};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='minutoo-backup-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('restoreBtn').addEventListener('click',()=>$('backupFile').click());
+$('backupFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw new Error('size');
+  const data=JSON.parse(await file.text());
+  if(!data||data.format!=='minutoo-backup'||data.version!==1||!Array.isArray(data.records)||data.records.length>10000)throw new Error('format');
+  const restored=data.records.map((r,i)=>{
+   if(!r||!['income','expense'].includes(r.kind)||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(r.amount)||r.amount<=0||r.amount>1e12)throw new Error('record');
+   return{id:typeof r.id==='string'&&r.id?r.id:'restored-'+i+'-'+Date.now(),kind:r.kind,date:r.date,amount:r.amount,description:typeof r.description==='string'?r.description.slice(0,120):''};
+  });
+  if(!confirm(t('Varukoopia asendab kõik praegused kirjed. Jätkan?','The backup will replace all current entries. Continue?')))return;
+  localStorage.setItem(KEY,JSON.stringify(restored));records=restored;render();
+  alert(t('Varukoopia taastati.','Backup restored.'));
+ }catch(err){alert(t('Varukoopia ei sobi või faili ei saa lugeda.','This backup is invalid or could not be read.'))}
+ finally{e.target.value=''}
 });
 $('langBtn').addEventListener('click',()=>{
  lang=lang==='et'?'en':'et';document.documentElement.lang=lang;$('langBtn').textContent=lang==='et'?'English':'Eesti';
