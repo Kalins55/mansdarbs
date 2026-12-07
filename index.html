@@ -72,7 +72,8 @@ const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getM
 $('date').value=localDate();
 $('exportBtn').addEventListener('click',()=>{
  const rows=[[t('Kuupäev','Date'),t('Liik','Type'),t('Kirjeldus','Description'),t('Summa EUR','Amount EUR')],...records.map(r=>[r.date,r.kind==='income'?t('Tulu','Income'):t('Kulu','Expense'),r.description,r.amount.toFixed(2)])];
- const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+@\-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='minutoo-tulud-kulud.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 $('backupBtn').addEventListener('click',()=>{
@@ -94,7 +95,7 @@ $('backupFile').addEventListener('change',async e=>{
   const data=JSON.parse(await file.text());
   if(!data||data.format!=='minutoo-backup'||data.version!==1||!Array.isArray(data.records)||data.records.length>10000)throw new Error('format');
   const restored=data.records.map((r,i)=>{
-   if(!r||!['income','expense'].includes(r.kind)||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(r.amount)||r.amount<=0||r.amount>1e12)throw new Error('record');
+   if(!r||!['income','expense'].includes(r.kind)||typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||(()=>{const d=new Date(r.date+'T00:00:00Z');return Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==r.date})()||!Number.isFinite(r.amount)||r.amount<=0||r.amount>1e12)throw new Error('record');
    return{id:typeof r.id==='string'&&r.id?r.id:'restored-'+i+'-'+Date.now(),kind:r.kind,date:r.date,amount:r.amount,description:typeof r.description==='string'?r.description.slice(0,120):''};
   });
   if(!confirm(t('Varukoopia asendab kõik praegused kirjed. Jätkan?','The backup will replace all current entries. Continue?')))return;
