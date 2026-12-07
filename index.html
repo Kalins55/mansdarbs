@@ -123,6 +123,9 @@ $('backupFile').addEventListener('change',async e=>{
 });
 $('langBtn').addEventListener('click',()=>{
  lang=lang==='et'?'en':'et';document.documentElement.lang=lang;$('langBtn').textContent=lang==='et'?'English':'Eesti';
+ document.title=lang==='et'?'Minutoo — alusta lihtsalt':'Minutoo — start simply';
+ const description=document.querySelector('meta[name="description"]');
+ if(description)description.content=lang==='et'?'Minutoo — lihtne töö ja ettevõtluse igapäevane abiline Eestis.':'Minutoo — a simple everyday companion for work and business in Estonia.';
  document.querySelectorAll('[data-et][data-en]').forEach(el=>{const value=el.dataset[lang];if(el.tagName==='OPTION')el.textContent=value;else el.textContent=value});
  render()
 });
