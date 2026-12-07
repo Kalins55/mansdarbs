@@ -10,6 +10,7 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 - Portable JSON backup and restore, with format checks and confirmation before replacing existing records.
 - A clear-all control lets users delete all local ledger entries after a confirmation prompt.
 - Records are stored in the browser on the user's device under a Minutoo-specific storage key.
+- Includes an installable web-app manifest and a service worker that caches the app shell for repeat visits and offline opening after the first successful load. External official websites are not cached.
 - No account is required and ledger data is not sent to the server.
 - Links to the Estonian Tax and Customs Board (EMTA), Business Register and Eesti.ee.
 
