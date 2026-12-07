@@ -42,6 +42,20 @@ test('Cloudflare Pages English Records labels avoid redundant DOM mutations', ()
     'The deployed Pages entry point should only rewrite Records labels when the language actually changes'
   );
 });
+test('Invoice expense amount keeps the iPhone-friendly text keyboard and accepts comma decimals', () => {
+  const html = read('index.html');
+  assert.match(
+    html,
+    /data-expense-amount type="text" inputmode="text" autocomplete="off"/,
+    'Invoice expense amount should use a text keyboard rather than the numeric keypad'
+  );
+  assert.match(
+    html,
+    /replace\(',', '\.'\)\)\|\|0/,
+    'Invoice expense amounts should normalize comma decimals before calculation'
+  );
+});
+
 test('Cloudflare Pages root references existing local scripts and a real PNG share image', () => {
   const html = read('index.html');
   checkLocalScripts(html, root);
