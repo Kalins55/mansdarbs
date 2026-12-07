@@ -29,7 +29,7 @@
 <div class="field"><label for="date" data-et="Kuupäev" data-en="Date">Kuupäev</label><input id="date" type="date" required></div>
 <div class="field"><label for="amount" data-et="Summa (€)" data-en="Amount (€)">Summa (€)</label><input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></div>
 <div class="field"><label for="description" data-et="Kirjeldus" data-en="Description">Kirjeldus</label><input id="description" type="text" maxlength="120" placeholder="..."></div>
-<div class="full actions"><button class="btn primary" type="submit" data-et="Lisa kirje" data-en="Add entry">Lisa kirje</button><button class="btn secondary" type="button" id="exportBtn" data-et="Laadi CSV alla" data-en="Download CSV">Laadi CSV alla</button><button class="btn secondary" type="button" id="backupBtn" data-et="Tee varukoopia" data-en="Save backup">Tee varukoopia</button><button class="btn secondary" type="button" id="restoreBtn" data-et="Taasta varukoopia" data-en="Restore backup">Taasta varukoopia</button><input id="backupFile" class="hidden" type="file" accept="application/json,.json"></div>
+<div class="full actions"><button class="btn primary" type="submit" data-et="Lisa kirje" data-en="Add entry">Lisa kirje</button><button class="btn secondary" type="button" id="exportBtn" data-et="Laadi CSV alla" data-en="Download CSV">Laadi CSV alla</button><button class="btn secondary" type="button" id="backupBtn" data-et="Tee varukoopia" data-en="Save backup">Tee varukoopia</button><button class="btn secondary" type="button" id="restoreBtn" data-et="Taasta varukoopia" data-en="Restore backup">Taasta varukoopia</button><button class="btn secondary" type="button" id="clearBtn" data-et="Kustuta kõik kirjed" data-en="Delete all entries">Kustuta kõik kirjed</button><input id="backupFile" class="hidden" type="file" accept="application/json,.json"></div>
 </form>
 <div class="stats"><div class="stat"><small data-et="Tulud kokku" data-en="Total income">Tulud kokku</small><strong id="incomeTotal">0,00 €</strong></div><div class="stat"><small data-et="Kulud kokku" data-en="Total expenses">Kulud kokku</small><strong id="expenseTotal">0,00 €</strong></div></div>
 <div class="stat"><small data-et="Vahe (enne makse)" data-en="Difference (before tax)">Vahe (enne makse)</small><strong id="balance">0,00 €</strong></div>
@@ -80,6 +80,12 @@ $('backupBtn').addEventListener('click',()=>{
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='minutoo-backup-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('restoreBtn').addEventListener('click',()=>$('backupFile').click());
+$('clearBtn').addEventListener('click',()=>{
+ if(!records.length){alert(t('Kirjeid pole kustutamiseks.','There are no entries to delete.'));return}
+ if(!confirm(t('Kas kustutan jäädavalt kõik selle seadme Minutoo kirjed? Enne jätkamist soovitan teha varukoopia.','Permanently delete all Minutoo entries on this device? We recommend making a backup first.')))return;
+ try{localStorage.setItem(KEY,'[]');records=[];render();alert(t('Kõik kirjed kustutati sellest seadmest.','All entries were deleted from this device.'))}
+ catch(err){alert(t('Kustutamine ebaõnnestus. Proovi uuesti.','Could not delete the entries. Please try again.'))}
+});
 $('backupFile').addEventListener('change',async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  try{
