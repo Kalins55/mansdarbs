@@ -20,9 +20,11 @@ These are implementation reference values, not a complete tax calculation specif
 - Personal income tax rate: **22%** for 2026.
 - General basic exemption: **€700/month (€8,400/year)** in 2026; for a person at pensionable age, **€776/month (€9,312/year)**.
 - Social tax rate: **33%**.
-- 2026 monthly rate used for the minimum social-tax obligation: **€886**; the minimum liability is **€292.38/month**.
-- FIE social-tax advance payments for 2026: **€877.14 per quarter**, ordinarily due by 15 March, 15 June, 15 September and 15 December (with the first-quarter due date on 16 March in 2026). Exemptions and proportional cases must be represented explicitly.
-- FIE social tax is finally calculated annually from business income after eligible business deductions; do not model it as a simple flat 33% of turnover.
+- EMTA's 2026 advance-payment page states a monthly base rate of **€886** and a quarterly advance payment of **€877.14**. The published 2026 annual maximum-liability calculation separately uses **€886 for 3 months and €946 for 9 months**. The final annual calculation must therefore use the applicable period-specific bases, not assume €886 for all 12 months.
+- FIE social-tax advance payments are ordinarily due by 16 March (Q1), 15 June (Q2), 15 September (Q3) and 15 December (Q4), subject to statutory exemptions and proportional cases. The advance-payment amount and annual final liability must be modelled as separate calculations.
+- FIE social tax is finally calculated annually from business income after eligible business deductions. EMTA describes the calculation base as business income after deductions divided by **1.33**, with a 33% rate and statutory minimum/maximum limits; do not model it as a simple flat 33% of turnover.
+- EMTA's 2026 page states a maximum annual FIE social-tax liability of **€36,867.60**, using the period split above. The final additional amount, if any, is payable by **1 October** after the annual Form E calculation.
+- The FIE model must account for periods of activity, social tax paid by an employer or the state, statutory exemptions, sick-leave periods, and the annual minimum/maximum rules before displaying a final liability. Do not apply a blanket €292.38 monthly charge without checking those conditions.
 - FIE declares business income on **Form E** together with the natural person's **Form A**, generally by **30 April** of the following year.
 - FIE business income is cash-based for tax accounting. Business-related expenses may be deducted when legally eligible.
 - Advance income-tax payments may also apply based on the previous year's taxable business income; the rules and exceptions need their own tested implementation.
