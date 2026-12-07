@@ -1497,6 +1497,24 @@ function applyLanguage(){
   const value=el.dataset.lvPlaceholder;
   el.setAttribute('placeholder',english?(EN_TRANSLATIONS[value]||value):value);
  });
+
+  translateRecordsMenu();
+}
+function translateRecordsMenu(){
+ const english=document.documentElement.lang==='en';
+ const labels=[
+  ['#industrySection > summary','1. Pielāgo uzskaiti savai nozarei','1. Tailor records to your industry'],
+  ['#simpleAccountingSection > summary','2. Vienkārša ienākumu un izdevumu atskaite','2. Simple income and expense report'],
+  ['#invoiceSection > summary','3. Rēķina izveide','3. Create an invoice']
+ ];
+ labels.forEach(([selector,lv,en])=>{
+  const element=document.querySelector(selector);
+  if(!element)return;
+  let node=element.firstChild;
+  if(!node||node.nodeType!==Node.TEXT_NODE){element.textContent=lv;node=element.firstChild;}
+  node.__lvOriginal=lv;
+  node.nodeValue=english?en:lv;
+ });
 }
 (function(){
  let lang='lv';try{lang=localStorage.getItem(LANGUAGE_KEY)||'lv'}catch(_){}
