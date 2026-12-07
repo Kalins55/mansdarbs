@@ -2,6 +2,15 @@
 
 Vienkāršs, mobilajām ierīcēm pielāgots palīgs saimnieciskās darbības sākšanai un ikdienas ienākumu/izdevumu uzskaitei.
 
+
+
+## Minutoo — Eesti eelvaade
+
+- Eraldi eestikeelne alguslehe prototüüp asub failis [minutoo/index.html](minutoo/index.html). See on praegu ainult arendusharu eelvaade, mitte avalik tootmisversioon.
+- Eesti maksureeglid ei tohi sattuda Läti Mansdarbs tootmisharusse. Eesti versiooni ettevõtluskonto, FIE ja OÜ käsitlus tuleb hoida eraldi.
+- 2026. aasta ametlike maksuviidete ja avaldamise kontrollnimekiri: [Minutoo Eesti arendus- ja avaldamisnimekiri](docs/minutoo-estonia-implementation-checklist.md).
+- Eelvaade ei arvuta veel makse ega asenda Maksu- ja Tolliameti juhiseid. Enne avaldamist tuleb lisada ja testida Eesti maksuloogika, arved ning mobiilivaated.
+
 ## Pašreizējā prototipa uzbūve
 
 - Viena statiska lapa: `index.html`.
