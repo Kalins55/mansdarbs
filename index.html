@@ -50,7 +50,8 @@ const $=id=>document.getElementById(id);
 const t=(et,en)=>lang==='et'?et:en;
 const money=n=>new Intl.NumberFormat(lang==='et'?'et-EE':'en-IE',{style:'currency',currency:'EUR'}).format(n);
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');records=Array.isArray(x)?x.filter(r=>r&&['income','expense'].includes(r.kind)&&Number.isFinite(r.amount)&&typeof r.date==='string'):[]}catch(e){records=[]}render()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch(e){alert(t('Salvestamine ebaõnnestus. Laadi andmed CSV-failina alla.','Could not save. Please download your data as CSV.'));return false}}\nfunction resetEditor(){editingId=null;$('recordForm').reset();$('date').value=localDate();$('recordForm').querySelector('[type=submit]').textContent=t('Lisa kirje','Add entry');$('cancelEditBtn').hidden=true}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch(e){alert(t('Salvestamine ebaõnnestus. Laadi andmed CSV-failina alla.','Could not save. Please download your data as CSV.'));return false}}
+function resetEditor(){editingId=null;$('recordForm').reset();$('date').value=localDate();$('recordForm').querySelector('[type=submit]').textContent=t('Lisa kirje','Add entry');$('cancelEditBtn').hidden=true}
 function render(){
  const income=records.filter(r=>r.kind==='income').reduce((s,r)=>s+r.amount,0),expense=records.filter(r=>r.kind==='expense').reduce((s,r)=>s+r.amount,0);
  $('incomeTotal').textContent=money(income);$('expenseTotal').textContent=money(expense);$('balance').textContent=money(income-expense);
@@ -63,17 +64,23 @@ function render(){
  })
 }
 $('recordForm').addEventListener('submit',e=>{
- e.preventDefault();const raw=$('amount').value.trim().replace(/\s/g,'').replace(',','.'),amount=Number(raw);
+ e.preventDefault();const raw=$('amount').value.trim().replace(/\s/g,'').replace(',','.');
+ if(!/^(?:\d+\.?\d*|\.\d+)$/.test(raw)){alert(t('Sisesta kehtiv summa.','Enter a valid amount.'));return}
+ const amount=Number(raw);
  if(!Number.isFinite(amount)||amount<=0){alert(t('Sisesta kehtiv summa.','Enter a valid amount.'));return}
- records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind:$('kind').value,date:$('date').value,amount,description:$('description').value.trim().slice(0,120)});
- save();$('amount').value='';$('description').value='';render()
+ if(!$('date').value){alert(t('Vali kuupäev.','Choose a date.'));return}
+ const entry={id:editingId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind:$('kind').value,date:$('date').value,amount,description:$('description').value.trim().slice(0,120)};
+ if(editingId){records=records.map(r=>r.id===editingId?entry:r)}else{records.push(entry)}
+ if(save()){resetEditor();render()}
 });
-$('cancelEditBtn').addEventListener('click',()=>{resetEditor();render()});\nconst localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('cancelEditBtn').addEventListener('click',()=>{resetEditor();render()});
+const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('date').value=localDate();
 $('exportBtn').addEventListener('click',()=>{
  const rows=[[t('Kuupäev','Date'),t('Liik','Type'),t('Kirjeldus','Description'),t('Summa EUR','Amount EUR')],...records.map(r=>[r.date,r.kind==='income'?t('Tulu','Income'):t('Kulu','Expense'),r.description,r.amount.toFixed(2)])];
  const csvCell=value=>{let s=String(value??'');if(/^[\s]*[=+@\-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
- const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
+ const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r
+');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='minutoo-tulud-kulud.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 $('backupBtn').addEventListener('click',()=>{
