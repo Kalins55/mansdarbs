@@ -34,6 +34,17 @@ function checkSocialPreview(html, baseDirectory) {
   assert.match(html, /<meta\s+property=["']og:image:type["']\s+content=["']image\/(?:png|jpeg)["']/i);
 }
 
+test('English Records accordion labels update without redundant DOM mutations', () => {
+  for (const relativePath of ['index.html', 'public/index.html']) {
+    const html = read(relativePath);
+    assert.match(
+      html,
+      /const nextValue=english\?en:lv;\s*if\(node\.nodeValue!==nextValue\)node\.nodeValue=nextValue;/,
+      relativePath + ' should only rewrite Records labels when the language actually changes'
+    );
+  }
+});
+
 test('Cloudflare Pages root references existing local scripts and a real PNG share image', () => {
   const html = read('index.html');
   checkLocalScripts(html, root);
