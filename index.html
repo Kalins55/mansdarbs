@@ -1407,7 +1407,8 @@ function translateRecordsMenu(){
   let node=element.firstChild;
   if(!node||node.nodeType!==Node.TEXT_NODE){element.textContent=lv;node=element.firstChild;}
   node.__lvOriginal=lv;
-  node.nodeValue=english?en:lv;
+  const nextValue=english?en:lv;
+  if(node.nodeValue!==nextValue)node.nodeValue=nextValue;
  });
 }
 (function(){
