@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="Minutoo aitab alustada ettevõtlusega ja hoida oma tööasjad lihtsana.">
+  <title>Minutoo — alusta lihtsalt</title>
+  <style>
+    :root{color-scheme:light;--ink:#17231c;--muted:#64716a;--green:#a8d7a2;--green-dark:#315b3b;--paper:#f5f7f4;--line:#dce5dc;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{width:min(100% - 32px,760px);margin:0 auto;padding:34px 0 64px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:42px}
+    .mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--green);color:var(--green-dark);font-weight:850;font-size:23px}
+    .brand{font-size:21px;font-weight:800;letter-spacing:-.04em}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green-dark)}
+    h1{font-size:clamp(34px,8vw,54px);line-height:1.04;letter-spacing:-.055em;margin:12px 0 16px}
+    .intro{font-size:18px;color:var(--muted);max-width:590px;margin:0 0 30px}
+    h2{font-size:23px;letter-spacing:-.035em;margin:34px 0 14px}
+    .choices{display:grid;gap:12px}
+    .choice{display:block;text-decoration:none;color:inherit;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:19px 20px;transition:border-color .15s,transform .15s}
+    .choice:hover,.choice:focus-visible{border-color:var(--green-dark);transform:translateY(-1px);outline:none}
+    .choice strong{display:block;font-size:18px;margin-bottom:4px}
+    .choice span{display:block;color:var(--muted);font-size:14px}
+    .arrow{float:right;color:var(--green-dark);font-size:20px;margin-left:12px}
+    .note{margin-top:22px;padding:16px 18px;border-left:4px solid var(--green);background:#edf4eb;border-radius:0 12px 12px 0;color:#33443a;font-size:14px}
+    .links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px}
+    a{color:var(--green-dark)}
+    .links a{font-weight:650;font-size:14px}
+    footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+    @media(min-width:620px){.choices{grid-template-columns:1fr 1fr}.choice:last-child{grid-column:1/-1}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main>
+    <header aria-label="Minutoo">
+      <div class="mark" aria-hidden="true">M</div>
+      <div class="brand">Minutoo</div>
+    </header>
+
+    <section aria-labelledby="welcome">
+      <div class="eyebrow">Sinu töö. Sinu tempo.</div>
+      <h1 id="welcome">Alusta lihtsalt.<br>Meie aitame järje peal püsida.</h1>
+      <p class="intro">Selge abiline ettevõtluse alustamiseks ja igapäevaste tööasjade korrashoidmiseks. Vali kõigepealt, kuidas tegutsed.</p>
+    </section>
+
+    <section aria-labelledby="choose">
+      <h2 id="choose">Milline ettevõtlusvorm sobib sulle?</h2>
+      <div class="choices">
+        <a class="choice" href="#ettevotlus">
+          <span class="arrow" aria-hidden="true">↗</span>
+          <strong>Ettevõtluskonto</strong>
+          <span>Lihtsam lahendus väiksemaks teenuse- või müügituluks. Ettevõtlusega seotud kulusid maha arvata ei saa.</span>
+        </a>
+        <a class="choice" href="#fie">
+          <span class="arrow" aria-hidden="true">↗</span>
+          <strong>FIE</strong>
+          <span>Füüsilisest isikust ettevõtja — sobib iseseisvaks tegutsemiseks ja lubatud ettevõtluskulude arvestamiseks.</span>
+        </a>
+        <a class="choice" href="#ou">
+          <span class="arrow" aria-hidden="true">↗</span>
+          <strong>OÜ</strong>
+          <span>Osaühing — eraldi ettevõte, millel on raamatupidamise ja majandusaasta aruande kohustused.</span>
+        </a>
+      </div>
+      <div class="note">Ei tea veel, milline variant valida? Pole vaja arvata. Enne otsustamist võrdle tulusid, kulusid, kliente ja kohustusi Maksu- ja Tolliameti ametliku teabe põhjal.</div>
+    </section>
+
+    <section aria-labelledby="official">
+      <h2 id="official">Ametlikud teenused</h2>
+      <div class="links">
+        <a href="https://www.emta.ee/" target="_blank" rel="noopener noreferrer">Maksu- ja Tolliamet ↗</a>
+        <a href="https://www.eesti.ee/" target="_blank" rel="noopener noreferrer">Eesti.ee ↗</a>
+        <a href="https://ariregister.rik.ee/" target="_blank" rel="noopener noreferrer">Äriregister ↗</a>
+      </div>
+    </section>
+
+    <footer>
+      Minutoo on sõltumatu abivahend, mitte Maksu- ja Tolliameti teenus. See eelvaade ei esita veel personaalseid maksu- ega raamatupidamisarvutusi. Enne otsuse tegemist kontrolli kehtivaid nõudeid ametlikest allikatest.
+    </footer>
+  </main>
+</body>
+</html>
