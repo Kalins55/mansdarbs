@@ -152,3 +152,6 @@ Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa prie
 - Automated tests: `minutoo/tests/entrepreneur-account.test.js` (run with `node --test minutoo/tests/entrepreneur-account.test.js` from a Node.js environment configured for ES modules)
 - The module is isolated from the Latvian production application and is not yet wired into the public Minutoo preview.
 - It calculates the total entrepreneur-account tax only; it is not an EMTA filing tool and does not replace confirmation of an individual's eligibility or health-insurance status.
+
+- OÜ distribution helper: `minutoo/modules/ou-distribution.js` (net distribution × 22/78); tests: `minutoo/tests/ou-distribution.test.js`.
+- FIE is intentionally not implemented as a single-rate calculator: annual income tax, eligible deductions, social-tax base, minimum/advance payments and personal basic exemption need a complete coordinated model first.
