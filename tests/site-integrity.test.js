@@ -56,6 +56,20 @@ test('Invoice expense amount keeps the iPhone-friendly text keyboard and accepts
   );
 });
 
+test('Worker invoice expense amount uses a text keyboard and normalizes decimal separators', () => {
+  const html = read('public/index.html');
+  assert.match(
+    html,
+    /data-expense-amount type="text" inputmode="text" autocomplete="off"/,
+    'The deployed invoice expense field should keep the iPhone-friendly text keyboard'
+  );
+  assert.match(
+    html,
+    /function invoiceDecimal\(value\).*replace\(\/\\s\/g,''\).*replace\(\/,\//,
+    'Invoice amounts should normalize comma decimals'
+  );
+});
+
 test('Cloudflare Pages root references existing local scripts and a real PNG share image', () => {
   const html = read('index.html');
   checkLocalScripts(html, root);
