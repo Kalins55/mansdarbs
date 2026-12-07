@@ -144,3 +144,11 @@ Pašreizējais katalogs ir sākotnējs un nav pilns visu Latvijas vai ES iespēj
 ## Maksājumu pieņemšana ar karti
 
 Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa priekšskatījums ielu muzikantiem, māksliniekiem un pašnodarbinātajiem. Pašlaik tas saglabā tikai lietotāja interesi lokālajā pārlūkā; karšu maksājumi un termināļu pieslēgšana vēl nav aktivizēti. Plānotā drošā arhitektūra, PSP izvēles kritēriji, webhook pārbaudes un uzskaites prasības aprakstītas [maksājumu pieņemšanas attīstības plānā](docs/payment-acceptance-roadmap.md). Mansdarbs neglabās karšu datus un neapstrādās klientu naudu.
+
+
+### Ettevõtluskonto calculation module
+
+- Calculator: `minutoo/modules/entrepreneur-account.js`
+- Automated tests: `minutoo/tests/entrepreneur-account.test.js` (run with `node --test minutoo/tests/entrepreneur-account.test.js` from a Node.js environment configured for ES modules)
+- The module is isolated from the Latvian production application and is not yet wired into the public Minutoo preview.
+- It calculates the total entrepreneur-account tax only; it is not an EMTA filing tool and does not replace confirmation of an individual's eligibility or health-insurance status.
