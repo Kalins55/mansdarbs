@@ -1,0 +1,19 @@
+{
+  "name": "Minutoo — alusta lihtsalt",
+  "short_name": "Minutoo",
+  "description": "Lihtne töö ja ettevõtluse igapäevane abiline Eestis.",
+  "lang": "et",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f5",
+  "theme_color": "#28734f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
