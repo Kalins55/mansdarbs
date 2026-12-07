@@ -5,7 +5,7 @@
  * Rates reflect the EMTA 2026 guidance: 20% base tax, increased by
  * the funded-pension contribution rate (2%, 4% or 6%).
  *
- * Official reference: https://www.emta.ee/en/private-client/foreigner-non-resident
+ * Official reference: https://www.emta.ee/en/private-client/taxes-and-payment/taxable-income/entrepreneur-account
  * Related EMTA overview: https://www.emta.ee/en/business-client
  * Reference checklist: docs/minutoo-estonia-implementation-checklist.md
  * Last checked against project research: 2026-12-07.
