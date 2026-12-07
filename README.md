@@ -6,7 +6,7 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 
 - Estonian-first interface with an English language toggle.
 - Plain-language introduction to three common forms: ettevõtluskonto, FIE and OÜ.
-- Local income and expense register with date, description, totals and CSV export for spreadsheets.
+- Local income and expense register with date, description, totals, CSV export and in-place editing of existing records.
 - Portable JSON backup and restore, with format checks and confirmation before replacing existing records.
 - A clear-all control lets users delete all local ledger entries after a confirmation prompt.
 - Records are stored in the browser on the user's device under a Minutoo-specific storage key.
