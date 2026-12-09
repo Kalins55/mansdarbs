@@ -14,11 +14,11 @@ Alustamiseks pole kontot vaja. Sinu sisestatud kirjed salvestatakse sinu enda se
 
 Tere! Kas oleksid nõus proovima üht uut Eesti inimestele mõeldud töövahendit?
 
-See kannab nime Minutoo. Mõte on lihtne: ettevõtluse ja igapäevase tööasjade korraldamine võiks olla arusaadav ka inimesele, kes ei taha kohe keerulist raamatupidamistarkvara kasutama hakata.
+See kannab nime Minutoo. Mõte on lihtne: ettevõtluse ja igapäevaste tööasjade korraldamine võiks olla arusaadav ka inimesele, kes ei taha kohe keerulist raamatupidamistarkvara kasutama hakata.
 
 Praeguses prooviversioonis saab vaadata ettevõtluskonto, FIE ja OÜ põhierinevusi ning sisestada tulusid ja kulusid. Konto loomist pole vaja, andmed jäävad sinu seadmesse ja saad need ise eksportida.
 
-See pole veel valmis toode ega maksunõustaja. Tieši tāpēc me otsime esimesi Eesti testijaid — inimesi, kes päriselt töötavad, sniedz pakalpojumus vai vada mazu ettevõtet, lai öelda, kas see aitab või mis on segane.
+See pole veel valmis toode ega maksunõustaja. Just sellepärast otsime esimesi Eesti testijaid — inimesi, kes päriselt töötavad, pakuvad teenuseid või juhivad väikest ettevõtet, et teada saada, kas see aitab ja mis jääb segaseks.
 
 Proovi seda oma telefonis või arvutis ja ütle ausalt:
 - Kas said aru, milleks Minutoo on mõeldud?
@@ -36,26 +36,26 @@ Me ei otsi kiitust. Otsime päris kasutajate ausat tagasisidet.
 3. Lisa üks näidis-tulu ja üks näidis-kulu. Ära kasuta tundlikke ega päris kliendiandmeid.
 4. Muuda üht kirjet ja kustuta teine.
 5. Laadi alla CSV ning loo JSON-varukoopia.
-6. Vaata, vai ir skaidrs, ka dati paliek tavā ierīcē un ka Minutoo nav EMTA.
+6. Vaata, kas on selge, et andmed paliek sinu seadmes ja Minutoo nav EMTA.
 
-## Mida mēs testējam — un ko vēl ne
+## Mida me testime — ja mida veel mitte
 
-**Jau izmēģināšanai:** valodas saprotamība, navigācija, uzņēmējdarbības formu sākotnējie skaidrojumi, lokālais ienākumu/izdevumu reģistrs, rediģēšana, CSV un rezerves kopija.
+**Valmis proovimiseks:** keele arusaadavus, navigeerimine, ettevõtlusvormide esmane selgitus, kohalik tulude/kulude register, kirjete muutmine, CSV ja varukoopia.
 
-**Vēl nav gatavs:** personalizēti nodokļu aprēķini, deklarāciju iesniegšana, banku savienojumi, oficiāla grāmatvedība vai automātiska atbilstības pārbaude. Nekādus īstus finanšu vai klientu datus testā nevajag ievadīt.
+**Veel ei ole valmis:** personaalsed maksuarvutused, deklaratsioonide esitamine, pangakontode ühendamine, ametlik raamatupidamine ega automaatne nõuetele vastavuse kontroll. Testimisel ei ole vaja sisestada päris finants- ega kliendiandmeid.
 
-## Uzticības principi
+## Usalduse põhimõtted
 
-- Nekāda konta izveide nav vajadzīga.
-- Ievadītie reģistra dati paliek pārlūkā šajā ierīcē.
-- CSV un JSON rezerves kopiju vari saglabāt pats.
-- Minutoo nav EMTA vai valsts iestādes produkts.
-- Ja noteikumi vai tava situācija nav skaidri, pārbaudi tos EMTA. Minutoo nedrīkst minēt nodokļa summu.
+- Konto loomist pole vaja.
+- Sisestatud registriandmed jäävad selle seadme brauserisse.
+- CSV ja JSON varukoopia saad ise salvestada.
+- Minutoo ei ole EMTA ega riigiasutuse teenus.
+- Kui reeglid või sinu olukord pole selged, kontrolli neid EMTA-st. Minutoo ei tohi maksusummasid oletada.
 
-## Kā vērtēt pirmo pilotu
+## Esimese piloodi hindamine
 
-Sākumā pietiek ar 5–10 cilvēkiem, kuri tiešām strādā Igaunijā: viens FIE, viens OÜ pārstāvis, viens ettevõtluskonto lietotājs un daži cilvēki, kuri tikai apsver pašnodarbinātību. Tas ir sākotnējais lietojamības tests, nevis pierādījums visas Igaunijas tirgus pieprasījumam.
+Alustuseks piisab 5–10 inimesest, kes päriselt Eestis tegutsevad: üks FIE, üks OÜ esindaja, üks ettevõtluskonto kasutaja ja mõned inimesed, kes alles kaaluvad iseseisvat ettevõtlust. See on esmane kasutatavuse test, mitte tõend kogu Eesti turu nõudluse kohta.
 
-**Galvenais jautājums:** vai cilvēks pēc 10 minūtēm jūtas mazāk apjucis un spēj pats sakārtot vienkāršu ienākumu/izdevumu ierakstu?
+**Põhiküsimus:** kas inimene tunneb end pärast 10 minutit vähem segaduses ja suudab ise lisada lihtsa tulu- ja kulukande?
 
-Ja atbilde ir jā, mums ir pamats turpināt. Ja nē, vispirms jālabo produkts, nevis jāpalielina reklāma.
+Kui vastus on jah, on meil põhjus jätkata. Kui ei, parandame kõigepealt toodet, mitte ei suurenda reklaami.
