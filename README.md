@@ -16,6 +16,10 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 - No account is required and ledger data is not sent to the server.
 - Links to the Estonian Tax and Customs Board (EMTA), Business Register and Eesti.ee.
 
+## First tester pilot
+
+The Estonian-language invitation, 10-minute test script and honest product boundaries are in [the Minutoo pilot kit](docs/minutoo-estonia-pilot-kit-et.md). It is intended for a small 5–10 person usability pilot, not as a claim of market validation.
+
 ## Important limits
 
 This preview does not calculate taxes, prepare official declarations, or replace accounting software. It is not an official register or tax advice. Users must verify their situation and current requirements with EMTA.
