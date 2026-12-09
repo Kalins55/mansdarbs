@@ -36,7 +36,7 @@ Me ei otsi kiitust. Otsime päris kasutajate ausat tagasisidet.
 3. Lisa üks näidis-tulu ja üks näidis-kulu. Ära kasuta tundlikke ega päris kliendiandmeid.
 4. Muuda üht kirjet ja kustuta teine.
 5. Laadi alla CSV ning loo JSON-varukoopia.
-6. Vaata, kas on selge, et andmed paliek sinu seadmes ja Minutoo nav EMTA.
+6. Vaata, kas on selge, et andmed jäävad sinu seadmesse ja Minutoo ei ole EMTA.
 
 ## Mida me testime — ja mida veel mitte
 
