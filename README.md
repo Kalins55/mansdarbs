@@ -20,6 +20,10 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 
 The Estonian-language invitation, 10-minute test script and honest product boundaries are in [the Minutoo pilot kit](docs/minutoo-estonia-pilot-kit-et.md). It is intended for a small 5–10 person usability pilot, not as a claim of market validation.
 
+## Privacy-first usage measurement
+
+No analytics or click tracking is currently enabled. The planned limits for any future aggregate-only feature counters are documented in [the privacy-first measurement policy](docs/privacy-first-usage-measurement.md). Do not add tracking until the endpoint, storage, retention and network-metadata handling have been reviewed and tested. Ledger entries must remain local to the user's browser.
+
 ## Important limits
 
 This preview does not calculate taxes, prepare official declarations, or replace accounting software. It is not an official register or tax advice. Users must verify their situation and current requirements with EMTA.
