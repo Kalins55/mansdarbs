@@ -60,7 +60,20 @@ let lang='et',records=[],editingId=null;
 const $=id=>document.getElementById(id);
 const t=(et,en)=>lang==='et'?et:en;
 const money=n=>new Intl.NumberFormat(lang==='et'?'et-EE':'en-IE',{style:'currency',currency:'EUR'}).format(n);
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');records=Array.isArray(x)?x.filter(r=>r&&['income','expense'].includes(r.kind)&&Number.isFinite(r.amount)&&typeof r.date==='string'):[]}catch(e){records=[]}render()}
+function validDate(value){if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||'[]'),used=new Set();
+  records=Array.isArray(x)?x.filter(r=>r&&['income','expense'].includes(r.kind)&&Number.isFinite(r.amount)&&r.amount>0&&r.amount<=1e12&&validDate(r.date)).map(r=>{
+   let id=typeof r.id==='string'&&r.id.trim()?r.id:'';
+   if(!id||used.has(id)){do{id='recovered-'+newId()}while(used.has(id))}
+   used.add(id);
+   return{id,kind:r.kind,date:r.date,amount:r.amount,description:typeof r.description==='string'?r.description.slice(0,120):''};
+  }):[];
+ }catch(e){records=[]}
+ render()
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch(e){alert(t('Salvestamine ebaõnnestus. Laadi andmed CSV-failina alla.','Could not save. Please download your data as CSV.'));return false}}
 function resetEditor(){editingId=null;$('recordForm').reset();$('date').value=localDate();$('recordForm').querySelector('[type=submit]').textContent=t('Lisa kirje','Add entry');$('cancelEditBtn').hidden=true}
 function render(){
