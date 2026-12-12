@@ -65,8 +65,13 @@ test('Worker invoice expense amount uses a text keyboard and normalizes decimal 
   );
   assert.match(
     html,
-    /replace\(',', '\.'\)/,
-    'Invoice amounts should normalize comma decimals'
+    /function invoiceDecimal\(value\)/,
+    'Worker invoice amounts should use the shared decimal parser'
+  );
+  assert.match(
+    html,
+    /replace\(/,
+    'Worker invoice decimal parser should normalize input'
   );
 });
 

@@ -43,7 +43,7 @@ function runSuggestion(profile, initialValue = '', previousSuggestion = '') {
 
 test('invoice VAT is calculated in euros and rounded to cents consistently', () => {
   const source = extractFunction('invoiceVatAmount');
-  const vat = new Function(source + '\\nreturn invoiceVatAmount;')();
+  const vat = new Function(source + '\nreturn invoiceVatAmount;')();
   assert.equal(vat(100, 21), 21);
   assert.equal(vat(19.99, 21), 4.20);
   assert.equal(vat(100, 12), 12);
