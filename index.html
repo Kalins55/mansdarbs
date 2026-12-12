@@ -367,7 +367,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <p class="muted">Ievadi summu. Aprakstu vari atstāt tukšu. Nav jānorāda, kur, kam vai par ko saņēmi naudu.</p>
 <div class="formgrid">
 <div class="field"><label for="kind">Ieraksta veids</label><select id="kind" onchange="updateRecordCategories();document.getElementById('vatThresholdField').hidden=this.value!=='Ienākums';if(this.value!=='Ienākums')document.getElementById('vatThreshold').checked=false;updateIinWarning()"><option value="Ienākums">Ienākums</option><option value="Izdevums">Izdevums</option></select></div>
-<div class="field"><label for="amount">Summa (€)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" oninput="updateIinWarning()" autocomplete="off"></div>
+<div class="field"><label for="amount">Summa (€)</label><input id="amount" type="text" inputmode="text" placeholder="0,00" oninput="updateIinWarning()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div class="field"><label for="date">Datums</label><input id="date" type="date" onchange="updateIinWarning()"></div>
 <div class="field"><label for="category">Kategorija (nav obligāta)</label><select id="category"><option value="">Bez kategorijas</option></select></div>
 <div class="field full"><label for="note">Apraksts (nav obligāts)</label><input id="note" type="text" maxlength="120" placeholder="Piemēram, klienta darbs vai degviela"></div>
@@ -862,6 +862,10 @@ function getVatThresholdSummary(items,year){
  const rounded=Math.round((total+Number.EPSILON)*100)/100;
  return {total:rounded,remaining:Math.max(0,50000-rounded),level:rounded>=50000?'exceeded':rounded>=45000?'high':rounded>=40000?'notice':'none'};
 }
+function parseEuroAmount(value){
+ const normalized=String(value??'').trim().replace(/\s/g,'').replace(',','.');
+ return normalized===''?NaN:Number(normalized);
+}
 function updateIinWarning(){
  const warning=document.getElementById('taxWarning');
  if(!warning)return;
@@ -873,7 +877,7 @@ function updateIinWarning(){
  const industryItems=getIndustryTaxRecords();
  const items=baseItems.concat(industryItems);
  const raw=document.getElementById('amount').value;
- const amount=raw===''?0:Number(raw);
+ const parsedAmount=raw===''?0:parseEuroAmount(raw),amount=Number.isFinite(parsedAmount)?parsedAmount:0;
  const kind=document.getElementById('kind').value;
  const vatChecked=document.getElementById('vatThreshold')?.checked===true&&kind==='Ienākums';
  let annual=0,monthly=0;
@@ -906,7 +910,7 @@ function updateIinWarning(){
  warning.innerHTML=messages.join('<div style="height:10px"></div>');
 }
 function addRecord(){
- const amount=Number(document.getElementById('amount').value),date=document.getElementById('date').value,kind=document.getElementById('kind').value,note=document.getElementById('note').value.trim(),category=document.getElementById('category').value;
+ const amount=parseEuroAmount(document.getElementById('amount').value),date=document.getElementById('date').value,kind=document.getElementById('kind').value,note=document.getElementById('note').value.trim(),category=document.getElementById('category').value;
  if(!Number.isFinite(amount)||amount<=0||Math.round((amount+Number.EPSILON)*100)/100<=0){alert(uiText('Ievadi derīgu summu, kas pēc noapaļošanas ir vismaz 0,01 €.','Enter a valid amount of at least €0.01 after rounding.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('records');return}
  const parts=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
  const validDate=!!parts&&(()=>{const y=Number(parts[1]),m=Number(parts[2]),d=Number(parts[3]),check=new Date(y,m-1,d);return check.getFullYear()===y&&check.getMonth()===m-1&&check.getDate()===d;})();
