@@ -33,3 +33,14 @@ test('funding registry distinguishes sector catalogues, national aggregation and
   assert.ok(types.has('sector_catalogue'));
   assert.ok(types.has('eu_direct_calls_portal'));
 });
+
+
+test('Cloudflare Worker funding catalogue stays in sync with the canonical Pages catalogue', () => {
+  const canonical = fs.readFileSync(path.join(root, 'funding-programs.json'), 'utf8');
+  const workerCopy = fs.readFileSync(path.join(root, 'public', 'funding-programs.json'), 'utf8');
+  assert.equal(
+    workerCopy,
+    canonical,
+    'Worker and Pages must publish the same funding opportunities and eligibility details'
+  );
+});
