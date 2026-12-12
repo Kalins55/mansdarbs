@@ -1,0 +1,29 @@
+name: Mansdarbs uptime check
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mansdarbs-uptime
+  cancel-in-progress: true
+
+jobs:
+  check-site:
+    name: Check public LV site
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Mansdarbs Pages responds
+        run: |
+          set -euo pipefail
+          url="https://mansdarbs.pages.dev/"
+          code="$(curl --silent --show-error --location --retry 3 --retry-delay 10 --max-time 30 --output /tmp/mansdarbs-home.html --write-out '%{http_code}' "$url")"
+          echo "Mansdarbs HTTP status: $code"
+          test "$code" = "200"
+          test -s /tmp/mansdarbs-home.html
+          echo "Mansdarbs homepage is reachable."
