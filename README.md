@@ -16,6 +16,24 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 - No account is required and ledger data is not sent to the server.
 - Links to the Estonian Tax and Customs Board (EMTA), Business Register and Eesti.ee.
 
+## Separate Minutoo deployment
+
+Minutoo is deployed as its own Cloudflare Pages project so the Mansdarbs production site is not changed.
+
+In Cloudflare Pages, connect this repository and configure the project as follows:
+
+- Production branch: `minutoo-estonia-preview`
+- Root directory: `minutoo`
+- Build command: `node build.mjs`
+- Build output directory: `dist`
+- Build system: no framework / no dependency installation required
+
+The build creates a self-contained site: the language-aware start page at `/` and the main app at `/app/`. It also copies the app's manifest, icon and service worker into `/app/`, so the installable app and offline shell stay within their own scope. The start-page business-form links are rewritten to the bundled app route.
+
+After the Pages project is created, attach `minutoo.ee` (or the chosen Minutoo domain) in that project's Custom domains settings. Do not change the existing Mansdarbs Pages project or its production branch.
+
+To build locally from the repository root, run `node minutoo/build.mjs`; the deployable output is `minutoo/dist`.
+
 ## First tester pilot
 
 The Estonian-language invitation, 10-minute test script and honest product boundaries are in [the Minutoo pilot kit](docs/minutoo-estonia-pilot-kit-et.md). It is intended for a small 5–10 person usability pilot, not as a claim of market validation.
