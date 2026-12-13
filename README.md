@@ -18,7 +18,7 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 
 ## Separate Minutoo deployment
 
-Minutoo is deployed as its own Cloudflare Pages project so the Mansdarbs production site is not changed.
+Minutoo is prepared for its own Cloudflare Pages project. It is not publicly deployed yet; the Mansdarbs production site remains separate and unchanged.
 
 In Cloudflare Pages, connect this repository and configure the project as follows:
 
@@ -30,7 +30,7 @@ In Cloudflare Pages, connect this repository and configure the project as follow
 
 The build creates a self-contained site: the language-aware start page at `/` and the main app at `/app/`. It also copies the app's manifest, icon and service worker into `/app/`, so the installable app and offline shell stay within their own scope. The start-page business-form links are rewritten to the bundled app route.
 
-After the Pages project is created, attach `minutoo.ee` (or the chosen Minutoo domain) in that project's Custom domains settings. Do not change the existing Mansdarbs Pages project or its production branch.
+Deployment is complete only after the Pages project has been created, its first build has succeeded, and the domain is attached and verified. Then attach `minutoo.ee` (or the chosen Minutoo domain) in that project's Custom domains settings. Do not change the existing Mansdarbs Pages project or its production branch.
 
 To build locally from the repository root, run `node minutoo/build.mjs`; the deployable output is `minutoo/dist`.
 
