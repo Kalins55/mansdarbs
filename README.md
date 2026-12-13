@@ -4,7 +4,7 @@ Minutoo is an early, mobile-first Estonia preview in the Mansdarbs project famil
 
 ## Current preview
 
-- Estonian-first interface with an English language toggle.
+- Estonian-first interface with Estonian, English and Latvian language options; the selected language is shared between the start page and the main app.
 - A separate introductory page links each business-form choice to its matching explanation in the main preview.
 - Plain-language introduction to three common forms: ettevõtluskonto, FIE and OÜ.
 - Local income and expense register with date, description, totals, CSV export and in-place editing of existing records.
