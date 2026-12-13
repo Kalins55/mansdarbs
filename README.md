@@ -25,7 +25,7 @@ In Cloudflare Pages, connect this repository and configure the project as follow
 - Production branch: `minutoo-estonia-preview`
 - Root directory: `minutoo`
 - Build command: `node build.mjs`
-- Build output directory: `dist`
+- Build output directory: `dist` (also declared in `minutoo/wrangler.toml`)
 - Build system: no framework / no dependency installation required
 
 The build creates a self-contained site: the language-aware start page at `/` and the main app at `/app/`. It also copies the app's manifest, icon and service worker into `/app/`, so the installable app and offline shell stay within their own scope. The start-page business-form links are rewritten to the bundled app route.
