@@ -19,6 +19,18 @@ assert.ok(startPage.includes(languageKey), 'Start page must persist the selected
 assert.ok(startPage.includes("lang=lang==='et'?'en':lang==='en'?'lv':'et'"), 'Start page must cycle ET → EN → LV → ET.');
 assert.ok(appPage.includes(languageKey), 'Main app must share the same language preference.');
 assert.ok(appPage.includes("lang=lang==='et'?'en':lang==='en'?'lv':'et'"), 'Main app must cycle ET → EN → LV → ET.');
+assert.ok(appPage.includes('id="langBtn"'), 'Main app must expose its language-cycle button.');
+assert.ok(appPage.includes("localStorage.setItem('minutoo_language_v1',lang)"), 'Main app must persist the selected language.');
+const translatedElements = [...appPage.matchAll(/<[^>]+\\bdata-et=/g)].map(match => match[0]);
+assert.ok(translatedElements.every(tag => /\\bdata-en=/.test(tag) && /\\bdata-lv=/.test(tag)), 'Every explicitly translated app element must include ET, EN and LV text.');
+const dictionaryStart = appPage.indexOf('const LV={');
+const dictionaryEnd = appPage.indexOf('const t=', dictionaryStart);
+assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, 'Latvian dynamic-message dictionary must exist.');
+const lvDictionary = appPage.slice(dictionaryStart, dictionaryEnd);
+const lvKeys = new Set([...lvDictionary.matchAll(/"((?:\\\\.|[^"])*)"\\s*:/g)].map(match => match[1]));
+const dynamicMessages = [...appPage.matchAll(/t\\('((?:\\\\.|[^'])*)','((?:\\\\.|[^'])*)'\\)/g)].map(match => match[1]);
+assert.ok(dynamicMessages.every(message => lvKeys.has(message)), 'Every dynamic app message must have a Latvian translation.');
+
 assert.ok((startPage.match(/\.\.\/index\.html#/g) || []).length >= 3, 'Start-page business links must point to the source app route.');
 
 const deployStartPage = startPage.replaceAll('../index.html#', './app/index.html#');
