@@ -15,7 +15,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="#" aria-label="Minutoo home"><span class="mark">M</span><span>Minutoo</span></a><select class="lang" id="langBtn" aria-label="Vali keel"><option value="et">Eesti</option><option value="en">English</option><option value="lv">Latviešu</option></select></header>
+<header class="top"><a class="brand" href="#" aria-label="Minutoo home"><span class="mark">M</span><span>Minutoo</span></a><button class="lang" id="langBtn" type="button" aria-label="Change language">English</button></header>
 <main>
 <section class="hero"><div class="eyebrow" data-et="Eesti töö ja ettevõtluse abiline" data-en="Your everyday work companion in Estonia" data-lv="Ikdienas darba un uzņēmējdarbības palīgs Igaunijā">Eesti töö ja ettevõtluse abiline</div><h1 data-et="Alusta lihtsalt. Hoia oma töö korras." data-en="Start simply. Keep your work organised." data-lv="Sāc vienkārši. Uzturi kārtību savā darbā.">Alusta lihtsalt. Hoia oma töö korras.</h1><p data-et="Selge algus ettevõtlusele ja lihtne ülevaade igapäevastest tuludest ning kuludest." data-en="A clear start for your business and a simple overview of everyday income and expenses." data-lv="Skaidrs sākums uzņēmējdarbībai un vienkāršs ikdienas ienākumu un izdevumu pārskats.">Selge algus ettevõtlusele ja lihtne ülevaade igapäevastest tuludest ning kuludest.</p><div class="pills"><span class="pill" data-et="Tasuta alustamiseks" data-en="Free to start" data-lv="Bezmaksas sākšanai">Tasuta alustamiseks</span><span class="pill" data-et="Konto pole vajalik" data-en="No account needed" data-lv="Konts nav nepieciešams">Konto pole vajalik</span><span class="pill" data-et="Andmed jäävad sinu seadmesse" data-en="Your data stays on your device" data-lv="Dati paliek tavā ierīcē">Andmed jäävad sinu seadmesse</span></div></section>
 <section class="section"><h2 data-et="Milline ettevõtlusvorm sobib?" data-en="Which business form may fit?" data-lv="Kura uzņēmējdarbības forma ir piemērota?">Milline ettevõtlusvorm sobib?</h2><div class="grid">
@@ -144,8 +144,7 @@ $('backupFile').addEventListener('change',async e=>{
 });
 function applyLanguage(){
  document.documentElement.lang=lang;
- $('langBtn').value=lang;
- $('langBtn').setAttribute('aria-label',lang==='lv'?'Izvēlies valodu':lang==='en'?'Choose language':'Vali keel');
+ $('langBtn').textContent=lang==='et'?'English':lang==='en'?'Latviešu':'Eesti';
  $('langBtn').textContent=lang==='et'?'English':lang==='en'?'Latviešu':'Eesti';
  document.title=lang==='et'?'Minutoo — alusta lihtsalt':lang==='lv'?'Minutoo — sāc vienkārši':'Minutoo — start simply';
  const description=document.querySelector('meta[name="description"]');
@@ -154,8 +153,8 @@ function applyLanguage(){
  $('kind').value=$('kind').value;
  render();
 }
-$('langBtn').addEventListener('change',()=>{
- lang=$('langBtn').value;
+$('langBtn').addEventListener('click',()=>{
+ lang=lang==='et'?'en':lang==='en'?'lv':'et';
  try{localStorage.setItem('minutoo_language_v1',lang)}catch(e){}
  applyLanguage();
 });
