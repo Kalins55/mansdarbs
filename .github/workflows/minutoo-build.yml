@@ -1,0 +1,41 @@
+name: Minutoo build check
+
+on:
+  push:
+    branches:
+      - minutoo-estonia-preview
+    paths:
+      - 'minutoo/**'
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'sw.js'
+  pull_request:
+    paths:
+      - 'minutoo/**'
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'sw.js'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate build script syntax
+        run: node --check build.mjs
+        working-directory: minutoo
+      - name: Build isolated Minutoo site
+        run: node build.mjs
+        working-directory: minutoo
+      - name: Verify deployable pages
+        run: |
+          test -f dist/index.html
+          test -f dist/app/index.html
+          test -f dist/app/manifest.webmanifest
+          test -f dist/app/sw.js
+        working-directory: minutoo
