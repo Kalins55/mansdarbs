@@ -11,7 +11,7 @@
     *{box-sizing:border-box}
     body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     main{width:min(100% - 32px,760px);margin:0 auto;padding:34px 0 64px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}.language-switch{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:#fff}.language-switch button{border:0;background:transparent;color:var(--muted);font:700 12px system-ui;padding:7px 9px;border-radius:999px;cursor:pointer}.language-switch button[aria-pressed="true"]{background:var(--green-dark);color:white}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}.language-switch{border:1px solid var(--line);background:#fff;color:var(--ink);font:700 12px system-ui;padding:9px 13px;border-radius:999px;cursor:pointer}.language-switch:active{transform:scale(.97)}
     .mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--green);color:var(--green-dark);font-weight:850;font-size:23px}
     .brand{font-size:21px;font-weight:800;letter-spacing:-.04em}
     .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green-dark)}
@@ -38,7 +38,7 @@
     <header aria-label="Minutoo">
       <div class="mark" aria-hidden="true">M</div>
       <div class="brand">Minutoo</div>
-      <nav class="language-switch" aria-label="Vali keel"><button type="button" data-language="et">ET</button><button type="button" data-language="en">EN</button><button type="button" data-language="lv">LV</button></nav>
+      <button class="language-switch" id="languageCycle" type="button" aria-label="Change language">ET ↻</button>
     </header>
 
     <section aria-labelledby="welcome">
@@ -90,12 +90,13 @@ try{const saved=localStorage.getItem(KEY);if(['et','en','lv'].includes(saved))la
 function applyLanguage(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-et][data-en][data-lv]').forEach(el=>{el.textContent=el.dataset[lang]});
- document.querySelectorAll('[data-language]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.language===lang)));
+ const cycle=document.getElementById('languageCycle');if(cycle){cycle.textContent=lang.toUpperCase()+' ↻';cycle.setAttribute('aria-label',lang==='et'?'Change language: Estonian':'Change language: '+(lang==='lv'?'Latvian':'English'));}
  document.title=lang==='lv'?'Minutoo — sāc vienkārši':lang==='en'?'Minutoo — start simply':'Minutoo — alusta lihtsalt';
  const desc=document.querySelector('meta[name="description"]');
  if(desc)desc.content=lang==='lv'?'Minutoo palīdz sākt uzņēmējdarbību Igaunijā un vienkārši pārvaldīt ikdienas darbu.':lang==='en'?'Minutoo helps you start a business in Estonia and keep everyday work simple.':'Minutoo aitab alustada ettevõtlusega ja hoida oma tööasjad lihtsana.';
 }
-document.querySelectorAll('[data-language]').forEach(btn=>btn.addEventListener('click',()=>{lang=btn.dataset.language;try{localStorage.setItem(KEY,lang)}catch(e){}applyLanguage()}));
+const cycle=document.getElementById('languageCycle');
+if(cycle)cycle.addEventListener('click',()=>{lang=lang==='et'?'en':lang==='en'?'lv':'et';try{localStorage.setItem(KEY,lang)}catch(e){}applyLanguage()});
 applyLanguage();
 })();
 </script>
