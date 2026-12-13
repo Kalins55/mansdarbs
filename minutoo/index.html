@@ -11,7 +11,7 @@
     *{box-sizing:border-box}
     body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     main{width:min(100% - 32px,760px);margin:0 auto;padding:34px 0 64px}
-    header{display:flex;align-items:center;gap:12px;margin-bottom:42px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}.language-switch{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:#fff}.language-switch button{border:0;background:transparent;color:var(--muted);font:700 12px system-ui;padding:7px 9px;border-radius:999px;cursor:pointer}.language-switch button[aria-pressed="true"]{background:var(--green-dark);color:white}
     .mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--green);color:var(--green-dark);font-weight:850;font-size:23px}
     .brand{font-size:21px;font-weight:800;letter-spacing:-.04em}
     .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green-dark)}
@@ -35,51 +35,68 @@
 </head>
 <body>
   <main>
-    <header aria-label="Minutoo">
+    <header aria-label="Minutoo"><nav class="language-switch" aria-label="Vali keel"><button type="button" data-language="et">ET</button><button type="button" data-language="en">EN</button><button type="button" data-language="lv">LV</button></nav>
       <div class="mark" aria-hidden="true">M</div>
       <div class="brand">Minutoo</div>
     </header>
 
     <section aria-labelledby="welcome">
-      <div class="eyebrow">Sinu töö. Sinu tempo.</div>
-      <h1 id="welcome">Alusta lihtsalt.<br>Meie aitame järje peal püsida.</h1>
-      <p class="intro">Selge abiline ettevõtluse alustamiseks ja igapäevaste tööasjade korrashoidmiseks. Vali kõigepealt, kuidas tegutsed.</p>
+      <div class="eyebrow" data-et="Sinu töö. Sinu tempo." data-en="Your work. Your pace." data-lv="Tavs darbs. Tavs temps.">Sinu töö. Sinu tempo.</div>
+      <h1 id="welcome" data-et="Alusta lihtsalt. Meie aitame järje peal püsida." data-en="Start simply. We’ll help you stay on track." data-lv="Sāc vienkārši. Mēs palīdzēsim visu sakārtot.">Alusta lihtsalt. Meie aitame järje peal püsida.</h1>
+      <p class="intro" data-et="Selge abiline ettevõtluse alustamiseks ja igapäevaste tööasjade korrashoidmiseks. Vali kõigepealt, kuidas tegutsed." data-en="A clear guide to starting a business and keeping everyday work organised. First, choose how you want to operate." data-lv="Skaidrs palīgs uzņēmējdarbības sākšanai un ikdienas darba organizēšanai. Vispirms izvēlies, kādā formā darbosies.">Selge abiline ettevõtluse alustamiseks ja igapäevaste tööasjade korrashoidmiseks. Vali kõigepealt, kuidas tegutsed.</p>
     </section>
 
     <section aria-labelledby="choose">
-      <h2 id="choose">Milline ettevõtlusvorm sobib sulle?</h2>
+      <h2 id="choose" data-et="Milline ettevõtlusvorm sobib sulle?" data-en="Which business form is right for you?" data-lv="Kura uzņēmējdarbības forma tev ir piemērota?">Milline ettevõtlusvorm sobib sulle?</h2>
       <div class="choices">
         <a class="choice" href="../index.html#entrepreneur-account">
           <span class="arrow" aria-hidden="true">↗</span>
-          <strong>Ettevõtluskonto</strong>
-          <span>Lihtsam lahendus väiksemaks teenuse- või müügituluks. Ettevõtlusega seotud kulusid maha arvata ei saa.</span>
+          <strong data-et="Ettevõtluskonto" data-en="Entrepreneur account" data-lv="Uzņēmējdarbības konts (Ettevõtluskonto)">Ettevõtluskonto</strong>
+          <span data-et="Lihtsam lahendus väiksemaks teenuse- või müügituluks. Ettevõtlusega seotud kulusid maha arvata ei saa." data-en="A simpler option for smaller service or sales income. Business expenses cannot be deducted." data-lv="Vienkāršāks risinājums nelieliem pakalpojumu vai pārdošanas ieņēmumiem. Ar uzņēmējdarbību saistītos izdevumus nevar atskaitīt.">Lihtsam lahendus väiksemaks teenuse- või müügituluks. Ettevõtlusega seotud kulusid maha arvata ei saa.</span>
         </a>
         <a class="choice" href="../index.html#fie">
           <span class="arrow" aria-hidden="true">↗</span>
-          <strong>FIE</strong>
-          <span>Füüsilisest isikust ettevõtja — sobib iseseisvaks tegutsemiseks ja lubatud ettevõtluskulude arvestamiseks.</span>
+          <strong data-et="FIE" data-en="FIE (sole proprietor)" data-lv="FIE (fiziska persona – saimnieciskās darbības veicējs)">FIE</strong>
+          <span data-et="Füüsilisest isikust ettevõtja — sobib iseseisvaks tegutsemiseks ja lubatud ettevõtluskulude arvestamiseks." data-en="A self-employed individual — suitable for independent work and accounting for eligible business expenses." data-lv="Fiziska persona, kas veic saimniecisko darbību savā vārdā — piemērota patstāvīgam darbam un atļauto uzņēmējdarbības izdevumu uzskaitei.">Füüsilisest isikust ettevõtja — sobib iseseisvaks tegutsemiseks ja lubatud ettevõtluskulude arvestamiseks.</span>
         </a>
         <a class="choice" href="../index.html#ou">
           <span class="arrow" aria-hidden="true">↗</span>
-          <strong>OÜ</strong>
-          <span>Osaühing — eraldi ettevõte, millel on raamatupidamise ja majandusaasta aruande kohustused.</span>
+          <strong data-et="OÜ" data-en="OÜ (private limited company)" data-lv="OÜ (Igaunijas sabiedrība ar ierobežotu atbildību)">OÜ</strong>
+          <span data-et="Osaühing — eraldi ettevõte, millel on raamatupidamise ja majandusaasta aruande kohustused." data-en="A private limited company — a separate legal entity with accounting and annual report obligations." data-lv="Igaunijas sabiedrība ar ierobežotu atbildību — atsevišķa juridiska persona ar grāmatvedības un gada pārskata pienākumiem.">Osaühing — eraldi ettevõte, millel on raamatupidamise ja majandusaasta aruande kohustused.</span>
         </a>
       </div>
-      <div class="note">Ei tea veel, milline variant valida? Pole vaja arvata. Enne otsustamist võrdle tulusid, kulusid, kliente ja kohustusi Maksu- ja Tolliameti ametliku teabe põhjal.</div>
+      <div class="note" data-et="Ei tea veel, milline variant valida? Pole vaja arvata. Enne otsustamist võrdle tulusid, kulusid, kliente ja kohustusi Maksu- ja Tolliameti ametliku teabe põhjal." data-en="Not sure which option to choose? You do not have to guess. Compare income, expenses, customers and obligations using official information from the Estonian Tax and Customs Board before deciding." data-lv="Vēl nezini, kuru variantu izvēlēties? Nav jāmin. Pirms lēmuma salīdzini ienākumus, izdevumus, klientus un pienākumus, balstoties uz Igaunijas Nodokļu un muitas pārvaldes oficiālo informāciju.">Ei tea veel, milline variant valida? Pole vaja arvata. Enne otsustamist võrdle tulusid, kulusid, kliente ja kohustusi Maksu- ja Tolliameti ametliku teabe põhjal.</div>
     </section>
 
     <section aria-labelledby="official">
-      <h2 id="official">Ametlikud teenused</h2>
+      <h2 id="official" data-et="Ametlikud teenused" data-en="Official services" data-lv="Oficiālie pakalpojumi">Ametlikud teenused</h2>
       <div class="links">
-        <a href="https://www.emta.ee/" target="_blank" rel="noopener noreferrer">Maksu- ja Tolliamet ↗</a>
-        <a href="https://www.eesti.ee/" target="_blank" rel="noopener noreferrer">Eesti.ee ↗</a>
-        <a href="https://ariregister.rik.ee/" target="_blank" rel="noopener noreferrer">Äriregister ↗</a>
+        <a href="https://www.emta.ee/" target="_blank" rel="noopener noreferrer" data-et="Maksu- ja Tolliamet ↗" data-en="Estonian Tax and Customs Board ↗" data-lv="Igaunijas Nodokļu un muitas pārvalde ↗">Maksu- ja Tolliamet ↗</a>
+        <a href="https://www.eesti.ee/" target="_blank" rel="noopener noreferrer" data-et="Eesti.ee ↗" data-en="Eesti.ee ↗" data-lv="Eesti.ee — Igaunijas valsts portāls ↗">Eesti.ee ↗</a>
+        <a href="https://ariregister.rik.ee/" target="_blank" rel="noopener noreferrer" data-et="Äriregister ↗" data-en="Business Register ↗" data-lv="Igaunijas Uzņēmumu reģistrs ↗">Äriregister ↗</a>
       </div>
     </section>
 
-    <footer>
+    <footer data-et="Minutoo on sõltumatu abivahend, mitte Maksu- ja Tolliameti teenus. See eelvaade ei esita veel personaalseid maksu- ega raamatupidamisarvutusi. Enne otsuse tegemist kontrolli kehtivaid nõudeid ametlikest allikatest." data-en="Minutoo is an independent tool, not a service of the Estonian Tax and Customs Board. This preview does not yet provide personal tax or accounting calculations. Check current requirements with official sources before making decisions." data-lv="Minutoo ir neatkarīgs palīgrīks, nevis Igaunijas Nodokļu un muitas pārvaldes pakalpojums. Šis priekšskatījums vēl neveic individuālus nodokļu vai grāmatvedības aprēķinus. Pirms lēmuma pieņemšanas pārbaudi aktuālās prasības oficiālajos avotos.">
       Minutoo on sõltumatu abivahend, mitte Maksu- ja Tolliameti teenus. See eelvaade ei esita veel personaalseid maksu- ega raamatupidamisarvutusi. Enne otsuse tegemist kontrolli kehtivaid nõudeid ametlikest allikatest.
     </footer>
   </main>
+<script>
+(()=>{'use strict';
+const KEY='minutoo_language_v1';
+let lang='et';
+try{const saved=localStorage.getItem(KEY);if(['et','en','lv'].includes(saved))lang=saved}catch(e){}
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-et][data-en][data-lv]').forEach(el=>{el.textContent=el.dataset[lang]});
+ document.querySelectorAll('[data-language]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.language===lang)));
+ document.title=lang==='lv'?'Minutoo — sāc vienkārši':lang==='en'?'Minutoo — start simply':'Minutoo — alusta lihtsalt';
+ const desc=document.querySelector('meta[name="description"]');
+ if(desc)desc.content=lang==='lv'?'Minutoo palīdz sākt uzņēmējdarbību Igaunijā un vienkārši pārvaldīt ikdienas darbu.':lang==='en'?'Minutoo helps you start a business in Estonia and keep everyday work simple.':'Minutoo aitab alustada ettevõtlusega ja hoida oma tööasjad lihtsana.';
+}
+document.querySelectorAll('[data-language]').forEach(btn=>btn.addEventListener('click',()=>{lang=btn.dataset.language;try{localStorage.setItem(KEY,lang)}catch(e){}applyLanguage()}));
+applyLanguage();
+})();
+</script>
 </body>
 </html>
