@@ -16,6 +16,7 @@ const languageKey = "minutoo_language_v1";
 
 assert.ok(startPage.includes('id="languageCycle"'), 'Start page must have the one-tap language cycle.');
 assert.ok(startPage.includes(languageKey), 'Start page must persist the selected language.');
+assert.ok(startPage.includes("lang=lang==='et'?'en':lang==='en'?'lv':'et'"), 'Start page must cycle ET → EN → LV → ET.');
 assert.ok(appPage.includes(languageKey), 'Main app must share the same language preference.');
 assert.ok(appPage.includes("lang=lang==='et'?'en':lang==='en'?'lv':'et'"), 'Main app must cycle ET → EN → LV → ET.');
 assert.ok((startPage.match(/\.\.\/index\.html#/g) || []).length >= 3, 'Start-page business links must point to the source app route.');
