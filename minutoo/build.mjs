@@ -21,7 +21,7 @@ assert.ok(appPage.includes(languageKey), 'Main app must share the same language 
 assert.ok(appPage.includes("lang=lang==='et'?'en':lang==='en'?'lv':'et'"), 'Main app must cycle ET → EN → LV → ET.');
 assert.ok(appPage.includes('id="langBtn"'), 'Main app must expose its language-cycle button.');
 assert.ok(appPage.includes("localStorage.setItem('minutoo_language_v1',lang)"), 'Main app must persist the selected language.');
-const translatedElements = [...appPage.matchAll(/<[^>]+\bdata-et=/g)].map(match => match[0]);
+const translatedElements = [...appPage.matchAll(/<[^>]*\bdata-et=[^>]*>/g)].map(match => match[0]);
 assert.ok(translatedElements.every(tag => /\bdata-en=/.test(tag) && /\bdata-lv=/.test(tag)), 'Every explicitly translated app element must include ET, EN and LV text.');
 const dictionaryStart = appPage.indexOf('const LV={');
 const dictionaryEnd = appPage.indexOf('const t=', dictionaryStart);
