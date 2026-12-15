@@ -31,7 +31,7 @@ function extractFunction(name) {
 function createHarness() {
   const elements = {
     profit1: { value: '0' }, profit2: { value: '0' }, profit3: { value: '0' },
-    contributionBase: { value: '780' }, contributionStatus: { value: 'standard' },
+    contributionBase: { value: '780', min: '780' }, contributionBaseHelp: { textContent: '' }, vsaoiYear: { value: '2026' }, contributionStatus: { value: 'standard' },
     vsaoiActivityType: { value: 'ordinary' }, vsaoiQuarter: { value: '1' },
     manualVsaoiIin: { checked: false },
     vsaoiResult: { innerHTML: '' }, annualProfit: { value: '' }, annualVsaoi: { value: '' }
@@ -85,6 +85,17 @@ test('ordinary activity: monthly 10% and full VSAOI are rounded to cents', () =>
   assert.deepEqual(saved.rows.map(row => row.total), [50, 264.35, 0]);
   assert.equal(h.elements.annualProfit.value, '1500.00');
   assert.equal(h.elements.annualVsaoi.value, '314.35');
+});
+
+test('2027 ordinary activity uses €820 threshold and keeps quarters separate by tax year', () => {
+  const h = createHarness();
+  h.elements.vsaoiYear.value = '2027';
+  h.elements.contributionBase.value = '820';
+  const saved = h.runQuarter(1, [819.99, 820, 1000]);
+  assert.deepEqual(saved.rows.map(row => row.base), [0, 820, 820]);
+  assert.deepEqual(saved.rows.map(row => row.total), [82, 254.77, 272.77]);
+  assert.equal(h.storage.get('mansdarbs-vsaoi-2027-q1') !== undefined, true);
+  assert.equal(h.storage.has('mansdarbs-vsaoi-2026-q1'), false);
 });
 
 test('2026 ordinary activity: no minimum top-up below €780 and exact threshold boundary', () => {
