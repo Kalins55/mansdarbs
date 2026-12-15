@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const publicHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
 
 function extractFunction(name) {
   const start = html.indexOf('function ' + name + '(');
@@ -80,6 +81,12 @@ function createHarness() {
     saveManual: api.saveManualVsaoiIin
   };
 }
+
+test('published homepage includes the same 2026/2027 VSAOI year selector and threshold', () => {
+  assert.match(publicHtml, /id="vsaoiYear"/);
+  assert.match(publicHtml, /function vsaoiMinimum\(\)\{return vsaoiYear\(\)===2027\?820:780\}/);
+  assert.match(publicHtml, /const base=profit>=minimum\?Math\.min\(profit,chosenBase\):0/);
+});
 
 test('ordinary activity: monthly 10% and full VSAOI are rounded to cents', () => {
   const h = createHarness();
