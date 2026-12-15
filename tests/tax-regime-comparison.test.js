@@ -27,7 +27,7 @@ function extractFunction(name) {
 
 function runComparison(values) {
   const elements = {};
-  for (const [id, value] of Object.entries(values)) elements[id] = { value: String(value), checked: false };
+  for (const [id, value] of Object.entries(values)) elements[id] = { value: String(value), checked: false, dataset: {} };
   elements.regimeRecordYear = { value: String(values.regimeRecordYear || 2026) };
   elements.regimeVatStatus = { value: values.regimeVatStatus || 'eligible' };
   elements.regimeMinimumIinExempt = { checked: values.exempt === true };
