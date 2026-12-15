@@ -21,6 +21,10 @@ assert.ok(appPage.includes(languageKey), 'Main app must share the same language 
 assert.ok(appPage.includes("lang=lang==='et'?'en':lang==='en'?'lv':'et'"), 'Main app must cycle ET → EN → LV → ET.');
 assert.ok(appPage.includes('id="langBtn"'), 'Main app must expose its language-cycle button.');
 assert.ok(appPage.includes("localStorage.setItem('minutoo_language_v1',lang)"), 'Main app must persist the selected language.');
+assert.ok(startPage.includes('data-lv="Dzīvo vai strādā Latvijā?'), 'Landing page must explain Latvian tax-residency obligations in Latvian.');
+assert.ok(startPage.includes('data-en="Live or work in Latvia?'), 'Landing page must explain Latvian tax-residency obligations in English.');
+assert.ok(startPage.includes('data-et="Elad või töötad Lätis?'), 'Landing page must explain Latvian tax-residency obligations in Estonian.');
+assert.ok(appPage.includes('setAttribute(\'aria-label\',lang===\'et\'?\'Switch language to English\''), 'Main language switch must announce its next language to assistive technology.');
 const translatedElements = [...appPage.matchAll(/<[^>]*\bdata-et=[^>]*>/g)].map(match => match[0]);
 assert.ok(translatedElements.every(tag => /\bdata-en=/.test(tag) && /\bdata-lv=/.test(tag)), 'Every explicitly translated app element must include ET, EN and LV text.');
 const dictionaryStart = appPage.indexOf('const LV={');
