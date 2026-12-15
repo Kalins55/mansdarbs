@@ -12,6 +12,12 @@ await mkdir(join(output, 'app'), { recursive: true });
 
 const startPage = await readFile(join(here, 'index.html'), 'utf8');
 const appPage = await readFile(join(repoRoot, 'index.html'), 'utf8');
+const unitTests = await Promise.all([
+  'amount-keyboard.test.js',
+  'entrepreneur-account.test.js',
+  'ou-distribution.test.js',
+].map(name => readFile(join(here, 'tests', name), 'utf8')));
+assert.ok(unitTests.every(source => source.includes('node:test')), 'All Minutoo unit-test files must be present.');
 const languageKey = "minutoo_language_v1";
 
 assert.ok(startPage.includes('id="languageCycle"'), 'Start page must have the one-tap language cycle.');
