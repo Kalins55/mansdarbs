@@ -71,7 +71,7 @@ function createHarness() {
     elements.contributionStatus.value = status;
     values.forEach((value, i) => { elements['profit' + (i + 1)].value = String(value); });
     api.calculateVsaoi();
-    const saved = storage.get('mansdarbs-vsaoi-2026-q' + quarter);
+    const saved = storage.get('mansdarbs-vsaoi-' + elements.vsaoiYear.value + '-q' + quarter);
     return saved ? JSON.parse(saved) : null;
   }
   return {
