@@ -54,6 +54,8 @@ function createHarness() {
   const uiText = lv => lv;
   const alert = message => alerts.push(message);
   const source = [
+    extractFunction('vsaoiYear'),
+    extractFunction('vsaoiMinimum'),
     extractFunction('vsaoiQuarterKey'),
     extractFunction('syncIinFromVsaoi'),
     extractFunction('calculateVsaoi'),
