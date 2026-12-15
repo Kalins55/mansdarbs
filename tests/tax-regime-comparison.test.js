@@ -262,7 +262,7 @@ test('comparison clears stale auto-synced IIN values when source fields are blan
   assert.equal(elements.regimeVsaoi.dataset.synced, 'auto');
   assert.equal(elements.regimeOtherIncome.value, '');
   assert.equal(elements.regimeOtherIncome.dataset.synced, '');
-  assert.equal(elements.regimeAllowance.value, 6600);
+  assert.equal(elements.regimeAllowance.value, '6600');
   assert.equal(elements.regimeAllowance.dataset.synced, 'auto');
   assert.equal(elements.regimeDeductions.value, '300');
   assert.equal(elements.regimeDeductions.dataset.synced, 'manual');
@@ -278,7 +278,7 @@ test('comparison reset clears the allowance sync marker so later IIN values can 
   elements.regimeRecordYear = { value: '2026' };
   const run = new Function('document', extractFunction('annualTaxFreeMinimum') + ';' + extractFunction('resetTaxRegimeComparison') + '; return resetTaxRegimeComparison;')(document);
   run();
-  assert.equal(elements.regimeAllowance.value, '6600');
+  assert.equal(elements.regimeAllowance.value, 6600);
   assert.equal(elements.regimeAllowance.dataset.synced, '');
   assert.equal(elements.regimeTurnover.dataset.synced, '');
 });
