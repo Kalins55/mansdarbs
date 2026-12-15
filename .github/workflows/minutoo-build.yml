@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Run Minutoo unit tests
+        run: node --test tests/*.test.js
+        working-directory: minutoo
       - name: Validate build script syntax
         run: node --check build.mjs
         working-directory: minutoo
