@@ -28,13 +28,14 @@ function extractFunction(name) {
 function runComparison(values) {
   const elements = {};
   for (const [id, value] of Object.entries(values)) elements[id] = { value: String(value), checked: false };
+  elements.regimeRecordYear = { value: String(values.regimeRecordYear || 2026) };
   elements.regimeVatStatus = { value: values.regimeVatStatus || 'eligible' };
   elements.regimeMinimumIinExempt = { checked: values.exempt === true };
   elements.regimeResult = { className: 'empty', textContent: '', innerHTML: '' };
   const document = { documentElement: { lang: 'lv' }, getElementById: id => elements[id] };
   const money = value => Number(value).toFixed(2) + ' €';
   const run = new Function('document', 'money', 'progressiveIin',
-    extractFunction('compareTaxRegimes') + '; return compareTaxRegimes;'
+    extractFunction('annualTaxFreeMinimum') + ';' + extractFunction('syncRegimeAllowanceForYear') + ';' + extractFunction('compareTaxRegimes') + '; return compareTaxRegimes;'
   )(document, money, amount => {
     const x = Math.max(0, amount);
     return Math.min(x, 105300) * 0.255 + Math.max(0, x - 105300) * 0.33 + Math.max(0, x - 200000) * 0.03;
@@ -274,7 +275,8 @@ test('comparison reset clears the allowance sync marker so later IIN values can 
   elements.regimeMinimumIinExempt = { checked: true };
   elements.regimeResult = { className: '', textContent: '' };
   const document = { getElementById: id => elements[id] };
-  const run = new Function('document', extractFunction('resetTaxRegimeComparison') + '; return resetTaxRegimeComparison;')(document);
+  elements.regimeRecordYear = { value: '2026' };
+  const run = new Function('document', extractFunction('annualTaxFreeMinimum') + ';' + extractFunction('resetTaxRegimeComparison') + '; return resetTaxRegimeComparison;')(document);
   run();
   assert.equal(elements.regimeAllowance.value, '6600');
   assert.equal(elements.regimeAllowance.dataset.synced, '');
@@ -328,4 +330,22 @@ test('comparison import reports when all selected-year records are malformed', (
   assert.match(result.regimeRecordsStatus.textContent, /nav derīgu ienākumu vai izdevumu ierakstu/);
   assert.equal(result.regimeTurnover.value, '');
   assert.equal(result.regimeExpenses.value, '');
+});
+
+test('2027 regime comparison uses €6,840 allowance while 2026 remains €6,600', () => {
+  const elements = {
+    regimeRecordYear: { value: '2027' },
+    regimeAllowance: { value: '6600', dataset: {} }
+  };
+  const document = { getElementById: id => elements[id] };
+  const run = new Function('document',
+    extractFunction('annualTaxFreeMinimum') + ';' +
+    extractFunction('syncRegimeAllowanceForYear') + '; return syncRegimeAllowanceForYear;'
+  )(document);
+  run();
+  assert.equal(elements.regimeAllowance.value, 6840);
+  elements.regimeAllowance.value = '6000';
+  elements.regimeAllowance.dataset.synced = 'manual';
+  run();
+  assert.equal(elements.regimeAllowance.value, '6000');
 });
