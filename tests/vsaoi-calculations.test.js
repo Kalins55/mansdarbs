@@ -191,7 +191,7 @@ test('annual sync safely skips malformed saved quarters instead of breaking or p
 
 test('2026 and 2027 use the correct annual tax-free minimum', () => {
   const fn = extractFunction('annualTaxFreeMinimum');
-  const allowance = new Function(fn + '\\nreturn annualTaxFreeMinimum;')();
+  const allowance = new Function(fn + '\nreturn annualTaxFreeMinimum;')();
   assert.equal(allowance(2026), 6600);
   assert.equal(allowance(2027), 6840);
   assert.equal(allowance('2027'), 6840);
@@ -200,8 +200,8 @@ test('2026 and 2027 use the correct annual tax-free minimum', () => {
 
 test('published calculator applies year-specific IIN allowances and record warnings', () => {
   for (const source of [html, publicHtml]) {
-    assert.match(source, /annualTaxFreeMinimum\\(vsaoiYear\\(\\)\\)/);
-    assert.match(source, /monthlyMinimum=Number\\(year\\)===2027\\?570:550,annualMinimum=annualTaxFreeMinimum\\(year\\)/);
-    assert.match(source, /syncRegimeAllowanceForYear\\(\\)/);
+    assert.match(source, /annualTaxFreeMinimum\(vsaoiYear\(\)\)/);
+    assert.match(source, /monthlyMinimum=Number\(year\)===2027\\?570:550,annualMinimum=annualTaxFreeMinimum\(year\)/);
+    assert.match(source, /syncRegimeAllowanceForYear\(\)/);
   }
 });
