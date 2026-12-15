@@ -10,6 +10,7 @@ on:
       - 'manifest.webmanifest'
       - 'icon.svg'
       - 'sw.js'
+      - '.github/workflows/minutoo-build.yml'
   pull_request:
     paths:
       - 'minutoo/**'
@@ -17,6 +18,7 @@ on:
       - 'manifest.webmanifest'
       - 'icon.svg'
       - 'sw.js'
+      - '.github/workflows/minutoo-build.yml'
 
 jobs:
   build:
