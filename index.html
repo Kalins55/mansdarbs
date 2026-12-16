@@ -441,7 +441,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="actions" style="justify-content:flex-start">
 <button class="btn primary" id="saveInvoiceButton" onclick="saveInvoice()">Saglabāt rēķinu</button>
 <button class="btn secondary" onclick="previewInvoice()">Priekšskatīt / drukāt</button>
-<button class="btn secondary" onclick="resetInvoiceForm()">Notīrīt formu</button>
+<button class="btn secondary" id="invoiceResetButton" onclick="resetInvoiceForm()">Notīrīt formu</button>
 </div>
 <div id="savedInvoices" class="records"></div>
 <p class="privacy">Pirms izsūtīšanas pārbaudi rekvizītus, darījuma aprakstu, PVN piemērošanu un citus obligātos laukus atbilstoši konkrētajam darījumam. Ja neesi PVN maksātājs, PVN neatzīmē. Šis ir vienkāršs rēķina sagatavošanas rīks, nevis grāmatvedības vai juridiskās atbilstības pārbaude.</p>
@@ -1290,6 +1290,7 @@ function saveInvoice(){
  if(editing){const index=list.findIndex(i=>i.id===editingInvoiceId);if(index<0){alert(uiText('Šo saglabāto rēķinu vairs nevar atrast.','The saved invoice could not be found.'));editingInvoiceId=null;return}list[index]=saved}else list.push(saved);
  try{localStorage.setItem(invoiceStorageKey(),JSON.stringify(list))}catch(e){alert('Neizdevās saglabāt rēķinu pārlūkā.');if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('storage');return}
  editingInvoiceId=null;const saveButton=document.getElementById('saveInvoiceButton');if(saveButton)saveButton.textContent=uiText('Saglabāt rēķinu','Save invoice');
+  const resetButton=document.getElementById('invoiceResetButton');if(resetButton)resetButton.textContent=uiText('Notīrīt formu','Clear form');
  renderInvoices();document.getElementById('invoicePrint').innerHTML=invoicePrintHtml(saved);document.getElementById('invNumber').value=invoiceNumberNext();
  alert(editing?uiText('Rēķina izmaiņas saglabātas.','Invoice changes saved.'):uiText('Rēķins saglabāts šajā pārlūkā.','Invoice saved in this browser.'));
 }
@@ -1307,6 +1308,7 @@ function editSavedInvoice(id){
  document.getElementById('invVat').checked=Number(x.rate)>0;
  const root=document.getElementById('invoiceExpenseRows');root.innerHTML='';(x.expenses||[]).forEach(e=>addInvoiceExpenseRow(e.description,e.amount,e.receiptNumber));
  const saveButton=document.getElementById('saveInvoiceButton');if(saveButton)saveButton.textContent=uiText('Saglabāt izmaiņas','Save changes');
+  const resetButton=document.getElementById('invoiceResetButton');if(resetButton)resetButton.textContent=uiText('Atcelt labošanu','Cancel editing');
  updateInvoiceTotals();document.getElementById('invNumber').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function printSavedInvoice(id){
