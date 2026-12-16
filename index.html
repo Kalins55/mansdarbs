@@ -207,6 +207,30 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
   .shell.home-screen .cards{gap:8px}
   .shell.home-screen .card{padding:11px 13px}
 }
+
+/* Vienkāršāka sākumlapa: divi skaidri ceļi, mazāk vizuāla trokšņa */
+.shell.home-screen .hero{max-width:680px;margin:clamp(18px,4vh,42px) auto 28px}
+.shell.home-screen .hero h1{letter-spacing:-1.6px}
+.shell.home-screen .hero p{max-width:540px}
+.shell.home-screen .audience .cards{gap:12px}
+.shell.home-screen .audience .card{border-radius:16px;box-shadow:none;padding:20px;display:flex;flex-direction:column;align-items:flex-start}
+.shell.home-screen .audience .card .icon{width:40px;height:40px;margin:0 0 12px}
+.shell.home-screen .audience .card h3{font-size:18px;margin:0 0 5px}
+.shell.home-screen .audience .card p{font-size:14px;line-height:1.45;margin:0 0 15px}
+.shell.home-screen .audience .card .btn{width:100%;margin-top:auto;min-height:46px}
+.shell.home-screen .funding-section{margin-top:24px}
+.shell.home-screen .funding-section .sectionhead{margin-bottom:10px}
+@media(max-width:680px){
+ .shell.home-screen .hero{margin:18px auto 20px}
+ .shell.home-screen .hero h1{font-size:clamp(34px,9vw,44px);line-height:1.08}
+ .shell.home-screen .hero p{max-width:340px;font-size:14px;line-height:1.45}
+ .shell.home-screen .audience .cards{gap:10px}
+ .shell.home-screen .audience .card{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:10px;padding:14px;border-radius:14px}
+ .shell.home-screen .audience .card .icon{grid-row:1/4;width:36px;height:36px;margin:0}
+ .shell.home-screen .audience .card h3{font-size:16px}
+ .shell.home-screen .audience .card p{font-size:12px;margin:2px 0 8px}
+ .shell.home-screen .audience .card .btn{grid-column:2;min-height:42px;padding:9px 12px}
+}
 </style>
 </head>
 <body>
@@ -218,10 +242,10 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="view active" id="homeView">
 <section class="hero">
 <div class="eyebrow">Vienkāršāks ikdienas palīgs pašnodarbinātajiem</div>
-<h1>Sāc savu darbību.<br>Vai sakārto jau esošo.</h1>
+<h1>Sāc vienkārši.<br>Strādā oficiāli.</h1>
 <p class="english-tagline" lang="en">Start your business in Latvia — we’ll help you through every step.</p>
-<p>Neatkarīgi no tā, vai tikai plāno strādāt patstāvīgi vai jau pieņem pasūtījumus un kārto saimniecisko darbību — šeit atradīsi saprotamus skaidrojumus, aprēķinus un ikdienas uzskaites rīkus.</p>
-<div class="trust"><span>Bezmaksas sākums</span><span>Bez Mansdarbs konta</span><span>EDS dati paliek VID</span></div>
+<p>Viss svarīgais pašnodarbinātā ikdienai — pirmie soļi, aprēķini un uzskaite vienuviet.</p>
+<div class="trust"><span>Bezmaksas</span><span>Bez konta</span><span>Tavi dati paliek tavā ierīcē</span></div>
 <div class="india-founder-note" lang="en"><strong>New to Latvia? Start your business journey here.</strong><span>Already living here or planning to move? Follow a clear guide to residence, business registration and the permits your business may need.</span><button class="textlink" type="button" onclick="showGuide()">Explore the step-by-step guide →</button></div>
 </section>
 
@@ -229,15 +253,15 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="cards">
 <article class="card">
 <div class="icon">🌱</div>
-<h3>Vēl tikai plāno sākt?</h3>
-<p>Uzzini, kā reģistrēt saimniecisko darbību, ko ņemt vērā un kādi ir pirmie soļi.</p>
-<button class="btn primary" type="button" onclick="showGuide()">Uzzināt, kā sākt</button>
+<h3>Sāku no nulles</h3>
+<p>Uzzini, kas jādara, lai sāktu strādāt oficiāli.</p>
+<button class="btn primary" type="button" onclick="showGuide()">Parādīt pirmos soļus</button>
 </article>
 <article class="card">
 <div class="icon">📊</div>
-<h3>Jau strādā patstāvīgi?</h3>
-<p>Seko ienākumiem un izdevumiem, veic aprēķinus un sakārto ikdienas uzskaiti.</p>
-<button class="btn secondary" type="button" onclick="showView('records')">Atvērt uzskaiti</button>
+<h3>Jau strādāju</h3>
+<p>Pievieno ienākumus un izdevumus, izveido rēķinu un seko līdzi aprēķiniem.</p>
+<button class="btn secondary" type="button" onclick="showView('records')">Atvērt manu uzskaiti</button>
 </article>
 </div>
 </section>
@@ -245,8 +269,8 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <section class="section funding-section" id="fundingSection" aria-labelledby="fundingHeading">
 <div class="sectionhead">
 <div class="eyebrow">Atbalsta iespējas</div>
-<h2 id="fundingHeading">Pieejamais finansējums un projekti</h2>
-<p>Atrodi atbalstu savai nozarei, darbībai vai biznesa iecerei.</p>
+<h2 id="fundingHeading">Atbalsts biznesam</h2>
+<p>Pieejamās programmas un finansējuma iespējas.</p>
 </div>
 <div class="funding-results" id="fundingResults" aria-live="polite"><div class="empty">Pārbaudu pieejamās iespējas…</div></div>
 </section>
