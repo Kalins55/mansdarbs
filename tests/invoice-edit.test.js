@@ -93,6 +93,9 @@ test('saving an edited invoice updates the existing item instead of creating a d
 
 test('invoice edit controls are connected to the existing edit and reset functions', () => {
   assert.match(html, /id="saveInvoiceButton" onclick="saveInvoice\(\)"/);
+  assert.match(html, /id="invoiceResetButton" onclick="resetInvoiceForm\(\)">Notīrīt formu<\/button>/);
+  assert.match(extractFunction('editSavedInvoice'), /invoiceResetButton/);
+  assert.match(extractFunction('resetInvoiceForm'), /Atcelt labošanu|Notīrīt formu/);
   assert.ok(html.includes("onclick=\"editSavedInvoice('+Number(x.id)+')\""));
   assert.match(extractFunction('resetInvoiceForm'), /editingInvoiceId=null/);
   assert.match(extractFunction('resetInvoiceForm'), /saveInvoiceButton/);
