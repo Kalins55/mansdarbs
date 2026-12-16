@@ -116,6 +116,32 @@ test('closed programmes are hidden by default and can be requested explicitly', 
   assert.equal(api.getFundingMatches({ sector: 'agri', legalForm: 'Z/S' }, [item], { today: '2026-11-17', includeClosed: true }).length, 1);
 });
 
+test('expired funding calls are closed on 12 December while the sheep and goat prevention round stays open', () => {
+  const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'funding-programs.json'), 'utf8'));
+  const byId = Object.fromEntries(catalogue.programs.map(item => [item.id, item]));
+  for (const id of [
+    'lad-la-4-1-1-farm-competitiveness-2026',
+    'lad-la-4-1-2-climate-farm-2026',
+    'lad-la-4-1-4-energy-efficiency-2026',
+    'lad-la-4-2-cooperative-processing-2026',
+    'lad-la-4-3-agri-forestry-infrastructure-2026',
+    'nostradamus-open-call-1-2026'
+  ]) {
+    assert.equal(byId[id].status, 'closed', id + ' must not be shown as open');
+    assert.equal(byId[id].lastVerifiedAt, '2026-12-12');
+  }
+  assert.equal(byId['lad-la-4-1-1-sheep-goat-prevention-2026'].status, 'open');
+  assert.equal(byId['lad-la-4-1-1-sheep-goat-prevention-2026'].deadline, '2027-04-09');
+
+  const expired = api.getFundingMatches(
+    { sector: 'agri', legalForm: 'Z/S' },
+    [program({ deadline: '2026-12-09' })],
+    { today: '2026-12-12', includeClosed: true }
+  );
+  assert.equal(expired[0].status, 'closed');
+  assert.equal(expired[0].statusLabel, 'Pieteikšanās noslēgusies');
+});
+
 test('local matching merges opportunities across multiple saved industry profiles', () => {
   const values = {
     mansdarbs_industry_profiles_v1: JSON.stringify([
@@ -166,7 +192,7 @@ test('NOSTRADAMUS agricultural digital call is shown with a manual eligibility c
   const matches = api.getFundingMatches(
     { sector: 'agri', activity: 'Augkopība' },
     catalogue,
-    { today: '2026-11-17' }
+    { today: '2026-12-16', includeClosed: true }
   );
   const call = matches.find(item => item.id === 'nostradamus-open-call-1-2026');
   assert.ok(call);
@@ -209,11 +235,11 @@ test('LA 4.1.4 is independently discoverable for an agriculture profile', () => 
   const matches = api.getFundingMatches(
     { sector: 'agri', activity: 'Augkopība' },
     catalogue,
-    { today: '2026-11-17' }
+    { today: '2026-12-16', includeClosed: true }
   );
   const energy = matches.find(item => item.id === 'lad-la-4-1-4-energy-efficiency-2026');
   assert.ok(energy);
-  assert.equal(energy.status, 'open');
+  assert.equal(energy.status, 'closed');
   assert.equal(energy.supportTypeLabels[0], 'Grants');
 });
 
@@ -248,7 +274,7 @@ test('LA 4.2 processing support is limited to cooperatives and shows the shared 
   const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'funding-programs.json'), 'utf8'));
   const item = catalogue.programs.find(program => program.id === 'lad-la-4-2-cooperative-processing-2026');
   assert.ok(item);
-  assert.equal(item.status, 'open');
+  assert.equal(item.status, 'closed');
   assert.equal(item.openingDate, '2026-11-09');
   assert.equal(item.deadline, '2026-12-09');
   assert.equal(item.fundingDetails.totalPublicBudget, 2127990);
@@ -258,14 +284,14 @@ test('LA 4.2 processing support is limited to cooperatives and shows the shared 
   const cooperative = api.getFundingMatches(
     { sector: 'agri', activity: 'Pārstrāde', legalForm: 'Kooperatīvā sabiedrība' },
     catalogue,
-    { today: '2026-11-17' }
+    { today: '2026-12-16', includeClosed: true }
   );
   assert.ok(cooperative.some(match => match.id === item.id));
 
   const soleTrader = api.getFundingMatches(
     { sector: 'agri', activity: 'Pārstrāde', legalForm: 'Saimnieciskās darbības veicējs' },
     catalogue,
-    { today: '2026-11-17' }
+    { today: '2026-12-16', includeClosed: true }
   );
   assert.ok(!soleTrader.some(match => match.id === item.id));
 });
@@ -273,7 +299,7 @@ test('LA 4.2 processing support is limited to cooperatives and shows the shared 
 test('LA 4.1.2 catalogue exposes the conflicting official status evidence', () => {
   const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'funding-programs.json'), 'utf8'));
   const climate = catalogue.programs.find(item => item.id === 'lad-la-4-1-2-climate-farm-2026');
-  assert.equal(climate.status, 'open');
+  assert.equal(climate.status, 'closed');
   assert.match(climate.statusEvidenceNote, /Kārta noslēgusies/);
   assert.match(climate.manualReviewReason, /pretrunīgs kārtas statusa teksts/);
 });
@@ -295,13 +321,13 @@ test('LA 4.3 institutional call is not matched to an ordinary farm applicant', (
   const farm = api.getFundingMatches(
     { sector: 'agri', activity: 'Meliorācija', legalForm: 'Zemnieku saimniecība' },
     catalogue,
-    { today: '2026-11-17' }
+    { today: '2026-12-16', includeClosed: true }
   );
   assert.ok(!farm.some(match => match.id === item.id));
   const institution = api.getFundingMatches(
     { sector: 'agri', activity: 'Meliorācija', legalForm: 'ZMNĪ' },
     catalogue,
-    { today: '2026-11-17' }
+    { today: '2026-12-16', includeClosed: true }
   );
   assert.ok(institution.some(match => match.id === item.id));
 });
