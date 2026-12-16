@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "country": "LV",
-  "updatedAt": "2026-11-17",
+  "updatedAt": "2026-12-12",
   "currency": "EUR",
   "description": "Sākotnējais atlasīto un oficiālos avotos pārbaudīto finansējuma programmu katalogs. Programmu statuss un termiņi jāpārbauda atkārtoti pirms pieteikšanās.",
   "programs": [
@@ -18,7 +18,7 @@
       "supportTypes": [
         "grant"
       ],
-      "status": "open",
+      "status": "closed",
       "openingDate": "2026-11-09",
       "deadline": "2026-12-09",
       "summary": "Investīciju atbalsts mazajām un vidējām lauku saimniecībām konkurētspējas un darbības uzlabošanai.",
@@ -40,9 +40,10 @@
       "eligibility": {
         "notes": "Lauku saimniecībai pēdējā noslēgtajā gadā pirms pieteikšanās kopējam neto apgrozījumam jābūt vismaz 15 000 EUR, tostarp vismaz 4 000 EUR lauksaimniecībā; vidējam apgrozījumam pēdējos trīs noslēgtajos gados nedrīkst pārsniegt 350 000 EUR. Atsevišķi noteikumi paredz preventīvus ieguldījumus aitkopības un kazkopības saimniecībām. Jāņem vērā saistītie uzņēmumi, iepriekš saņemtais atbalsts un reģionālais finansējuma sadalījums."
       },
-      "lastVerifiedAt": "2026-11-17",
+      "lastVerifiedAt": "2026-12-12",
       "evidenceNotes": "LAD kataloga LA 4.1.1. lapa, atjaunota 2026-10-21: 4. kārtas pieteikšanās 2026-11-09 līdz 2026-12-09; 10 000 000 EUR mazajām un 20 507 452 EUR vidējām saimniecībām.",
-      "manualReviewReason": "Pārbaudīt saimniecības apgrozījumu, uzņēmuma lieluma grupu, reģionā pieejamo finansējumu un saistīto uzņēmumu datus. Lauksaimniecībā izmantojamu traktoru iegāde šajā intervencē nav atbalstāma."
+      "manualReviewReason": "Pārbaudīt saimniecības apgrozījumu, uzņēmuma lieluma grupu, reģionā pieejamo finansējumu un saistīto uzņēmumu datus. Lauksaimniecībā izmantojamu traktoru iegāde šajā intervencē nav atbalstāma.",
+      "statusEvidenceNote": "LAD 2026. gada 4. kārtas vispārējais pieteikšanās termiņš beidzās 09.12.2026. Atsevišķā preventīvo ieguldījumu kārta aitkopības un kazkopības saimniecībām turpinās līdz 09.04.2027.; tā katalogā ir atsevišķs ieraksts."
     },
     {
       "id": "lad-la-4-1-2-climate-farm-2026",
@@ -57,7 +58,7 @@
       "supportTypes": [
         "grant"
       ],
-      "status": "open",
+      "status": "closed",
       "openingDate": "2026-11-09",
       "deadline": "2026-12-09",
       "summary": "Atbalsts klimata pārmaiņu mazināšanas un pielāgošanās ieguldījumiem lauku saimniecībās: precīzās tehnoloģijas augkopībā un lopkopībā, kūtsmēslu apsaimniekošana un emisiju mazināšana, ilggadīgie stādījumi, dārzkopības aizsardzība pret klimata riskiem un efektīva ūdens izmantošana.",
@@ -69,10 +70,10 @@
       "eligibility": {
         "notes": "Lauku saimniecība — fiziska vai juridiska persona, kas ražo primāros lauksaimniecības produktus un pēdējā noslēgtajā gadā no lauksaimniecības produktu pārdošanas guvusi vismaz 4 000 EUR ieņēmumus; var pieteikties arī kooperatīvā sabiedrība vai tās apvienība, kā arī lauksaimniecības nozares zinātniskā institūcija, kas nodarbojas ar lauksaimniecisko darbību. Atbalstāmās investīcijas ir konkrēti uzskaitītas MK noteikumu Nr. 303 24. un 26. punktā."
       },
-      "lastVerifiedAt": "2026-11-17",
+      "lastVerifiedAt": "2026-12-12",
       "evidenceNotes": "LAD kataloga LA 4.1.2. lapa, atjaunota 2026-11-09: 3. kārtas pieteikšanās 2026-11-09 līdz 2026-12-09; pieejamais publiskais finansējums 12 569 464 EUR.",
       "manualReviewReason": "Pārbaudīt, vai plānotais pirkums vai būvdarbi ir tieši iekļauti LA 4.1.2. attiecināmo investīciju un izmaksu sarakstā, kā arī iepriekš saņemto atbalstu un reģionālo finansējumu. Papildu piesardzība: LAD LA 4.1.2. lapā ir pretrunīgs kārtas statusa teksts; pirms pieteikšanās pārbaudīt, vai EPS pieņem iesniegumus.",
-      "statusEvidenceNote": "Avotu pretruna: LAD lapas augšdaļā un KLP intervences pārskatā kārta norādīta kā atvērta līdz 09.12.2026., bet tās pašas LA 4.1.2. lapas detalizētajā sadaļā vienlaikus redzams teksts “Kārta noslēgusies”. Statuss katalogā saglabāts kā atvērts, balstoties uz LAD KLP pārskatu, bet lietotājam pirms rīcības jāpārbauda aktuālais EPS statuss."
+      "statusEvidenceNote": "LAD programmas lapa atjaunināta 12.12.2026. un norāda “Kārta noslēgusies”; 3. kārtas termiņš bija 09.12.2026."
     },
     {
       "id": "lad-la-4-1-1-sheep-goat-prevention-2026",
@@ -161,7 +162,7 @@
         "grant",
         "non_financial"
       ],
-      "status": "open",
+      "status": "closed",
       "openingDate": "2026-09-29",
       "deadline": "2026-12-02",
       "summary": "Atbalsts atvērtā koda digitālu lietotņu izstrādei, testēšanai un validēšanai lauku saimniecību lēmumu pieņemšanai, īpaši graudaugu sistēmās.",
@@ -178,8 +179,9 @@
         "notes": "Oficiālā konkursa lapa norāda, ka pieteikumu var iesniegt viena juridiska persona vai konsorcijs līdz divām juridiskām personām; minēti MVU un jaunuzņēmumi. Pirms pieteikšanās jāpārbauda pilnās vadlīnijas, juridiskās personas un tehniskās prasības."
       },
       "manualReviewReason": "Jāpārbauda, vai pieteicējs spēj izstrādāt atvērtā koda digitālu risinājumu un vai ideja atbilst vienai no piecām konkursa tēmām.",
-      "lastVerifiedAt": "2026-11-17",
-      "evidenceNotes": "NOSTRADAMUS oficiālā konkursa lapa: 5 projekti, līdz 50 000 EUR katram, termiņš 2026-12-02 plkst. 17.00 CET, 12 mēnešu programma."
+      "lastVerifiedAt": "2026-12-12",
+      "evidenceNotes": "NOSTRADAMUS oficiālā konkursa lapa: 5 projekti, līdz 50 000 EUR katram, termiņš 2026-12-02 plkst. 17.00 CET, 12 mēnešu programma.",
+      "statusEvidenceNote": "NOSTRADAMUS Open Call #1 oficiālā lapa paziņo, ka konkurss ir noslēdzies; iesniegšanas termiņš bija 02.12.2026. plkst. 17.00 CET."
     },
     {
       "id": "lad-la-4-1-4-energy-efficiency-2026",
@@ -194,7 +196,7 @@
       "supportTypes": [
         "grant"
       ],
-      "status": "open",
+      "status": "closed",
       "openingDate": "2026-11-09",
       "deadline": "2026-12-09",
       "summary": "Atbalsts lauksaimniecības saimniecību ieguldījumiem atjaunīgo energoresursu tehnoloģijās pašpatēriņam un energoefektivitātes paaugstināšanai.",
@@ -206,9 +208,10 @@
       "eligibility": {
         "notes": "Lauku saimniecība — fiziska vai juridiska persona, kas ražo primāros lauksaimniecības produktus un pēdējā noslēgtajā gadā no lauksaimniecības produktu pārdošanas guvusi vismaz 4 000 EUR ieņēmumus; var pieteikties arī juridiska persona, kas pārstrādā lauksaimniecības produktus, ražojot ES līguma I pielikumā minētu produktu, kā arī lauksaimniecības nozares zinātniskā institūcija, kas nodarbojas ar lauksaimniecisko darbību. Atbalsts paredzēts AER tehnoloģijām pašpatēriņam un energoefektivitātes uzlabošanai, nevis jebkurai jaunai ražošanas jaudai."
       },
-      "lastVerifiedAt": "2026-11-17",
+      "lastVerifiedAt": "2026-12-12",
       "evidenceNotes": "LAD LA 4.1.4. kataloga lapa atjaunota 2026-11-09; 5. kārtas periods 2026-11-09 līdz 2026-12-09. LAD norāda finansējuma sadalījumu, atbalstāmās investīcijas, 700 000 EUR maksimālās attiecināmās izmaksas un mērķrādītājus.",
-      "manualReviewReason": "Maksimālās attiecināmās izmaksas vienam pretendentam nepārsniedz 700 000 EUR (tas nav automātiski granta apmērs). AER saražotās enerģijas pašpatēriņam jābūt vismaz 80%; energoefektivitātes projektā jāsasniedz vismaz 20% enerģijas patēriņa samazinājums attiecīgajā patērētāju grupā. Biogāzes izejvielās kūtsmēslu īpatsvaram jābūt vismaz 70%. Jauna būvniecība un jauna ražošanas līnija bez esošās nomaiņas parasti nav attiecināma; graudu kaltes īpatnējais enerģijas patēriņš nedrīkst pārsniegt 1,2 kWh/kg iztvaicētā ūdens. Pārbaudīt MK noteikumu Nr. 303 43.–47. punktu un metodikas."
+      "manualReviewReason": "Maksimālās attiecināmās izmaksas vienam pretendentam nepārsniedz 700 000 EUR (tas nav automātiski granta apmērs). AER saražotās enerģijas pašpatēriņam jābūt vismaz 80%; energoefektivitātes projektā jāsasniedz vismaz 20% enerģijas patēriņa samazinājums attiecīgajā patērētāju grupā. Biogāzes izejvielās kūtsmēslu īpatsvaram jābūt vismaz 70%. Jauna būvniecība un jauna ražošanas līnija bez esošās nomaiņas parasti nav attiecināma; graudu kaltes īpatnējais enerģijas patēriņš nedrīkst pārsniegt 1,2 kWh/kg iztvaicētā ūdens. Pārbaudīt MK noteikumu Nr. 303 43.–47. punktu un metodikas.",
+      "statusEvidenceNote": "LAD publicētais 2026. gada kārtas termiņš bija 09.12.2026.; pēc termiņa beigām pieteikšanās klasificēta kā noslēgusies."
     },
     {
       "id": "lad-la-4-2-cooperative-processing-2026",
@@ -223,7 +226,7 @@
       "supportTypes": [
         "grant"
       ],
-      "status": "open",
+      "status": "closed",
       "openingDate": "2026-11-09",
       "deadline": "2026-12-09",
       "summary": "Investīciju atbalsts lauksaimniecības produktu pārstrādes efektivitātei un pievienotās vērtības palielināšanai. Šī kārta paredzēta kooperatīvajām sabiedrībām un to apvienībām.",
@@ -240,9 +243,10 @@
         ],
         "notes": "Atbalsta pretendents šajā 2026. gada kārtā ir kooperatīvā sabiedrība vai kooperatīvo sabiedrību apvienība. Intervence paredzēta lauksaimniecības produktu pārstrādes efektivitātes un pievienotās vērtības palielināšanai, tostarp augstas pievienotās vērtības un eksportspējīgu produktu ražošanai. Individuāls pašnodarbinātais vai parasta zemnieku saimniecība bez atbilstoša kooperatīva statusa nav automātiski atbilstošs pretendents. Kooperatīviem atbalsta intensitāte ir 50–60%; parasti kooperatīvajām sabiedrībām un to apvienībām nav noteikts maksimālais attiecināmo izmaksu ierobežojums, taču kooperatīvam, kas dibināts līdz diviem gadiem pirms pieteikuma iesniegšanas, pirmajam projektam tas nepārsniedz 200 000 EUR. Attīrīšanas iekārtu iegādei un uzstādīšanai attiecināmās izmaksas ir līdz 500 000 EUR."
       },
-      "lastVerifiedAt": "2026-11-17",
+      "lastVerifiedAt": "2026-12-12",
       "evidenceNotes": "LAD LA 4.2. kataloga lapa, atjaunota 2026-10-10: kooperatīvu kārta 2026-11-09 līdz 2026-12-09; norādīts kopējais finansējums 2 127 990 EUR.",
-      "manualReviewReason": "Pirms pieteikšanās pārbaudīt kooperatīva juridisko statusu, konkrētā pārstrādes projekta attiecināmību un LAD elektroniskajā rīku katalogā noteiktās izmaksas un izņēmumus. Finansējums 2 127 990 EUR ir kopīgs kooperatīvu finansējuma grozs vairākām intervencēm. Pārbaudīt 50–60% atbalsta intensitāti, īpašo 200 000 EUR attiecināmo izmaksu limitu jaunam kooperatīvam un 500 000 EUR limitu attīrīšanas iekārtām."
+      "manualReviewReason": "Pirms pieteikšanās pārbaudīt kooperatīva juridisko statusu, konkrētā pārstrādes projekta attiecināmību un LAD elektroniskajā rīku katalogā noteiktās izmaksas un izņēmumus. Finansējums 2 127 990 EUR ir kopīgs kooperatīvu finansējuma grozs vairākām intervencēm. Pārbaudīt 50–60% atbalsta intensitāti, īpašo 200 000 EUR attiecināmo izmaksu limitu jaunam kooperatīvam un 500 000 EUR limitu attīrīšanas iekārtām.",
+      "statusEvidenceNote": "LAD publicētais kooperatīvu kārtas termiņš bija 09.12.2026.; pēc termiņa beigām pieteikšanās klasificēta kā noslēgusies."
     },
     {
       "id": "lad-la-4-3-agri-forestry-infrastructure-2026",
@@ -263,7 +267,7 @@
       "supportTypes": [
         "grant"
       ],
-      "status": "open",
+      "status": "closed",
       "openingDate": "2024-07-11",
       "deadline": "2026-12-01",
       "summary": "Atbalsts lauksaimniecības un mežsaimniecības infrastruktūrai. Pašreizējā atvērtā kārta ar 32,6 miljonu EUR finansējumu paredzēta ZMNĪ un zinātniskajām institūcijām, nevis parastām individuālām lauku saimniecībām.",
@@ -278,9 +282,10 @@
         ],
         "notes": "Pašreizējā atvērtā kārta attiecas uz ZMNĪ un zinātniskajām institūcijām. LAD norāda atsevišķas agrākas kārtas pašvaldībām, bet tās nav šīs pašreizējās 32,6 miljonu EUR kārtas mērķauditorija."
       },
-      "lastVerifiedAt": "2026-11-17",
+      "lastVerifiedAt": "2026-12-12",
       "evidenceNotes": "LAD LA 4.3. kataloga lapa atjaunota 18.04.2026.; ES fondu lapa norāda pieteikšanās termiņu 01.12.2026. un 32 600 000 EUR; LAD precizē, ka finansējums paredzēts ZMNĪ / zinātniskajām institūcijām.",
-      "manualReviewReason": "Ļoti šaura pretendentu grupa: pirms iespējas rādīšanas kā atbilstošu jāpārbauda, vai pretendents ir ZMNĪ vai atbilstoša zinātniskā institūcija. Finansējums var tikt izlietots pirms 01.12.2026.; parastām zemnieku saimniecībām un pašnodarbinātajiem šī kārta nav paredzēta."
+      "manualReviewReason": "Ļoti šaura pretendentu grupa: pirms iespējas rādīšanas kā atbilstošu jāpārbauda, vai pretendents ir ZMNĪ vai atbilstoša zinātniskā institūcija. Finansējums var tikt izlietots pirms 01.12.2026.; parastām zemnieku saimniecībām un pašnodarbinātajiem šī kārta nav paredzēta.",
+      "statusEvidenceNote": "LAD programmas lapa atjaunināta 02.12.2026. un norāda “Kārta noslēgusies”; termiņš bija 01.12.2026."
     }
   ]
 }
