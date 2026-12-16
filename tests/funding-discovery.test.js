@@ -301,7 +301,7 @@ test('LA 4.1.2 catalogue exposes the conflicting official status evidence', () =
   const climate = catalogue.programs.find(item => item.id === 'lad-la-4-1-2-climate-farm-2026');
   assert.equal(climate.status, 'closed');
   assert.match(climate.statusEvidenceNote, /Kārta noslēgusies/);
-  assert.doesNotMatch(climate.manualReviewReason, /pretrunīgs kārtas statusa teksts/);
+  assert.match(climate.manualReviewReason, /pretrunīgs kārtas statusa teksts/);
 });
 
 test('LA 4.2 cooperative support intensity and special cost limits are disclosed', () => {
