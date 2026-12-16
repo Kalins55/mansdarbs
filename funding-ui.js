@@ -47,7 +47,7 @@ function euro(v,lang,compact){
 }
 function renderCard(p,lang){
  const d=p.fundingDetails||{},loan=(p.supportTypes||[]).includes('loan'),support=supportLabels(p,lang),copy=EN_TEXT[p.id]||{};
- const status=lang==='en'?({open:'Applications open',upcoming:'Coming soon',ongoing:'Ongoing programme'}[p.status]||'Check status'):(p.statusLabel||'Statuss nav pārbaudīts');
+ const status=lang==='en'?({open:'Applications open',upcoming:'Coming soon',ongoing:'Ongoing programme',paused:'Temporarily paused',closed:'Applications closed',unknown:'Status not verified'}[p.status]||'Check status'):({open:'Pieteikšanās atvērta',upcoming:'Drīzumā plānota',ongoing:'Pastāvīga vai regulāra programma',paused:'Pagaidām apturēta',closed:'Pieteikšanās noslēgusies',unknown:'Informācija nav pārbaudīta'}[p.status]||p.statusLabel||'Informācija nav pārbaudīta');
  const fit=p.fitStatus==='potential_match'?(lang==='en'?'Matches profile criteria':'Atbilst profila kritērijiem'):(lang==='en'?'Eligibility needs checking':'Jāpārbauda atbilstība');
  let amount='';
  if(typeof d.applicantMaximum==='number')amount=(lang==='en'?'Up to ':'Līdz ')+euro(d.applicantMaximum,lang,false);
