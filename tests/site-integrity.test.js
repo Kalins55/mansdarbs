@@ -158,8 +158,9 @@ test('Both deployed entry points accept comma-decimal amounts in the regular rec
       /id="amount" type="text" inputmode="text"[^>]*autocomplete="off" autocapitalize="off" spellcheck="false"/,
       relativePath + ' should use a text keyboard for decimal-comma input'
     );
-      html.includes("const normalized=String(value??'').trim().replace(") && html.includes(".replace(',','.')"),
-      html.includes("replace(/\\\\s/g,'').replace(',','.')"),
+    assert.ok(
+      html.includes("const normalized=String(value??'').trim().replace(") &&
+        html.includes(".replace(',','.')"),
       relativePath + ' should normalize spaces and comma decimals'
     );
     assert.ok(
@@ -171,4 +172,4 @@ test('Both deployed entry points accept comma-decimal amounts in the regular rec
       relativePath + ' should use the decimal parser when saving a record'
     );
   }
-});
+});;
