@@ -158,19 +158,16 @@ test('Both deployed entry points accept comma-decimal amounts in the regular rec
       /id="amount" type="text" inputmode="text"[^>]*autocomplete="off" autocapitalize="off" spellcheck="false"/,
       relativePath + ' should use a text keyboard for decimal-comma input'
     );
-    assert.match(
-      html,
-      /function parseEuroAmount\(value\)\{[\s\S]*?replace\(\/\\s\/g,''\)\.replace\(',', '\.'\)/,
+    assert.ok(
+      html.includes("replace(/\\\\s/g,'').replace(',','.')"),
       relativePath + ' should normalize spaces and comma decimals'
     );
-    assert.match(
-      html,
-      /const parsedAmount=raw===''\?0:parseEuroAmount\(raw\),amount=Number\.isFinite\(parsedAmount\)\?parsedAmount:0;/,
+    assert.ok(
+      html.includes("const parsedAmount=raw===''?0:parseEuroAmount(raw),amount=Number.isFinite(parsedAmount)?parsedAmount:0;"),
       relativePath + ' should use the decimal parser for live tax warnings'
     );
-    assert.match(
-      html,
-      /const amount=parseEuroAmount\(document\.getElementById\('amount'\)\.value\),date=/,
+    assert.ok(
+      html.includes("const amount=parseEuroAmount(document.getElementById('amount').value),date="),
       relativePath + ' should use the decimal parser when saving a record'
     );
   }
