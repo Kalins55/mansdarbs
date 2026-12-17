@@ -112,6 +112,20 @@ test('Worker invoice expense amount uses a text keyboard and normalizes decimal 
   );
 });
 
+test('Deployed SIA transaction amount accepts Latvian decimal commas', () => {
+  const html = read('public/index.html');
+  assert.match(
+    html,
+    /id="siaTxAmount" type="text" inputmode="decimal" autocomplete="off"/,
+    'SIA amount should preserve comma input from mobile decimal keyboards'
+  );
+  assert.match(
+    html,
+    /amount=invoiceDecimal\(document\.getElementById\('siaTxAmount'\)\.value\)/,
+    'SIA transaction amounts should use the shared comma-and-dot decimal parser'
+  );
+});
+
 test('Cloudflare Pages root references existing local scripts and a real PNG share image', () => {
   const html = read('index.html');
   checkLocalScripts(html, root);
