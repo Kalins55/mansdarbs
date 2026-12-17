@@ -61,7 +61,7 @@ test('English Records navigation translates all three accordion headings', () =>
 test('Deployed Worker copy translates all three English Records accordion headings', () => {
   const html = read('public/index.html');
   const start = html.indexOf('function translateRecordsMenu()');
-  const end = html.indexOf('\\n(function(){', start);
+  const end = html.indexOf('\n(function(){', start);
   const menu = start >= 0 && end > start ? html.slice(start, end) : '';
   assert.ok(menu, 'Deployed Records navigation translation function should exist');
   for (const [lv, en] of [
