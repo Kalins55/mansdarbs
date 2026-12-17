@@ -103,7 +103,7 @@ test('Worker invoice expense amount uses a text keyboard and normalizes decimal 
   );
   assert.match(
     html,
-    /function invoiceDecimal\(value\)\{const normalized=String\(value\?\?' '\)\.trim\(\)\.replace\(\/\\s\/g,''\)\.replace\(/,
+    /replace\(\/\\s\/g,''\)\.replace\(','\s*'\.'\)/,
     'Worker invoice parser should remove spaces and normalize comma decimals'
   );
   assert.match(
