@@ -44,19 +44,20 @@ test('Cloudflare Pages English Records labels avoid redundant DOM mutations', ()
 });
 test('English Records navigation translates all three accordion headings', () => {
   const html = read('index.html');
-  const menu = html.match(/function translateRecordsMenu\(\)\s*\{([\s\S]*?)\n\}/);
+  const start = html.indexOf('function translateRecordsMenu()');
+  const end = html.indexOf('\\n(function(){', start);
+  const menu = start >= 0 && end > start ? html.slice(start, end) : '';
   assert.ok(menu, 'Records navigation translation function should exist');
   for (const [lv, en] of [
     ['1. Pielāgo uzskaiti savai nozarei', '1. Tailor records to your industry'],
     ['2. Vienkārša ienākumu un izdevumu atskaite', '2. Simple income and expense report'],
     ['3. Rēķina izveide', '3. Create an invoice']
   ]) {
-    assert.ok(menu[1].includes(lv), 'Missing Latvian source label: ' + lv);
-    assert.ok(menu[1].includes(en), 'Missing English label: ' + en);
+    assert.ok(menu.includes(lv), 'Missing Latvian source label: ' + lv);
+    assert.ok(menu.includes(en), 'Missing English label: ' + en);
   }
-  assert.match(menu[1], /const nextValue=english\?en:lv/);
+  assert.ok(menu.includes('const nextValue=english?en:lv'));
 });
-
 test('Invoice expense amount keeps the iPhone-friendly text keyboard and accepts comma decimals', () => {
   const html = read('index.html');
   assert.match(
