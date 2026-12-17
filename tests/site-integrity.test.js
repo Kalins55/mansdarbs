@@ -149,3 +149,29 @@ test('Worker static-assets copy references existing local scripts and a real PNG
   assert.ok(fs.existsSync(path.join(publicDirectory, 'funding-programs.json')));
   assert.ok(fs.existsSync(path.join(publicDirectory, 'funding-sources.json')));
 });
+
+test('Both deployed entry points accept comma-decimal amounts in the regular records form', () => {
+  for (const relativePath of ['index.html', 'public/index.html']) {
+    const html = read(relativePath);
+    assert.match(
+      html,
+      /id="amount" type="text" inputmode="text"[^>]*autocomplete="off" autocapitalize="off" spellcheck="false"/,
+      relativePath + ' should use a text keyboard for decimal-comma input'
+    );
+    assert.match(
+      html,
+      /function parseEuroAmount\(value\)\{[\s\S]*?replace\(\/\\s\/g,''\)\.replace\(',', '\.'\)/,
+      relativePath + ' should normalize spaces and comma decimals'
+    );
+    assert.match(
+      html,
+      /const parsedAmount=raw===''\?0:parseEuroAmount\(raw\),amount=Number\.isFinite\(parsedAmount\)\?parsedAmount:0;/,
+      relativePath + ' should use the decimal parser for live tax warnings'
+    );
+    assert.match(
+      html,
+      /const amount=parseEuroAmount\(document\.getElementById\('amount'\)\.value\),date=/,
+      relativePath + ' should use the decimal parser when saving a record'
+    );
+  }
+});
