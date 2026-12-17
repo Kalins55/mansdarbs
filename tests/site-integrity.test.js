@@ -102,7 +102,7 @@ test('Worker invoice expense amount uses a text keyboard and normalizes decimal 
     'Worker invoice amounts should use the shared decimal parser'
   );
   assert.ok(
-    html.includes(".replace(/\\\\s/g,'').replace(',','.')"),
+    html.includes(".replace(/\\s/g,'').replace(',','.')"),
     'Worker invoice parser should remove spaces and normalize comma decimals'
   );
   assert.match(
