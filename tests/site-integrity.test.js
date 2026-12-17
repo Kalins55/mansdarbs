@@ -45,7 +45,7 @@ test('Cloudflare Pages English Records labels avoid redundant DOM mutations', ()
 test('English Records navigation translates all three accordion headings', () => {
   const html = read('index.html');
   const start = html.indexOf('function translateRecordsMenu()');
-  const end = html.indexOf('\\n(function(){', start);
+  const end = html.indexOf('\n(function(){', start);
   const menu = start >= 0 && end > start ? html.slice(start, end) : '';
   assert.ok(menu, 'Records navigation translation function should exist');
   for (const [lv, en] of [
