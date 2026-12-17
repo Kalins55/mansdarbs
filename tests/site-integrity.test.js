@@ -158,7 +158,7 @@ test('Both deployed entry points accept comma-decimal amounts in the regular rec
       /id="amount" type="text" inputmode="text"[^>]*autocomplete="off" autocapitalize="off" spellcheck="false"/,
       relativePath + ' should use a text keyboard for decimal-comma input'
     );
-    assert.ok(
+      html.includes("const normalized=String(value??'').trim().replace(") && html.includes(".replace(',','.')"),
       html.includes("replace(/\\\\s/g,'').replace(',','.')"),
       relativePath + ' should normalize spaces and comma decimals'
     );
