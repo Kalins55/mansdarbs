@@ -58,6 +58,23 @@ test('English Records navigation translates all three accordion headings', () =>
   }
   assert.ok(menu.includes('const nextValue=english?en:lv'));
 });
+test('Deployed Worker copy translates all three English Records accordion headings', () => {
+  const html = read('public/index.html');
+  const start = html.indexOf('function translateRecordsMenu()');
+  const end = html.indexOf('\\n(function(){', start);
+  const menu = start >= 0 && end > start ? html.slice(start, end) : '';
+  assert.ok(menu, 'Deployed Records navigation translation function should exist');
+  for (const [lv, en] of [
+    ['1. Pielāgo uzskaiti savai nozarei', '1. Tailor records to your industry'],
+    ['2. Vienkārša ienākumu un izdevumu atskaite', '2. Simple income and expense report'],
+    ['3. Rēķina izveide', '3. Create an invoice']
+  ]) {
+    assert.ok(menu.includes(lv), 'Deployed copy is missing Latvian source label: ' + lv);
+    assert.ok(menu.includes(en), 'Deployed copy is missing English label: ' + en);
+  }
+  assert.ok(menu.includes('const nextValue=english?en:lv'));
+});
+
 test('Invoice expense amount keeps the iPhone-friendly text keyboard and accepts comma decimals', () => {
   const html = read('index.html');
   assert.match(
