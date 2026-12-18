@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'zs-production-cost.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'zs-production-cost.js'), 'utf8');
 
 test('Z/S production costs are stored separately from tax and transaction records', () => {
   assert.match(source, /mansdarbs_zs_production_costs_v1/);
