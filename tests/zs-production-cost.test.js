@@ -23,3 +23,10 @@ test('production cost calculator covers core crop inputs and unit cost outputs',
 test('decimal input accepts Latvian comma notation', () => {
   assert.match(source, /replace\(',',\s*'\.'\)/);
 });
+
+test('season comparison groups crop seasons and compares cost per hectare', () => {
+  assert.match(source, /Pašizmaksas izmaiņas starp pēdējām sezonām/);
+  assert.match(source, /toLocaleLowerCase\('lv'\)/);
+  assert.match(source, /now-before/);
+  assert.match(source, /pct\.toFixed\(1\)/);
+});
