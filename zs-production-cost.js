@@ -55,6 +55,16 @@ function render(){
  const byCrop={};Object.values(groups).forEach(g=>{(byCrop[g.crop.toLocaleLowerCase('lv')]??=[]).push(g)});
  const comparisons=Object.values(byCrop).map(list=>{list.sort((a,b)=>{const an=Number(a.season),bn=Number(b.season);return Number.isFinite(an)&&Number.isFinite(bn)?an-bn:a.season.localeCompare(b.season,'lv')});if(list.length<2)return '';const prev=list[list.length-2],cur=list[list.length-1],before=prev.area?prev.total/prev.area:0,now=cur.area?cur.total/cur.area:0,diff=now-before,pct=before?diff/before*100:null;return '<div class="zpc-row"><div><strong>'+esc(cur.crop)+'</strong><div class="zpc-muted">'+esc(prev.season)+' → '+esc(cur.season)+' · '+money(before)+'/ha → '+money(now)+'/ha</div></div><div style="text-align:right"><strong>'+ (diff>0?'+':'')+money(diff)+'/ha</strong><div class="zpc-muted">'+(pct===null?'nav bāzes salīdzinājumam':(pct>0?'+':'')+pct.toFixed(1).replace('.',',')+'%')+'</div></div></div>'}).filter(Boolean);
  $('zpcList').insertAdjacentHTML('beforeend',comparisons.length?'<div class="zpc-sub">Pašizmaksas izmaiņas starp pēdējām sezonām</div>'+comparisons.join(''):'');
+ const profitability=Object.values(groups).map(g=>{
+  const matching=rows.filter(r=>String(r.crop||'').trim().toLocaleLowerCase('lv')+'|'+String(r.season||'').trim()===g.crop.toLocaleLowerCase('lv')+'|'+g.season);
+  let revenue=0,complete=true;
+  matching.forEach(r=>{const y=Number(r.yieldT),p=Number(r.salePrice);if(r.yieldT===null||r.yieldT===undefined||r.salePrice===null||r.salePrice===undefined||!Number.isFinite(y)||y<=0||!Number.isFinite(p)||p<0){complete=false;return}revenue+=y*p});
+  if(!complete||!g.area)return null;
+  const margin=revenue-g.total;
+  return {crop:g.crop,season:g.season,revenue,total:g.total,margin,perHa:margin/g.area};
+ }).filter(Boolean).sort((a,b)=>b.perHa-a.perHa);
+ const report=profitability.length?profitability.map((r,i)=>'<div class="zpc-row"><div><strong>'+ (i+1)+'. '+esc(r.crop)+' · '+esc(r.season)+'</strong><div class="zpc-muted">Ieņēmumi '+money(r.revenue)+' · izmaksas '+money(r.total)+'</div></div><div style="text-align:right"><strong>'+money(r.margin)+'</strong><div class="zpc-muted">'+money(r.perHa)+'/ha</div></div></div>').join(''):'<p class="zpc-muted">Nav pietiekamu datu salīdzinājumam. Ievadi ražas apjomu un realizācijas cenu katram sezonas aprēķinam.</p>';
+ $('zpcList').insertAdjacentHTML('beforeend','<div class="zpc-sub">Kultūru rentabilitāte · atlikums pēc izmaksām</div>'+report);
 }
 $('zpcSave').addEventListener('click',()=>{
  const crop=$('zpcCrop').value.trim(),season=$('zpcSeason').value.trim(),area=parse($('zpcArea').value),yieldT=$('zpcYield').value.trim()===''?null:parse($('zpcYield').value),salePrice=$('zpcSalePrice').value.trim()===''?null:parse($('zpcSalePrice').value),costs={};
