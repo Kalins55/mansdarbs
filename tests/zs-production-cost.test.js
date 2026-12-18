@@ -47,3 +47,13 @@ test('crop profitability ranks only seasons with complete harvest and sale-price
   assert.match(source, /Nav pietiekamu datu salīdzinājumam/);
   assert.match(source, /money\(r\.perHa\)/);
 });
+
+test('Z/S support payments are separate from crop sales margin', () => {
+  assert.match(source, /zpcSupport/);
+  assert.match(source, /Atlikums bez atbalsta/);
+  assert.match(source, /Atbalsta maksājumi/);
+  assert.match(source, /Atlikums ar atbalstu/);
+  assert.match(source, /marginWithSupport/);
+  assert.match(source, /Atlikums bez atbalsta EUR/);
+  assert.match(source, /Atlikums ar atbalstu EUR/);
+});
