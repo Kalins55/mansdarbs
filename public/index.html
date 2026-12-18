@@ -212,7 +212,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <body>
 <div class="shell home-screen">
 <header class="top"><button type="button" class="brand" aria-label="Mansdarbs — uz sākumlapu" onclick="showView('home')"><span class="logo">M</span><span>Mansdarbs.eu</span></button><div class="top-right"><span class="topnote">Vienkāršākai saimnieciskajai darbībai Latvijā</span><div class="lang-switch" role="group" aria-label="Language"><button type="button" id="langLv" aria-pressed="true" onclick="setLanguage('lv')">LV</button><button type="button" id="langEn" aria-pressed="false" onclick="setLanguage('en')">EN</button></div></div></header>
-<nav class="nav" aria-label="Galvenā navigācija"><button type="button" data-view="home" aria-current="page" onclick="showView('home')">Sākums</button><button type="button" data-view="calculator" onclick="showView('calculator')">Aprēķini</button><button type="button" data-view="records" onclick="showAccounting()">Uzskaite</button></nav>
+<nav class="nav" aria-label="Galvenā navigācija"><button type="button" data-view="home" aria-current="page">Sākums</button><button type="button" data-view="calculator">Aprēķini</button><button type="button" data-view="records">Uzskaite</button></nav>
 
 <main>
 <div class="view active" id="homeView">
@@ -1819,7 +1819,7 @@ function translateRecordsMenu(){
 <script src="/zs-production-cost.js?v=1" defer></script>
 
 <script>
-/* Navigation safety net: a dismissed helper must never sit above the app or lock scrolling. */
+/* Stable navigation: one delegated click path, with floating layers closed before view changes. */
 (function(){
   'use strict';
   function closeFloatingLayers(){
@@ -1842,15 +1842,7 @@ function translateRecordsMenu(){
   if(typeof originalShowView==='function'){
     window.showView=function(name){
       closeFloatingLayers();
-      var result=originalShowView.apply(this,arguments);
-      var ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
-      var target=ids[name];
-      if(target){
-        document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view.id===target);});
-        var shell=document.querySelector('.shell');
-        if(shell)shell.classList.toggle('home-screen',name==='home');
-      }
-      return result;
+      return originalShowView.apply(this,arguments);
     };
   }
   var originalShowCalculatorPanel=window.showCalculatorPanel;
@@ -1867,35 +1859,37 @@ function translateRecordsMenu(){
     };
   }
   document.addEventListener('click',function(event){
-    var nav=event.target && event.target.closest ? event.target.closest('.nav button[data-view]') : null;
-    if(!nav)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    var button=event.target && event.target.closest ? event.target.closest('.nav button[data-view]') : null;
+    if(!button)return;
     closeFloatingLayers();
-    var name=nav.getAttribute('data-view'),target=name;
-    if(name==='records'){
-      var mode='';
-      try{mode=localStorage.getItem('mansdarbs_accounting_mode')||'';}catch(e){}
-      target=mode==='sia'?'sia':mode==='self'||mode==='zs'?'records':'choice';
-    }
+    var name=button.getAttribute('data-view');
     try{
       if(name==='records' && typeof window.showAccounting==='function')window.showAccounting();
       else if(typeof window.showView==='function')window.showView(name);
-    }catch(error){console.error('Mansdarbs navigation fallback:',error);}
-    var ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
-    var viewId=ids[target];
-    if(viewId){
-      document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view.id===viewId);});
-      var shell=document.querySelector('.shell');
-      if(shell)shell.classList.toggle('home-screen',target==='home');
-      document.querySelectorAll('.nav button[data-view]').forEach(function(button){
-        if(button===nav)button.setAttribute('aria-current','page');
-        else button.removeAttribute('aria-current');
-      });
+    }catch(error){
+      console.error('Mansdarbs navigation:',error);
+      var ids={home:'homeView',calculator:'calculatorView',records:'recordsView'};
+      var target=document.getElementById(ids[name]);
+      if(target){
+        document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view===target);});
+        var shell=document.querySelector('.shell');
+        if(shell)shell.classList.toggle('home-screen',name==='home');
+      }
     }
-  },true);
+    document.querySelectorAll('.nav button[data-view]').forEach(function(item){
+      if(item===button)item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
+    });
+  });
 })();
 </script>
+<style>
+#mansdarbs-vid-assistant[hidden],#mansdarbsContextHelp[hidden],.md-context-help[hidden]{display:none!important;pointer-events:none!important}
+#mansdarbs-vid-assistant:not([hidden]){pointer-events:auto}
+.md-context-help[aria-hidden="true"]{display:none!important;pointer-events:none!important}
+.nav{position:relative!important;z-index:2147483647!important;isolation:isolate;pointer-events:auto!important;touch-action:manipulation}
+.nav button{position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation}
+</style>
 <style>
 #mansdarbs-vid-assistant[hidden],#mansdarbsContextHelp[hidden],.md-context-help[hidden]{display:none!important;pointer-events:none!important}
 #mansdarbs-vid-assistant:not([hidden]){pointer-events:auto}
