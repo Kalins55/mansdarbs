@@ -21,5 +21,5 @@ test('production cost calculator covers core crop inputs and unit cost outputs',
 });
 
 test('decimal input accepts Latvian comma notation', () => {
-  assert.match(source, /replace\(','\s*'\.'\)/);
+  assert.match(source, /replace\(',',\s*'\.'\)/);
 });
