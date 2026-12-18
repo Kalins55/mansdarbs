@@ -1817,5 +1817,57 @@ function translateRecordsMenu(){
 </script>
 
 <script src="/zs-production-cost.js?v=1" defer></script>
+
+<script>
+/* Navigation safety net: a dismissed helper must never sit above the app or lock scrolling. */
+(function(){
+  'use strict';
+  function closeFloatingLayers(){
+    var assistant=document.getElementById('mansdarbs-vid-assistant');
+    if(assistant && !assistant.hidden){
+      assistant.hidden=true;
+      document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';
+    }
+    var help=document.getElementById('mansdarbsContextHelp');
+    if(help)help.hidden=true;
+  }
+  var originalShowView=window.showView;
+  if(typeof originalShowView==='function'){
+    window.showView=function(name){
+      closeFloatingLayers();
+      var result=originalShowView.apply(this,arguments);
+      var ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
+      var target=ids[name];
+      if(target){
+        document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view.id===target);});
+        var shell=document.querySelector('.shell');
+        if(shell)shell.classList.toggle('home-screen',name==='home');
+      }
+      return result;
+    };
+  }
+  var originalShowCalculatorPanel=window.showCalculatorPanel;
+  if(typeof originalShowCalculatorPanel==='function'){
+    window.showCalculatorPanel=function(panel){
+      closeFloatingLayers();
+      var view=document.getElementById('calculatorView');
+      if(view && !view.classList.contains('active')){
+        document.querySelectorAll('.view').forEach(function(item){item.classList.toggle('active',item===view);});
+        var shell=document.querySelector('.shell');
+        if(shell)shell.classList.remove('home-screen');
+      }
+      return originalShowCalculatorPanel.apply(this,arguments);
+    };
+  }
+  document.addEventListener('click',function(event){
+    var nav=event.target && event.target.closest ? event.target.closest('.nav button') : null;
+    if(nav)closeFloatingLayers();
+  },true);
+})();
+</script>
+<style>
+#mansdarbs-vid-assistant[hidden],#mansdarbsContextHelp[hidden]{display:none!important;pointer-events:none!important}
+#mansdarbs-vid-assistant:not([hidden]){pointer-events:auto}
+</style>
 </body>
 </html>
