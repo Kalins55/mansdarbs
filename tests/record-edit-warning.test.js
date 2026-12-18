@@ -43,11 +43,12 @@ test('editing a record restores its date before recalculating tax warnings', () 
   let warningDate = null;
   const document = { getElementById: id => values[id] };
   const run = new Function(
-    'document', 'getRecords', 'updateRecordCategories', 'updateIinWarning',
+    'document', 'getRecords', 'updateRecordCategories', 'updateAgricultureIncomeField', 'updateIinWarning',
     extractFunction('editRecord') + '; return editRecord;'
   )(
     document,
     () => [record],
+    () => {},
     () => {},
     () => { warningDate = values.date.value; }
   );
