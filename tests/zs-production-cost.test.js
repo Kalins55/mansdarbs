@@ -30,3 +30,11 @@ test('season comparison groups crop seasons and compares cost per hectare', () =
   assert.match(source, /now-before/);
   assert.match(source, /pct\.toFixed\(1\)/);
 });
+
+test('optional crop sale price estimates revenue and margin without changing tax records', () => {
+  assert.match(source, /zpcSalePrice/);
+  assert.match(source, /yieldT\*price/);
+  assert.match(source, /revenue-sum/);
+  assert.match(source, /Ieņēmumu un atlikuma aplēse/);
+  assert.match(source, /'Ieņēmumi EUR','Atlikums EUR'/);
+});
