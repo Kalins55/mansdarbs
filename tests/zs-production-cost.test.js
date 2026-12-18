@@ -38,3 +38,12 @@ test('optional crop sale price estimates revenue and margin without changing tax
   assert.match(source, /Ieņēmumu un atlikuma aplēse/);
   assert.match(source, /'Ieņēmumi EUR','Atlikums EUR'/);
 });
+
+test('crop profitability ranks only seasons with complete harvest and sale-price data', () => {
+  assert.match(source, /Kultūru rentabilitāte · atlikums pēc izmaksām/);
+  assert.match(source, /r\.yieldT===null/);
+  assert.match(source, /r\.salePrice===null/);
+  assert.match(source, /b\.perHa-a\.perHa/);
+  assert.match(source, /Nav pietiekamu datu salīdzinājumam/);
+  assert.match(source, /money\(r\.perHa\)/);
+});
