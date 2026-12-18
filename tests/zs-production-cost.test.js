@@ -57,4 +57,7 @@ test('Z/S support payments are separate from crop sales margin', () => {
   assert.match(source, /Atlikums bez atbalsta EUR/);
   assert.match(source, /Atlikums ar atbalstu EUR/);
   assert.match(source, /r\\.support\\?\\?0/);
+  assert.match(source, /money\\(r\\.perHaWithSupport\\)/);
+  assert.match(source, /money\\(r\\.marginWithSupport\\)/);
+
 });
