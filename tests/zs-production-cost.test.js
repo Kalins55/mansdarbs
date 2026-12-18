@@ -1,0 +1,25 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'zs-production-cost.js'), 'utf8');
+
+test('Z/S production costs are stored separately from tax and transaction records', () => {
+  assert.match(source, /mansdarbs_zs_production_costs_v1/);
+  assert.match(source, /mansdarbs_zs_records_v1/);
+  assert.match(source, /mansdarbs_zs_production_costs_v1[\s\S]*?localStorage/);
+});
+
+test('production cost calculator covers core crop inputs and unit cost outputs', () => {
+  for (const field of ['fuel', 'seed', 'fertilizer', 'protection', 'repairs', 'drying', 'rent', 'other']) {
+    assert.match(source, new RegExp(field));
+  }
+  assert.match(source, /money\(sum\/area\)/);
+  assert.match(source, /money\(sum\/yieldT\)/);
+  assert.match(source, /CSV eksports/);
+});
+
+test('decimal input accepts Latvian comma notation', () => {
+  assert.match(source, /replace\(','\,'\.'\)/);
+});
