@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'zs-producti
 
 test('Z/S production costs are stored separately from tax and transaction records', () => {
   assert.match(source, /mansdarbs_zs_production_costs_v1/);
-  assert.match(source, /mansdarbs_zs_records_v1/);
+  assert.doesNotMatch(source, /mansdarbs_zs_records_v1/);
   assert.match(source, /mansdarbs_zs_production_costs_v1[\s\S]*?localStorage/);
 });
 
@@ -21,5 +21,5 @@ test('production cost calculator covers core crop inputs and unit cost outputs',
 });
 
 test('decimal input accepts Latvian comma notation', () => {
-  assert.match(source, /replace\(','\,'\.'\)/);
+  assert.match(source, /replace\(','\s*'\.'\)/);
 });
