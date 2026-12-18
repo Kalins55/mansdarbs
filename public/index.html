@@ -420,6 +420,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="accounting-accordion-content">
 <p class="muted">Izvēlies savu darbības nozari, lai uzskaite nākotnē pielāgotos tavam darba veidam.</p>
 <div id="quickProductAccountingMount"></div>
+<div class="field" style="margin-top:12px"><label for="industryProfile">Nozares uzskaites veidne</label><select id="industryProfile" onchange="setIndustryProfile(this.value)"><option value="general">Vispārīga saimnieciskā darbība</option><option value="agriculture">Lauksaimniecība / Z/S</option></select></div>
 <div class="card" id="agricultureLedgerCard" style="box-shadow:none;margin-top:12px">
 <strong>Lauksaimniecības uzskaites palīgs</strong>
 <p class="muted" style="font-size:13px">Atsevišķi uzskaiti paša saražoto produkciju, pakalpojumus un pārējos ienākumus. Šis sadalījums palīdz sagatavot datus pārbaudei, bet pats par sevi nenosaka nodokļu režīmu.</p>
@@ -872,9 +873,16 @@ function updateBusinessChecklist(){const type=document.getElementById('startBusi
 function getRecords(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&['Ienākums','Izdevums'].includes(x.kind)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&typeof x.date==='string').map(x=>({...x,category:typeof x.category==='string'?x.category:''})):[]}catch(e){return []}}
 function saveRecords(items){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items));document.dispatchEvent(new CustomEvent('mansdarbs:records-updated'));return true}catch(e){alert(uiText('Neizdevās saglabāt ierakstu. Pārbaudi pārlūka privātuma iestatījumus vai brīvo vietu ierīcē.','Could not save the entry. Check your browser privacy settings or available device storage.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('storage');return false}}
 function money(n){const lang=document.documentElement.lang==='en'?'en-IE':'lv-LV';return Number(n).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
-function agricultureMode(){return localStorage.getItem('mansdarbs_accounting_mode')==='zs'||localStorage.getItem('mansdarbs_industry_profile')==='agriculture'}
+function agricultureMode(){return localStorage.getItem('mansdarbs_industry_profile')==='agriculture'||(!localStorage.getItem('mansdarbs_industry_profile')&&localStorage.getItem('mansdarbs_accounting_mode')==='zs')}
+function setIndustryProfile(value){
+ localStorage.setItem('mansdarbs_industry_profile',value==='agriculture'?'agriculture':'general');
+ initAgricultureLedger();
+ updateRecordCategories(document.getElementById('category')?.value||'');
+}
 function saveAgricultureProfile(){const el=document.getElementById('agriIncomeNature');if(el)localStorage.setItem('mansdarbs_agri_income_nature',el.value)}
 function initAgricultureLedger(){
+ const profile=document.getElementById('industryProfile');
+ if(profile)profile.value=agricultureMode()?'agriculture':'general';
  const card=document.getElementById('agricultureLedgerCard');if(!card)return;
  card.style.display=agricultureMode()?'block':'none';
  const selector=document.getElementById('agriIncomeNature');
