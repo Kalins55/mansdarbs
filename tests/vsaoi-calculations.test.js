@@ -213,6 +213,7 @@ test('main and deployed navigation use one delegated click handler without inlin
     assert.ok(nav, 'navigation exists');
     assert.doesNotMatch(nav[0], /onclick=/);
     assert.match(source, /document\.addEventListener\('click',function\(event\)/);
+    assert.match(source, /\},true\);\s*\}\)\(\);/);
     assert.match(source, /closest\('\.nav button\[data-view\]'\)/);
     assert.doesNotMatch(source.slice(source.lastIndexOf('Stable navigation:')), /stopImmediatePropagation/);
     assert.match(source, /#mansdarbs-vid-assistant\[hidden\][^}]*display:none!important/);
