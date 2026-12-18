@@ -24,7 +24,8 @@ root.innerHTML='<style>'+
 '<div class="zpc-grid"><div class="zpc-field"><label for="zpcCrop">Kultūra</label><input id="zpcCrop" maxlength="70" placeholder="Ziemas kvieši"></div>'+
 '<div class="zpc-field"><label for="zpcSeason">Sezona / ražas gads</label><input id="zpcSeason" maxlength="20" placeholder="2026"></div>'+
 '<div class="zpc-field"><label for="zpcArea">Platība (ha)</label><input id="zpcArea" inputmode="decimal" placeholder="100"></div>'+
-'<div class="zpc-field"><label for="zpcYield">Novāktā raža (t), nav obligāti</label><input id="zpcYield" inputmode="decimal" placeholder="650"></div></div>'+
+'<div class="zpc-field"><label for="zpcYield">Novāktā raža (t), nav obligāti</label><input id="zpcYield" inputmode="decimal" placeholder="650"></div>'+
+'<div class="zpc-field"><label for="zpcSalePrice">Vidējā realizācijas cena (€/t)</label><input id="zpcSalePrice" inputmode="decimal" placeholder="200"></div></div>'+
 '<div class="zpc-sub">Izmaksas (€)</div><div class="zpc-grid">'+
 '<div class="zpc-field"><label for="zpcFuel">Degviela un eļļas</label><input id="zpcFuel" inputmode="decimal" placeholder="0,00"></div>'+
 '<div class="zpc-field"><label for="zpcSeed">Sēklas</label><input id="zpcSeed" inputmode="decimal" placeholder="0,00"></div>'+
@@ -35,16 +36,18 @@ root.innerHTML='<style>'+
 '<div class="zpc-field"><label for="zpcRent">Zemes noma</label><input id="zpcRent" inputmode="decimal" placeholder="0,00"></div>'+
 '<div class="zpc-field"><label for="zpcOther">Citas izmaksas</label><input id="zpcOther" inputmode="decimal" placeholder="0,00"></div></div>'+
 '<div class="zpc-results" aria-live="polite"><div class="zpc-result"><small>Kopējās izmaksas</small><strong id="zpcTotal">0,00 €</strong></div>'+
-'<div class="zpc-result"><small>Izmaksas / ha</small><strong id="zpcPerHa">—</strong></div><div class="zpc-result"><small>Izmaksas / tonna</small><strong id="zpcPerTon">—</strong></div></div>'+
+'<div class="zpc-result"><small>Izmaksas / ha</small><strong id="zpcPerHa">—</strong></div><div class="zpc-result"><small>Izmaksas / tonna</small><strong id="zpcPerTon">—</strong></div>'+
+'<div class="zpc-result"><small>Plānotie ieņēmumi</small><strong id="zpcRevenue">—</strong></div><div class="zpc-result"><small>Atlikums pēc izmaksām</small><strong id="zpcMargin">—</strong></div></div>'+
+'<p class="zpc-intro">Ieņēmumu un atlikuma aplēse pieņem, ka visa norādītā raža tiek realizēta par norādīto vidējo cenu. Neietver atbalsta maksājumus, PVN vai nodokļus.</p>'+
 '<div class="zpc-actions"><button type="button" class="zpc-primary" id="zpcSave">Saglabāt sezonas aprēķinu</button><button type="button" class="zpc-secondary" id="zpcCancel" hidden>Atcelt labošanu</button><button type="button" class="zpc-secondary" id="zpcExport">CSV eksports</button></div>'+
 '<div class="zpc-muted" id="zpcStatus" role="status" aria-live="polite"></div><div style="margin-top:12px" id="zpcList"></div></section>';
 const $=id=>root.querySelector('#'+id),fields=['fuel','seed','fertilizer','protection','repairs','drying','rent','other'];
 const labels={fuel:'Degviela un eļļas',seed:'Sēklas',fertilizer:'Mēslojums',protection:'Augu aizsardzība',repairs:'Remonts un tehnika',drying:'Kaltēšana un glabāšana',rent:'Zemes noma',other:'Citas izmaksas'};
 const idFor=k=>'zpc'+k[0].toUpperCase()+k.slice(1);
 const total=()=>fields.reduce((n,k)=>n+(parse($(idFor(k)).value)||0),0);
-function calculate(){const sum=total(),area=parse($('zpcArea').value),yieldT=parse($('zpcYield').value);$('zpcTotal').textContent=money(sum);$('zpcPerHa').textContent=Number.isFinite(area)&&area>0?money(sum/area):'—';$('zpcPerTon').textContent=Number.isFinite(yieldT)&&yieldT>0?money(sum/yieldT):'—'}
+function calculate(){const sum=total(),area=parse($('zpcArea').value),yieldT=parse($('zpcYield').value),price=parse($('zpcSalePrice').value),valid=Number.isFinite(yieldT)&&yieldT>0&&Number.isFinite(price)&&price>=0,revenue=valid?yieldT*price:NaN,margin=valid?revenue-sum:NaN;$('zpcTotal').textContent=money(sum);$('zpcPerHa').textContent=Number.isFinite(area)&&area>0?money(sum/area):'—';$('zpcPerTon').textContent=Number.isFinite(yieldT)&&yieldT>0?money(sum/yieldT):'—';$('zpcRevenue').textContent=valid?money(revenue):'—';$('zpcMargin').textContent=valid?money(margin):'—'}
 root.addEventListener('input',calculate);
-function reset(){editing=null;['Crop','Season','Area','Yield'].concat(fields.map(k=>k[0].toUpperCase()+k.slice(1))).forEach(k=>{$('zpc'+k).value=''});$('zpcSave').textContent='Saglabāt sezonas aprēķinu';$('zpcCancel').hidden=true;calculate()}
+function reset(){editing=null;['Crop','Season','Area','Yield','SalePrice'].concat(fields.map(k=>k[0].toUpperCase()+k.slice(1))).forEach(k=>{$('zpc'+k).value=''});$('zpcSave').textContent='Saglabāt sezonas aprēķinu';$('zpcCancel').hidden=true;calculate()}
 function render(){
  $('zpcList').innerHTML=rows.length?'<div class="zpc-sub">Saglabātie sezonu aprēķini</div>'+rows.slice().sort((a,b)=>(b.season||'').localeCompare(a.season||'')||(a.crop||'').localeCompare(b.crop||'','lv')).map(r=>'<div class="zpc-row"><div><strong>'+esc(r.crop)+' · '+esc(r.season)+'</strong><div class="zpc-muted">'+r.area+' ha · '+money(r.total)+' kopā · '+money(r.perHa)+'/ha</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="zpc-secondary" type="button" data-edit="'+esc(r.id)+'">Labot</button><button class="zpc-secondary" type="button" data-delete="'+esc(r.id)+'">Dzēst</button></div></div>').join(''):'<p class="zpc-muted">Vēl nav saglabātu ražošanas pašizmaksas aprēķinu.</p>';
  const groups={};
@@ -54,10 +57,10 @@ function render(){
  $('zpcList').insertAdjacentHTML('beforeend',comparisons.length?'<div class="zpc-sub">Pašizmaksas izmaiņas starp pēdējām sezonām</div>'+comparisons.join(''):'');
 }
 $('zpcSave').addEventListener('click',()=>{
- const crop=$('zpcCrop').value.trim(),season=$('zpcSeason').value.trim(),area=parse($('zpcArea').value),yieldT=$('zpcYield').value.trim()===''?null:parse($('zpcYield').value),costs={};
+ const crop=$('zpcCrop').value.trim(),season=$('zpcSeason').value.trim(),area=parse($('zpcArea').value),yieldT=$('zpcYield').value.trim()===''?null:parse($('zpcYield').value),salePrice=$('zpcSalePrice').value.trim()===''?null:parse($('zpcSalePrice').value),costs={};
  fields.forEach(k=>{const v=$(idFor(k)).value.trim()===''?0:parse($(idFor(k)).value);costs[k]=v});
- if(!crop||!season||!Number.isFinite(area)||area<=0||Object.values(costs).some(v=>!Number.isFinite(v)||v<0)||(yieldT!==null&&(!Number.isFinite(yieldT)||yieldT<=0))){$('zpcStatus').textContent='Pārbaudi kultūru, sezonu, hektārus un izmaksu summas.';return}
- const sum=Object.values(costs).reduce((a,b)=>a+b,0),item={id:editing||('zpc-'+Date.now()),crop,season,area,yieldT,costs,total:Math.round(sum*100)/100,perHa:Math.round(sum/area*100)/100,perTon:yieldT?Math.round(sum/yieldT*100)/100:null};
+ if(!crop||!season||!Number.isFinite(area)||area<=0||Object.values(costs).some(v=>!Number.isFinite(v)||v<0)||(yieldT!==null&&(!Number.isFinite(yieldT)||yieldT<=0))||(salePrice!==null&&(!Number.isFinite(salePrice)||salePrice<0))){$('zpcStatus').textContent='Pārbaudi kultūru, sezonu, hektārus un izmaksu summas.';return}
+ const sum=Object.values(costs).reduce((a,b)=>a+b,0),revenue=yieldT!==null&&salePrice!==null?Math.round(yieldT*salePrice*100)/100:null,item={id:editing||('zpc-'+Date.now()),crop,season,area,yieldT,salePrice,revenue,margin:revenue===null?null:Math.round((revenue-sum)*100)/100,costs,total:Math.round(sum*100)/100,perHa:Math.round(sum/area*100)/100,perTon:yieldT?Math.round(sum/yieldT*100)/100:null};
  const next=rows.slice(),idx=next.findIndex(x=>x.id===editing);if(idx>=0)next[idx]=item;else next.push(item);
  try{localStorage.setItem(KEY,JSON.stringify(next));rows=next}catch(_){$('zpcStatus').textContent='Neizdevās saglabāt pārlūkā.';return}
  $('zpcStatus').textContent='Sezonas pašizmaksa saglabāta.';reset();render();
@@ -65,13 +68,13 @@ $('zpcSave').addEventListener('click',()=>{
 $('zpcCancel').addEventListener('click',reset);
 $('zpcList').addEventListener('click',e=>{
  const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
- if(edit){const r=rows.find(x=>x.id===edit.dataset.edit);if(!r)return;editing=r.id;$('zpcCrop').value=r.crop;$('zpcSeason').value=r.season;$('zpcArea').value=r.area;$('zpcYield').value=r.yieldT??'';fields.forEach(k=>{$(idFor(k)).value=r.costs[k]??0});$('zpcSave').textContent='Saglabāt izmaiņas';$('zpcCancel').hidden=false;calculate();$('zpcCrop').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(edit){const r=rows.find(x=>x.id===edit.dataset.edit);if(!r)return;editing=r.id;$('zpcCrop').value=r.crop;$('zpcSeason').value=r.season;$('zpcArea').value=r.area;$('zpcYield').value=r.yieldT??'';$('zpcSalePrice').value=r.salePrice??'';fields.forEach(k=>{$(idFor(k)).value=r.costs[k]??0});$('zpcSave').textContent='Saglabāt izmaiņas';$('zpcCancel').hidden=false;calculate();$('zpcCrop').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(del){const next=rows.filter(x=>x.id!==del.dataset.delete);try{localStorage.setItem(KEY,JSON.stringify(next));rows=next;render();$('zpcStatus').textContent='Aprēķins dzēsts.'}catch(_){$('zpcStatus').textContent='Neizdevās dzēst aprēķinu.'}}
 });
 $('zpcExport').addEventListener('click',()=>{
  if(!rows.length){$('zpcStatus').textContent='Nav aprēķinu eksportam.';return}
- const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',head=['Kultūra','Sezona','Platība ha','Raža t',...fields.map(k=>labels[k]),'Kopā EUR','EUR/ha','EUR/t'];
- const csv='\uFEFF'+[head,...rows.map(r=>[r.crop,r.season,r.area,r.yieldT??'',...fields.map(k=>r.costs[k]??0),r.total,r.perHa,r.perTon??''])].map(a=>a.map(q).join(';')).join('\r\n');
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',head=['Kultūra','Sezona','Platība ha','Raža t','Cena EUR/t','Ieņēmumi EUR','Atlikums EUR',...fields.map(k=>labels[k]),'Kopā EUR','EUR/ha','EUR/t'];
+ const csv='\uFEFF'+[head,...rows.map(r=>[r.crop,r.season,r.area,r.yieldT??'',r.salePrice??'',r.revenue??'',r.margin??'',...fields.map(k=>r.costs[k]??0),r.total,r.perHa,r.perTon??''])].map(a=>a.map(q).join(';')).join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='mansdarbs-zs-pasizmaksa.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
 render();calculate();
