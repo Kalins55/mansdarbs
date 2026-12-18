@@ -1863,18 +1863,20 @@ function translateRecordsMenu(){
     if(!button)return;
     closeFloatingLayers();
     var name=button.getAttribute('data-view');
+    var ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
     try{
-      if(name==='records' && typeof window.showAccounting==='function')window.showAccounting();
-      else if(typeof window.showView==='function')window.showView(name);
+      /* Always navigate to the requested view. Do not route Records through
+         showAccounting(), which may redirect first-time visitors to a chooser. */
+      if(typeof window.showView==='function')window.showView(name);
     }catch(error){
       console.error('Mansdarbs navigation:',error);
-      var ids={home:'homeView',calculator:'calculatorView',records:'recordsView'};
-      var target=document.getElementById(ids[name]);
-      if(target){
-        document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view===target);});
-        var shell=document.querySelector('.shell');
-        if(shell)shell.classList.toggle('home-screen',name==='home');
-      }
+    }
+    /* Enforce a single visible view even if an optional initializer fails. */
+    var target=document.getElementById(ids[name]);
+    if(target){
+      document.querySelectorAll('.view').forEach(function(view){view.classList.toggle('active',view===target);});
+      var shell=document.querySelector('.shell');
+      if(shell)shell.classList.toggle('home-screen',name==='home');
     }
     document.querySelectorAll('.nav button[data-view]').forEach(function(item){
       if(item===button)item.setAttribute('aria-current','page');
