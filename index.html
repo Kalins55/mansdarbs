@@ -1695,12 +1695,19 @@ function translateRecordsMenu(){
   'use strict';
   function closeFloatingLayers(){
     var assistant=document.getElementById('mansdarbs-vid-assistant');
-    if(assistant && !assistant.hidden){
+    if(assistant){
       assistant.hidden=true;
-      document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';
+      assistant.style.pointerEvents='none';
+      assistant.setAttribute('aria-hidden','true');
     }
+    document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';
     var help=document.getElementById('mansdarbsContextHelp');
     if(help)help.hidden=true;
+    document.querySelectorAll('.md-context-help').forEach(function(layer){
+      layer.hidden=true;
+      layer.style.pointerEvents='none';
+      layer.setAttribute('aria-hidden','true');
+    });
   }
   var originalShowView=window.showView;
   if(typeof originalShowView==='function'){
@@ -1730,15 +1737,20 @@ function translateRecordsMenu(){
       return originalShowCalculatorPanel.apply(this,arguments);
     };
   }
-  document.addEventListener('click',function(event){
-    var nav=event.target && event.target.closest ? event.target.closest('.nav button') : null;
+  function handleNavigationIntent(event){
+    var nav=event.target && event.target.closest ? event.target.closest('.nav button, .brand, [data-view]') : null;
     if(nav)closeFloatingLayers();
-  },true);
+  }
+  document.addEventListener('pointerdown',handleNavigationIntent,true);
+  document.addEventListener('click',handleNavigationIntent,true);
 })();
 </script>
 <style>
-#mansdarbs-vid-assistant[hidden],#mansdarbsContextHelp[hidden]{display:none!important;pointer-events:none!important}
+#mansdarbs-vid-assistant[hidden],#mansdarbsContextHelp[hidden],.md-context-help[hidden]{display:none!important;pointer-events:none!important}
 #mansdarbs-vid-assistant:not([hidden]){pointer-events:auto}
+.md-context-help[aria-hidden="true"]{display:none!important;pointer-events:none!important}
+.nav{z-index:10001;isolation:isolate;pointer-events:auto}
+.nav button{pointer-events:auto;touch-action:manipulation}
 </style>
 </body>
 </html>
