@@ -207,6 +207,17 @@ test('published calculator applies year-specific IIN allowances and record warni
 });
 
 
+
+test('view switching exposes exactly the requested page and resets floating overlays', () => {
+  for (const source of [html, publicHtml]) {
+    assert.match(source, /document\.querySelectorAll\('\.view'\)\.forEach\(view=>view\.classList\.toggle\('active',view\.id===targetId\)\)/);
+    assert.match(source, /if\(panel==='overview'\)overview\.style\.display='block'/);
+    assert.match(source, /if\(name==='calculator'\)showCalculatorPanel\('overview'\)/);
+    assert.match(source, /window\.showView=function\(name\)\{[\s\S]{0,100}closeFloatingLayers\(\)/);
+    assert.match(source, /document\.querySelectorAll\('\.nav button'\)\.forEach/);
+  }
+});
+
 test('main and deployed navigation use one delegated click handler without inline duplicate handlers', () => {
   for (const source of [html, publicHtml]) {
     const nav = source.match(/<nav class="nav"[^>]*>[\s\S]*?<\/nav>/);
