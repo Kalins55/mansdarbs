@@ -64,7 +64,7 @@ function render(){
   const margin=revenue-g.total;
   return {crop:g.crop,season:g.season,revenue,total:g.total,margin,support,marginWithSupport:margin+support,perHa:margin/g.area,perHaWithSupport:(margin+support)/g.area};
  }).filter(Boolean).sort((a,b)=>b.perHa-a.perHa);
- const report=profitability.length?profitability.map((r,i)=>'<div class="zpc-row"><div><strong>'+ (i+1)+'. '+esc(r.crop)+' · '+esc(r.season)+'</strong><div class="zpc-muted">Ieņēmumi '+money(r.revenue)+' · izmaksas '+money(r.total)+'</div></div><div style="text-align:right"><strong>'+money(r.margin)+'</strong><div class="zpc-muted">'+money(r.perHa)+'/ha</div></div></div>').join(''):'<p class="zpc-muted">Nav pietiekamu datu salīdzinājumam. Ievadi ražas apjomu un realizācijas cenu katram sezonas aprēķinam.</p>';
+ const report=profitability.length?profitability.map((r,i)=>'<div class="zpc-row"><div><strong>'+ (i+1)+'. '+esc(r.crop)+' · '+esc(r.season)+'</strong><div class="zpc-muted">Ieņēmumi '+money(r.revenue)+' · izmaksas '+money(r.total)+' · atbalsts '+money(r.support)+'</div></div><div style="text-align:right"><strong>'+money(r.marginWithSupport)+'</strong><div class="zpc-muted">'+money(r.perHa)+'/ha bez atbalsta · '+money(r.perHaWithSupport)+'/ha ar atbalstu</div></div></div>').join(''):'<p class="zpc-muted">Nav pietiekamu datu salīdzinājumam. Ievadi ražas apjomu un realizācijas cenu katram sezonas aprēķinam.</p>';
  $('zpcList').insertAdjacentHTML('beforeend','<div class="zpc-sub">Kultūru rentabilitāte · atlikums pēc izmaksām</div>'+report);
 }
 $('zpcSave').addEventListener('click',()=>{
