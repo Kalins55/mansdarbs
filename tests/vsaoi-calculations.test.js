@@ -205,3 +205,16 @@ test('published calculator applies year-specific IIN allowances and record warni
     assert.match(source, /syncRegimeAllowanceForYear\(\)/);
   }
 });
+
+
+test('main and deployed navigation use one delegated click handler without inline duplicate handlers', () => {
+  for (const source of [html, publicHtml]) {
+    const nav = source.match(/<nav class="nav"[^>]*>[\\s\\S]*?<\\/nav>/);
+    assert.ok(nav, 'navigation exists');
+    assert.doesNotMatch(nav[0], /onclick=/);
+    assert.match(source, /document\\.addEventListener\\('click',function\\(event\\)/);
+    assert.match(source, /closest\\('\\.nav button\\[data-view\\]'\\)/);
+    assert.doesNotMatch(source.slice(source.lastIndexOf('Stable navigation:')), /stopImmediatePropagation/);
+    assert.match(source, /#mansdarbs-vid-assistant\\[hidden\\][^}]*display:none!important/);
+  }
+});
