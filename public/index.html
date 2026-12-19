@@ -1838,17 +1838,20 @@ function translateRecordsMenu(){
       layer.setAttribute('aria-hidden','true');
     });
   }
+  function safelyCloseFloatingLayers(){
+    try{closeFloatingLayers()}catch(error){console.warn('Mansdarbs overlay cleanup:',error)}
+  }
   var originalShowView=window.showView;
   if(typeof originalShowView==='function'){
     window.showView=function(name){
-      closeFloatingLayers();
+      safelyCloseFloatingLayers();
       return originalShowView.apply(this,arguments);
     };
   }
   var originalShowCalculatorPanel=window.showCalculatorPanel;
   if(typeof originalShowCalculatorPanel==='function'){
     window.showCalculatorPanel=function(panel){
-      closeFloatingLayers();
+      safelyCloseFloatingLayers();
       var view=document.getElementById('calculatorView');
       if(view && !view.classList.contains('active')){
         document.querySelectorAll('.view').forEach(function(item){item.classList.toggle('active',item===view);});
@@ -1861,7 +1864,7 @@ function translateRecordsMenu(){
   document.addEventListener('click',function(event){
     var button=event.target && event.target.closest ? event.target.closest('.nav button[data-view]') : null;
     if(!button)return;
-    closeFloatingLayers();
+    safelyCloseFloatingLayers();
     var name=button.getAttribute('data-view');
     var ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
     try{
