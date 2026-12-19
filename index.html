@@ -858,7 +858,51 @@ function showAccountingSection(section){
  const target=document.getElementById(targets[section]||'uzskaite');
  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function showView(name){const contextHelp=document.getElementById('mansdarbsContextHelp');if(contextHelp)contextHelp.hidden=true;if(name==='calculator')showCalculatorPanel('overview');if(name==='records'){initAgricultureLedger();const mode=localStorage.getItem('mansdarbs_accounting_mode')||'self';const label=mode==='zs'?'Z/S':'Pašnodarbinātais';const modeLabel=document.getElementById('accountingModeLabel');if(modeLabel)modeLabel.textContent=label;const title=document.getElementById('recordsLedgerTitle');if(title)title.textContent=mode==='zs'?'Z/S ienākumu un izdevumu uzskaite':'Vienkārša ienākumu un izdevumu uzskaite';}document.getElementById('homeView').classList.remove('guide-mode');document.getElementById('guide').classList.remove('open');document.querySelector('.shell').classList.toggle('home-screen',name==='home');const ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};Object.entries(ids).forEach(([key,id])=>document.getElementById(id).classList.toggle('active',key===name));const zsMode=localStorage.getItem('mansdarbs_accounting_mode')==='zs';document.getElementById('uzskaite').style.display='';document.getElementById('zsAccountingPanel').style.display=name==='records'&&zsMode?'block':'none';document.getElementById('simpleAccountingSection').style.display=name==='records'&&zsMode?'none':'';document.getElementById('zsInvoiceHeader').style.display=name==='records'&&zsMode?'flex':'none';if(name==='records'&&zsMode){updateZSCategoryOptions();renderZSRecords();}document.getElementById('invoiceEyebrow').textContent=name==='records'&&zsMode?uiText('Z/S · bezmaksas rēķini','Farm · free invoices'):uiText('Uzskaite · rēķini','Records · invoices');document.querySelectorAll('.nav button').forEach(b=>{const activeName=name==='sia'||name==='choice'?'records':name;if(b.dataset.view===activeName)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:'smooth'});}
+function showView(name){
+ const ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
+ const targetId=ids[name];
+ if(!targetId)return;
+ // Switch the visible page first; optional panel initializers must never block navigation.
+ document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id===targetId));
+ const shell=document.querySelector('.shell');
+ if(shell)shell.classList.toggle('home-screen',name==='home');
+ const home=document.getElementById('homeView');
+ const guide=document.getElementById('guide');
+ if(home)home.classList.remove('guide-mode');
+ if(guide)guide.classList.remove('open');
+ document.querySelectorAll('.nav button').forEach(button=>{
+  const activeName=name==='sia'||name==='choice'?'records':name;
+  if(button.dataset.view===activeName)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+ try{
+  if(name==='calculator')showCalculatorPanel('overview');
+  if(name==='records'){
+   try{initAgricultureLedger()}catch(error){console.warn('Agriculture ledger init:',error)}
+   const mode=localStorage.getItem('mansdarbs_accounting_mode')||'self';
+   const label=mode==='zs'?'Z/S':'Pašnodarbinātais';
+   const modeLabel=document.getElementById('accountingModeLabel');
+   if(modeLabel)modeLabel.textContent=label;
+   const title=document.getElementById('recordsLedgerTitle');
+   if(title)title.textContent=mode==='zs'?'Z/S ienākumu un izdevumu uzskaite':'Vienkārša ienākumu un izdevumu uzskaite';
+  }
+  const zsMode=localStorage.getItem('mansdarbs_accounting_mode')==='zs';
+  const uzskaite=document.getElementById('uzskaite');
+  const zsPanel=document.getElementById('zsAccountingPanel');
+  const simple=document.getElementById('simpleAccountingSection');
+  const invoiceHeader=document.getElementById('zsInvoiceHeader');
+  if(uzskaite)uzskaite.style.display='';
+  if(zsPanel)zsPanel.style.display=name==='records'&&zsMode?'block':'none';
+  if(simple)simple.style.display=name==='records'&&zsMode?'none':'';
+  if(invoiceHeader)invoiceHeader.style.display=name==='records'&&zsMode?'flex':'none';
+  if(name==='records'&&zsMode){
+   try{updateZSCategoryOptions();renderZSRecords()}catch(error){console.warn('ZS ledger render:',error)}
+  }
+  const eyebrow=document.getElementById('invoiceEyebrow');
+  if(eyebrow)eyebrow.textContent=name==='records'&&zsMode?uiText('Z/S · bezmaksas rēķini','Farm · free invoices'):uiText('Uzskaite · rēķini','Records · invoices');
+ }catch(error){console.error('Mansdarbs view initialization:',error)}
+}
 function showGuide(){const home=document.getElementById('homeView'),guide=document.getElementById('guide');const opening=!guide.classList.contains('open');home.classList.toggle('guide-mode',opening);guide.classList.toggle('open',opening);if(opening){selectStartRoute('resident');updateBusinessChecklist()}window.scrollTo({top:0,behavior:'smooth'});}
 function selectStartRoute(route){const resident=route!=='moving';document.getElementById('residentPath').classList.toggle('hidden',!resident);document.getElementById('movingPath').classList.toggle('hidden',resident);document.getElementById('routeResidentButton').classList.toggle('active',resident);document.getElementById('routeMovingButton').classList.toggle('active',!resident);}
 function updateBusinessChecklist(){const type=document.getElementById('startBusinessType')?.value;const food=type==='food';const auto=type==='auto';const agriculture=type==='agriculture';const repair=type==='repair';document.getElementById('foodBusinessInfo')?.classList.toggle('hidden',!food);document.getElementById('autoBusinessInfo')?.classList.toggle('hidden',!auto);document.getElementById('agricultureBusinessInfo')?.classList.toggle('hidden',!agriculture);document.getElementById('repairBusinessInfo')?.classList.toggle('hidden',!repair);document.getElementById('otherBusinessInfo')?.classList.toggle('hidden',food||auto||agriculture||repair);}
@@ -1709,17 +1753,20 @@ function translateRecordsMenu(){
       layer.setAttribute('aria-hidden','true');
     });
   }
+  function safelyCloseFloatingLayers(){
+    try{closeFloatingLayers()}catch(error){console.warn('Mansdarbs overlay cleanup:',error)}
+  }
   var originalShowView=window.showView;
   if(typeof originalShowView==='function'){
     window.showView=function(name){
-      closeFloatingLayers();
+      safelyCloseFloatingLayers();
       return originalShowView.apply(this,arguments);
     };
   }
   var originalShowCalculatorPanel=window.showCalculatorPanel;
   if(typeof originalShowCalculatorPanel==='function'){
     window.showCalculatorPanel=function(panel){
-      closeFloatingLayers();
+      safelyCloseFloatingLayers();
       var view=document.getElementById('calculatorView');
       if(view && !view.classList.contains('active')){
         document.querySelectorAll('.view').forEach(function(item){item.classList.toggle('active',item===view);});
@@ -1732,7 +1779,7 @@ function translateRecordsMenu(){
   document.addEventListener('click',function(event){
     var button=event.target && event.target.closest ? event.target.closest('.nav button[data-view]') : null;
     if(!button)return;
-    closeFloatingLayers();
+    safelyCloseFloatingLayers();
     var name=button.getAttribute('data-view');
     var ids={home:'homeView',calculator:'calculatorView',records:'recordsView',sia:'siaView',choice:'accountingChoiceView'};
     try{
