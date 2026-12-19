@@ -1759,7 +1759,7 @@ function translateRecordsMenu(){
   var originalShowView=window.showView;
   if(typeof originalShowView==='function'){
     window.showView=function(name){
-      safelyCloseFloatingLayers();
+      try{closeFloatingLayers()}catch(error){console.warn('Mansdarbs overlay cleanup:',error)}
       return originalShowView.apply(this,arguments);
     };
   }
