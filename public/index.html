@@ -500,7 +500,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="invoice-expenses"><strong>Izdevumi</strong><p class="muted" style="font-size:13px;margin:4px 0 10px">Pievieno materiālus, rezerves daļas, transportu vai citus ar darbu saistītus izdevumus un norādi čeka numuru.</p><div id="invoiceExpenseRows"></div><button class="btn secondary" type="button" onclick="addInvoiceExpenseRow()">+ Pievienot izdevumus</button><div class="muted" id="invoiceExpenseTotal" style="margin-top:8px">Izdevumi kopā: 0,00 €</div></div>
 <div class="empty" id="invoiceTotals">Kopā: 0,00 €</div>
 <div class="actions" style="justify-content:flex-start">
-<button class="btn primary" type="button" id="saveInvoiceButton" onclick="event.preventDefault(); saveInvoice()" style="position:relative;z-index:20;pointer-events:auto;touch-action:manipulation">Saglabāt rēķinu</button>
+<button class="btn primary" type="button" id="saveInvoiceButton">Saglabāt rēķinu</button>
 <button class="btn secondary" id="cancelInvoiceEdit" type="button" onclick="resetInvoiceForm()" hidden>Atcelt labošanu</button>
 <button class="btn secondary" onclick="previewInvoice()">Priekšskatīt / drukāt</button>
 <button class="btn secondary" onclick="resetInvoiceForm()">Notīrīt formu</button>
@@ -1902,5 +1902,31 @@ function translateRecordsMenu(){
 .nav{position:relative!important;z-index:2147483647!important;isolation:isolate;pointer-events:auto!important;touch-action:manipulation}
 .nav button{position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation}
 </style>
+<script>
+/* Reliable invoice-save binding: avoid inline-handler/global-event dependencies. */
+(function(){
+  var bindInvoiceSave=function(){
+    var button=document.getElementById('saveInvoiceButton');
+    if(!button || button.dataset.saveBound==='1')return;
+    button.dataset.saveBound='1';
+    button.addEventListener('click',function(event){
+      event.preventDefault();
+      event.stopPropagation();
+      if(typeof window.saveInvoice!=='function'){
+        console.error('Mansdarbs: saveInvoice is unavailable; check the invoice script for an earlier error.');
+        alert('Rēķina saglabāšanas funkcija nav ielādēta. Pārlādē lapu un mēģini vēlreiz.');
+        return;
+      }
+      try{window.saveInvoice();}
+      catch(error){
+        console.error('Mansdarbs invoice save failed:',error);
+        alert('Neizdevās saglabāt rēķinu. Pārbaudi pārlūka konsoli vai pārlādē lapu.');
+      }
+    });
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindInvoiceSave,{once:true});
+  else bindInvoiceSave();
+})();
+</script>
 </body>
 </html>
