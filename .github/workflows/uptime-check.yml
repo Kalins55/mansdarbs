@@ -1,6 +1,9 @@
 name: Mansdarbs uptime check
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
@@ -14,16 +17,24 @@ concurrency:
 
 jobs:
   check-site:
-    name: Check public LV site
+    name: Check public LV site and deployed click fix
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Check Mansdarbs Pages responds
+      - name: Verify Pages and custom domain serve the click-safety fix
         run: |
           set -euo pipefail
-          url="https://mansdarbs.pages.dev/"
-          code="$(curl --silent --show-error --location --retry 3 --retry-delay 10 --max-time 30 --output /tmp/mansdarbs-home.html --write-out '%{http_code}' "$url")"
-          echo "Mansdarbs HTTP status: $code"
-          test "$code" = "200"
-          test -s /tmp/mansdarbs-home.html
-          echo "Mansdarbs homepage is reachable."
+          for url in "https://mansdarbs.pages.dev/" "https://mansdarbs.eu/"; do
+            deployed="false"
+            for attempt in $(seq 1 18); do
+              code="$(curl --silent --show-error --location --max-time 25 --output /tmp/mansdarbs-home.html --write-out '%{http_code}' "$url" || true)"
+              echo "$url attempt $attempt: HTTP $code"
+              if [ "$code" = "200" ] && grep -q 'mansdarbs-overlay-safety' /tmp/mansdarbs-home.html; then
+                deployed="true"
+                echo "Click-safety fix is live at $url"
+                break
+              fi
+              sleep 10
+            done
+            test "$deployed" = "true"
+          done
