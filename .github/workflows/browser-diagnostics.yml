@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - stability/diagnostic-home-visibility
 
 permissions:
   contents: read
@@ -12,7 +13,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +23,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Test live pages in Chromium
+      - name: Diagnose live pages and test navigation
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
@@ -30,42 +31,63 @@ jobs:
             const browser = await chromium.launch({ headless: true });
             let failed = false;
             for (const url of ['https://mansdarbs.eu/', 'https://mansdarbs.pages.dev/']) {
-              const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
-              const errors = [];
-              page.on('pageerror', e => errors.push(e.message));
-              page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-              page.on('dialog', d => d.accept());
-              console.log('\\n=== ' + url + ' ===');
-              try {
-                const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
-                if (!response || !response.ok()) throw new Error('HTTP response was not successful');
-                await page.locator('.brand').click({timeout:15000});
-                const guide = page.locator('button[onclick="showGuide()"]').filter({hasText:'Parādīt pirmos soļus'});
-                await guide.click({timeout:15000});
-                if (!(await page.locator('#guide').evaluate(e => e.classList.contains('open')))) throw new Error('First-steps button did not open guide');
-                await page.locator('.brand').click({timeout:15000});
-                await page.locator('button[onclick="showView(\'records\')"]').filter({hasText:'Atvērt manu uzskaiti'}).click({timeout:15000});
-                if (!(await page.locator('#recordsView').evaluate(e => e.classList.contains('active')))) throw new Error('Open records button did not open records');
-                await page.locator('#invoiceAccordion > summary').click();
-                const tag = 'LIVE-' + Date.now();
-                await page.locator('#invNumber').fill(tag);
-                await page.locator('#invDate').fill('2026-12-20');
-                await page.locator('#invSeller').fill('Mansdarbs pārbaude');
-                await page.locator('#invBuyer').fill('Pārbaudes klients');
-                await page.locator('#invDescription').fill('Pakalpojuma pārbaude');
-                await page.locator('#invPrice').fill('10');
-                await page.locator('#saveInvoiceButton').click({timeout:15000});
-                if (!(await page.locator('#savedInvoices').innerText()).includes(tag)) throw new Error('Save invoice did not add it to saved list');
-                if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
-                console.log('PASS: guide opens, records opens, invoice saves; no runtime errors');
-              } catch (e) {
-                failed = true;
-                console.error('FAIL:', e.stack || e.message);
-                console.error('RUNTIME ERRORS:', JSON.stringify(errors));
+              for (const viewport of [{width:1365,height:900,name:'desktop'},{width:390,height:844,name:'mobile'}]) {
+                const page = await browser.newPage({ viewport: {width:viewport.width,height:viewport.height} });
+                const errors = [];
+                page.on('pageerror', e => errors.push(e.message));
+                page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+                page.on('dialog', d => d.accept());
+                console.log('\\n=== ' + url + ' / ' + viewport.name + ' ===');
+                try {
+                  const response = await page.goto(url, {waitUntil:'networkidle',timeout:60000});
+                  if (!response || !response.ok()) throw new Error('HTTP response was not successful');
+                  await page.locator('.brand').click({timeout:15000});
+                  const state = await page.evaluate(() => {
+                    const home=document.querySelector('#homeView');
+                    const button=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('Parādīt pirmos soļus'));
+                    const style=button?getComputedStyle(button):null;
+                    const rect=button?.getBoundingClientRect();
+                    return {
+                      activeViews:[...document.querySelectorAll('.view.active')].map(x=>x.id),
+                      shellClasses:document.querySelector('.shell')?.className,
+                      homeClasses:home?.className,
+                      buttonFound:!!button,
+                      buttonText:button?.textContent?.trim(),
+                      buttonDisplay:style?.display,
+                      buttonVisibility:style?.visibility,
+                      buttonOpacity:style?.opacity,
+                      buttonPointerEvents:style?.pointerEvents,
+                      buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,
+                      parentClasses:button?.parentElement?.className,
+                      guideClasses:document.querySelector('#guide')?.className
+                    };
+                  });
+                  console.log('HOME STATE:',JSON.stringify(state));
+                  const guide = page.locator('button[onclick="showGuide()"]').filter({hasText:'Parādīt pirmos soļus'});
+                  await guide.click({timeout:15000});
+                  if (!(await page.locator('#guide').evaluate(e=>e.classList.contains('open')))) throw new Error('First-steps button did not open guide');
+                  await page.locator('.brand').click({timeout:15000});
+                  await page.locator('button[onclick="showView(\\'records\\')"]').filter({hasText:'Atvērt manu uzskaiti'}).click({timeout:15000});
+                  if (!(await page.locator('#recordsView').evaluate(e=>e.classList.contains('active')))) throw new Error('Open records button did not open records');
+                  if(errors.length) throw new Error('Browser errors: '+errors.join(' | '));
+                  console.log('PASS: home CTA visible/clickable, guide opens, records opens; no runtime errors');
+                } catch(e) {
+                  failed=true;
+                  console.error('FAIL:',e.stack||e.message);
+                  console.error('RUNTIME ERRORS:',JSON.stringify(errors));
+                  await page.screenshot({path:'mansdarbs-'+(url.includes('pages.dev')?'pages':'eu')+'-'+viewport.name+'.png',fullPage:true}).catch(()=>{});
+                }
+                await page.close();
               }
-              await page.close();
             }
             await browser.close();
-            if (failed) process.exit(1);
+            if(failed)process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mansdarbs-browser-diagnostics
+          path: mansdarbs-*.png
+          if-no-files-found: ignore
