@@ -4,3 +4,4 @@ Funding catalogue + matcher deployment check — 2026-11-17
 Funding homepage UI deployment verification — 2026-11-17
 Invoice editing feature deployment trigger — 2026-12-04
 Navigation fix deployment trigger — 2026-12-18
+Closed VID helper overlay click-block fix — 2026-12-20
