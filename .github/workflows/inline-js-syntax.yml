@@ -1,0 +1,39 @@
+name: Mansdarbs browser script syntax check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse every inline JavaScript block
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const { spawnSync } = require('child_process');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let checked = 0;
+          for (let i = 0; i < scripts.length; i++) {
+            const attrs = scripts[i][1];
+            const code = scripts[i][2];
+            if (/application\\/ld\\+json/i.test(attrs) || !code.trim()) continue;
+            checked++;
+            const file = '/tmp/mansdarbs-inline-' + i + '.js';
+            fs.writeFileSync(file, code);
+            const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            if (result.status !== 0) {
+              console.error('Inline script #' + (i + 1) + ' failed syntax check:');
+              process.stderr.write(result.stderr);
+              process.exit(result.status || 1);
+            }
+          }
+          console.log('All ' + checked + ' inline JavaScript blocks parse successfully.');
+          NODE
