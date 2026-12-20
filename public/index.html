@@ -1780,8 +1780,8 @@ function translateRecordsMenu(){
   root.querySelector('#mvaSend').addEventListener('click',sendQuestion);
   root.querySelector('#mvaQuestion').addEventListener('keydown',function(event){if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendQuestion();}});
 
-  function show(){root.hidden=false;root.style.pointerEvents='auto';root.removeAttribute('aria-hidden');document.body.dataset.mvaPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';root.scrollTop=0;}
-  function close(){root.hidden=true;root.style.pointerEvents='none';root.setAttribute('aria-hidden','true');document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';}
+  function show(){root.hidden=false;root.classList.add('mva-open');root.style.pointerEvents='auto';root.removeAttribute('aria-hidden');document.body.dataset.mvaPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';root.scrollTop=0;}
+   function close(){root.classList.remove('mva-open');root.hidden=true;root.style.pointerEvents='none';root.setAttribute('aria-hidden','true');document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';}
   function render(){
     var data=guides[current],step=data.steps[index],profileNote='';
     if(profile.value==='mun')profileNote=' Izvēlēts MUN režīms — deklarēšanas un maksāšanas kārtība atšķiras no vispārējā režīma; pārbaudi katru soli atbilstoši savam režīmam.';
@@ -1928,5 +1928,11 @@ function translateRecordsMenu(){
   else bindInvoiceSave();
 })();
 </script>
+<style>
+/* Hard guard: closed VID assistant cannot intercept page clicks. */
+#mansdarbs-vid-assistant{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#mansdarbs-vid-assistant.mva-open{display:block!important;visibility:visible!important;pointer-events:auto!important}
+#mansdarbs-vid-assistant[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
 </body>
 </html>
