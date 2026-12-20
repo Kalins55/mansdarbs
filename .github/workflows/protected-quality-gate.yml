@@ -1,0 +1,67 @@
+name: Mansdarbs protected quality gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mansdarbs-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-and-browser:
+    name: Source checks and real browser smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run existing regression tests
+        run: node --test tests/*.test.js
+      - name: Parse all inline JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const { spawnSync } = require('child_process');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (let i = 0; i < scripts.length; i++) {
+            if (/application\/ld\+json/i.test(scripts[i][1]) || !scripts[i][2].trim()) continue;
+            const file = '/tmp/mansdarbs-inline-' + i + '.js';
+            fs.writeFileSync(file, scripts[i][2]);
+            const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            if (result.status !== 0) {
+              console.error('Inline script #' + (i + 1) + ' failed syntax check');
+              process.stderr.write(result.stderr);
+              process.exit(result.status || 1);
+            }
+            checked++;
+          }
+          if (!checked) throw new Error('No inline JavaScript blocks were checked');
+          console.log('Parsed ' + checked + ' inline JavaScript blocks.');
+          NODE
+      - name: Install Chromium test browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local preview
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/mansdarbs-http.log 2>&1 &
+          echo $! >/tmp/mansdarbs-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/mansdarbs-http.log
+          exit 1
+      - name: Verify essential user journeys in desktop and mobile Chromium
+        run: node tests/browser-smoke.cjs
