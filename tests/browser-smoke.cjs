@@ -29,6 +29,7 @@ const { chromium } = require('playwright');
         throw new Error('Guide button did not open the first-steps guide');
       }
 
+      await guideButton.click(); // close the guide before testing the second home action
       await page.getByRole('button', { name: 'Atvērt manu uzskaiti' }).click();
       if (!(await page.locator('#recordsView').evaluate(el => el.classList.contains('active')))) {
         throw new Error('Records button did not open the records view');
@@ -37,6 +38,10 @@ const { chromium } = require('playwright');
       await page.locator('#invoiceAccordion > summary').click();
       await page.locator('#invNumber').fill('CI-' + viewport.name.toUpperCase() + '-TEST');
       await page.locator('#invDate').fill('2026-12-20');
+      await page.locator('#invSeller').fill('Mansdarbs pārbaude');
+      await page.locator('#invBuyer').fill('Pārbaudes klients');
+      await page.locator('#invDescription').fill('Pakalpojuma pārbaude');
+      await page.locator('#invPrice').fill('10');
       await page.locator('#saveInvoiceButton').click();
       const saved = await page.locator('#savedInvoices').innerText();
       if (!saved.includes('CI-' + viewport.name.toUpperCase() + '-TEST')) {
