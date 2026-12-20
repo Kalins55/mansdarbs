@@ -69,8 +69,18 @@ jobs:
                   await page.locator('.brand').click({timeout:15000});
                   await page.locator('button[onclick="showView(\\'records\\')"]').filter({hasText:'Atvērt manu uzskaiti'}).click({timeout:15000});
                   if (!(await page.locator('#recordsView').evaluate(e=>e.classList.contains('active')))) throw new Error('Open records button did not open records');
+                  await page.locator('#invoiceAccordion > summary').click();
+                  const tag='LIVE-'+Date.now();
+                  await page.locator('#invNumber').fill(tag);
+                  await page.locator('#invDate').fill('2026-12-21');
+                  await page.locator('#invSeller').fill('Mansdarbs pārbaude');
+                  await page.locator('#invBuyer').fill('Pārbaudes klients');
+                  await page.locator('#invDescription').fill('Pakalpojuma pārbaude');
+                  await page.locator('#invPrice').fill('10');
+                  await page.locator('#saveInvoiceButton').click({timeout:15000});
+                  if(!(await page.locator('#savedInvoices').innerText()).includes(tag)) throw new Error('Save invoice did not add it to saved list');
                   if(errors.length) throw new Error('Browser errors: '+errors.join(' | '));
-                  console.log('PASS: home CTA visible/clickable, guide opens, records opens; no runtime errors');
+                  console.log('PASS: home CTA, guide, records, invoice save; no runtime errors');
                 } catch(e) {
                   failed=true;
                   console.error('FAIL:',e.stack||e.message);
