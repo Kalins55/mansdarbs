@@ -173,3 +173,24 @@ test('Both deployed entry points accept comma-decimal amounts in the regular rec
     );
   }
 });;
+
+
+test('Closed VID and contextual helper overlays cannot intercept application clicks', () => {
+  for (const relativePath of ['index.html', 'public/index.html']) {
+    const html = read(relativePath);
+    assert.match(html, /#mansdarbs-vid-assistant\\{display:none!important;visibility:hidden!important;pointer-events:none!important\\}/,
+      relativePath + ' must keep the VID helper non-interactive while closed');
+    assert.match(html, /#mansdarbs-vid-assistant\\.mva-open\\{display:block!important;visibility:visible!important;pointer-events:auto!important\\}/,
+      relativePath + ' must explicitly enable the VID helper only while open');
+    assert.match(html, /root\\.hidden=true;\\s*root\\.inert=true;/,
+      relativePath + ' must initialize the VID helper as hidden and inert');
+    assert.match(html, /root\\.classList\\.add\\('mva-open'\\);root\\.inert=false;/,
+      relativePath + ' must enable the helper when opened');
+    assert.match(html, /root\\.classList\\.remove\\('mva-open'\\);root\\.hidden=true;root\\.inert=true;/,
+      relativePath + ' must disable the helper when closed');
+    assert.match(html, /assistant\\.classList\\.remove\\('mva-open'\\);\\s*assistant\\.hidden=true;\\s*assistant\\.inert=true;/,
+      relativePath + ' must disable the helper before navigation');
+    assert.match(html, /#mansdarbsContextHelp\\[hidden\\],\\.md-context-help\\[hidden\\]\\{display:none!important;visibility:hidden!important;pointer-events:none!important\\}/,
+      relativePath + ' must prevent hidden contextual help from receiving taps');
+  }
+});
