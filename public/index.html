@@ -1722,6 +1722,7 @@ function translateRecordsMenu(){
   var root=document.createElement('section');
   root.id='mansdarbs-vid-assistant';
   root.hidden=true;
+   root.inert=true;
   root.setAttribute('aria-label','VID soli pa solim palīgs');
   root.innerHTML=
     '<header class="mva-top"><div class="mva-brand">Mansdarbs <span style="color:#64716b">· VID palīgs</span></div><button type="button" class="mva-close" id="mvaClose">Atgriezties Mansdarbs</button></header>'+
@@ -1780,8 +1781,8 @@ function translateRecordsMenu(){
   root.querySelector('#mvaSend').addEventListener('click',sendQuestion);
   root.querySelector('#mvaQuestion').addEventListener('keydown',function(event){if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendQuestion();}});
 
-  function show(){root.hidden=false;root.classList.add('mva-open');root.style.visibility='visible';root.style.pointerEvents='auto';root.removeAttribute('aria-hidden');document.body.dataset.mvaPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';root.scrollTop=0;}
-   function close(){root.classList.remove('mva-open');root.hidden=true;root.style.visibility='hidden';root.style.pointerEvents='none';root.setAttribute('aria-hidden','true');document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';}
+  function show(){root.hidden=false;root.classList.add('mva-open');root.inert=false;root.style.visibility='visible';root.style.pointerEvents='auto';root.removeAttribute('aria-hidden');document.body.dataset.mvaPreviousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';root.scrollTop=0;}
+   function close(){root.classList.remove('mva-open');root.hidden=true;root.inert=true;root.style.visibility='hidden';root.style.pointerEvents='none';root.setAttribute('aria-hidden','true');document.body.style.overflow=document.body.dataset.mvaPreviousOverflow||'';}
   function render(){
     var data=guides[current],step=data.steps[index],profileNote='';
     if(profile.value==='mun')profileNote=' Izvēlēts MUN režīms — deklarēšanas un maksāšanas kārtība atšķiras no vispārējā režīma; pārbaudi katru soli atbilstoši savam režīmam.';
@@ -1827,6 +1828,8 @@ function translateRecordsMenu(){
     if(assistant){
       assistant.classList.remove('mva-open');
       assistant.hidden=true;
+      assistant.inert=true;
+      assistant.style.visibility='hidden';
       assistant.style.pointerEvents='none';
       assistant.style.visibility='hidden';
       assistant.setAttribute('aria-hidden','true');
@@ -1935,6 +1938,13 @@ function translateRecordsMenu(){
 #mansdarbs-vid-assistant{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #mansdarbs-vid-assistant.mva-open{display:block!important;visibility:visible!important;pointer-events:auto!important}
 #mansdarbs-vid-assistant[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+
+<style id="mansdarbs-overlay-safety">
+/* Closed helper layers must never sit above the application or consume taps. */
+#mansdarbs-vid-assistant{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#mansdarbs-vid-assistant.mva-open{display:block!important;visibility:visible!important;pointer-events:auto!important}
+#mansdarbs-vid-assistant[hidden],#mansdarbsContextHelp[hidden],.md-context-help[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 </body>
 </html>
