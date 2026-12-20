@@ -23,13 +23,15 @@ const { chromium } = require('playwright');
         if (type !== 'function') throw new Error(name + ' is not available on window');
       }
 
+      await page.locator('.brand').click();
       const guideButton = page.getByRole('button', { name: 'Parādīt pirmos soļus' });
+      await guideButton.waitFor({ state: 'visible' });
       await guideButton.click();
       if (!(await page.locator('#guide').evaluate(el => el.classList.contains('open')))) {
         throw new Error('Guide button did not open the first-steps guide');
       }
 
-      await guideButton.click(); // close the guide before testing the second home action
+      await page.locator('.brand').click(); // return home after checking the guide
       await page.getByRole('button', { name: 'Atvērt manu uzskaiti' }).click();
       if (!(await page.locator('#recordsView').evaluate(el => el.classList.contains('active')))) {
         throw new Error('Records button did not open the records view');
