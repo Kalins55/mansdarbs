@@ -500,7 +500,7 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
 <div class="invoice-expenses"><strong>Izdevumi</strong><p class="muted" style="font-size:13px;margin:4px 0 10px">Pievieno materiālus, rezerves daļas, transportu vai citus ar darbu saistītus izdevumus un norādi čeka numuru.</p><div id="invoiceExpenseRows"></div><button class="btn secondary" type="button" onclick="addInvoiceExpenseRow()">+ Pievienot izdevumus</button><div class="muted" id="invoiceExpenseTotal" style="margin-top:8px">Izdevumi kopā: 0,00 €</div></div>
 <div class="empty" id="invoiceTotals">Kopā: 0,00 €</div>
 <div class="actions" style="justify-content:flex-start">
-<button class="btn primary" id="saveInvoiceButton" onclick="saveInvoice()">Saglabāt rēķinu</button>
+<button class="btn primary" type="button" id="saveInvoiceButton" onclick="event.preventDefault(); saveInvoice()" style="position:relative;z-index:20;pointer-events:auto;touch-action:manipulation">Saglabāt rēķinu</button>
 <button class="btn secondary" id="cancelInvoiceEdit" type="button" onclick="resetInvoiceForm()" hidden>Atcelt labošanu</button>
 <button class="btn secondary" onclick="previewInvoice()">Priekšskatīt / drukāt</button>
 <button class="btn secondary" onclick="resetInvoiceForm()">Notīrīt formu</button>
