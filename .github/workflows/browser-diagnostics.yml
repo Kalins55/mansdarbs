@@ -1,0 +1,77 @@
+name: Mansdarbs real browser diagnostics
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test live pages in Chromium
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            let failed = false;
+            for (const url of ['https://mansdarbs.eu/', 'https://mansdarbs.pages.dev/']) {
+              const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+              const errors = [];
+              page.on('pageerror', e => errors.push('PAGE ERROR: ' + e.message));
+              page.on('console', m => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text()); });
+              page.on('requestfailed', r => errors.push('REQUEST FAILED: ' + r.url() + ' ' + r.failure()?.errorText));
+              console.log('\\n=== ' + url + ' ===');
+              try {
+                const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+                console.log('HTTP:', response?.status(), 'TITLE:', await page.title());
+                console.log('FUNCTIONS:', await page.evaluate(() => ({
+                  showView: typeof window.showView,
+                  showGuide: typeof window.showGuide,
+                  saveInvoice: typeof window.saveInvoice,
+                  language: document.documentElement.lang
+                })));
+                const buttons = await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => {
+                  const r=b.getBoundingClientRect(), s=getComputedStyle(b);
+                  return r.width>0 && r.height>0 && s.display!=='none' && s.visibility!=='hidden';
+                }).slice(0,30).map(b => {
+                  const r=b.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)), y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2));
+                  const hit=document.elementFromPoint(x,y);
+                  return {text:(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,65),id:b.id,cls:String(b.className).slice(0,65),disabled:b.disabled,pointerEvents:getComputedStyle(b).pointerEvents,hit:hit?.tagName+'#'+(hit?.id||'')+'.'+String(hit?.className||'').slice(0,55),hitIsButton:hit===b||b.contains(hit),rect:{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}};
+                }));
+                console.log('VISIBLE BUTTON HIT TEST:', JSON.stringify(buttons));
+                await page.locator('.nav button[data-view="calculator"]').click({timeout:10000});
+                console.log('NAV CALCULATOR ACTIVE:', await page.locator('#calculatorView').evaluate(e=>e.classList.contains('active')));
+                await page.locator('.nav button[data-view="records"]').click({timeout:10000});
+                console.log('NAV RECORDS ACTIVE:', await page.locator('#recordsView').evaluate(e=>e.classList.contains('active')));
+                const hero=page.locator('button[onclick="showGuide()"]').first();
+                if (await hero.isVisible()) {
+                  await hero.click({timeout:10000});
+                  console.log('GUIDE CLICK RESULT:', await page.evaluate(()=>({guideMode:document.getElementById('homeView')?.classList.contains('guide-mode'),assistantOpen:!!document.querySelector('#mansdarbs-vid-assistant.mva-open')})));
+                }
+              } catch (e) {
+                failed = true;
+                console.log('BROWSER TEST FAILURE:', e.stack || e.message);
+              }
+              console.log('RUNTIME ERRORS:', JSON.stringify(errors));
+              if (errors.length) failed = true;
+              await page.close();
+            }
+            await browser.close();
+            if (failed) process.exit(1);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
