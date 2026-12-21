@@ -67,7 +67,7 @@ jobs:
                   await guide.click({timeout:15000});
                   if (!(await page.locator('#guide').evaluate(e=>e.classList.contains('open')))) throw new Error('First-steps button did not open guide');
                   await page.locator('.brand').click({timeout:15000});
-                  await page.locator('button[onclick="showView(\\'records\\')"]').filter({hasText:'Atvērt manu uzskaiti'}).click({timeout:15000});
+                  await page.getByRole('button',{name:'Atvērt manu uzskaiti'}).click({timeout:15000});
                   if (!(await page.locator('#recordsView').evaluate(e=>e.classList.contains('active')))) throw new Error('Open records button did not open records');
                   await page.locator('#invoiceAccordion > summary').click();
                   const tag='LIVE-'+Date.now();
