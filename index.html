@@ -231,6 +231,69 @@ datus, traucēt pakalpojuma darbību vai izmantot ievainojamības
  .shell.home-screen .audience .card p{font-size:12px;margin:2px 0 8px}
  .shell.home-screen .audience .card .btn{grid-column:2;min-height:42px;padding:9px 12px}
 }
+
+/* Datora saskarne: plašāks, skaidrāk sakārtots sākuma ekrāns. Mobilais izkārtojums paliek nemainīgs. */
+@media (min-width:681px) {
+  body { background: radial-gradient(ellipse at 50% 0%, #edf5ef 0, var(--bg) 620px); }
+  .shell { max-width:1280px; padding:26px 40px 72px; }
+  .top { min-height:54px; }
+  .brand { gap:12px; font-size:21px; }
+  .logo { box-shadow:0 6px 16px rgba(23,107,80,.2); }
+  .topnote { font-size:14px; }
+  .lang-switch { padding:4px; box-shadow:0 3px 12px rgba(24,45,35,.05); }
+  .nav { margin:20px 0 8px; padding:8px; gap:9px; border:1px solid #dfe8e1; background:rgba(255,255,255,.72); }
+  .nav button { min-width:112px; padding:11px 18px; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
+  .nav button:hover { background:#f7faf7; color:var(--green); }
+  .nav button[aria-current="page"] { box-shadow:0 3px 10px rgba(24,45,35,.09); }
+  .shell.home-screen { min-height:100vh; padding-bottom:36px; }
+  .shell.home-screen .hero {
+    position:relative; isolation:isolate; overflow:hidden;
+    max-width:none; min-height:320px; margin:34px auto 26px; padding:48px 58px;
+    border:1px solid #dce9df; border-radius:28px; text-align:left;
+    background:linear-gradient(112deg,#fff 0%,#f8fbf8 58%,#e9f4ec 100%);
+    box-shadow:0 18px 48px rgba(24,45,35,.08);
+  }
+  .shell.home-screen .hero:after {
+    content:""; position:absolute; z-index:-1; width:440px; height:440px;
+    right:-90px; top:-140px; border-radius:50%;
+    background:radial-gradient(circle at 38% 38%,rgba(255,255,255,.9) 0 12%,rgba(208,231,215,.68) 13% 31%,rgba(226,241,230,.38) 32% 53%,rgba(23,107,80,.06) 54% 70%,transparent 71%);
+    pointer-events:none;
+  }
+  .shell.home-screen .hero > * { position:relative; z-index:1; }
+  .shell.home-screen .hero .eyebrow { font-size:13px; letter-spacing:1.35px; }
+  .shell.home-screen .hero h1 {
+    max-width:820px; font-size:clamp(48px,5.2vw,68px);
+    line-height:1.04; letter-spacing:-2.2px; margin:18px 0;
+  }
+  .shell.home-screen .hero p { max-width:680px; margin:0; font-size:18px; line-height:1.65; text-align:left; }
+  .shell.home-screen .hero .trust { justify-content:flex-start; gap:12px 24px; margin-top:23px; }
+  .shell.home-screen .audience { max-width:1080px; margin:0 auto 30px; }
+  .shell.home-screen .audience .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  .shell.home-screen .audience .card {
+    min-height:236px; padding:27px 30px; border-radius:20px;
+    box-shadow:0 10px 28px rgba(24,45,35,.055);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .shell.home-screen .audience .card:hover {
+    transform:translateY(-3px); border-color:#c4d9ca;
+    box-shadow:0 18px 38px rgba(24,45,35,.1);
+  }
+  .shell.home-screen .audience .card .icon { width:48px; height:48px; font-size:24px; margin-bottom:16px; }
+  .shell.home-screen .audience .card h3 { font-size:21px; margin-bottom:8px; }
+  .shell.home-screen .audience .card p { max-width:410px; line-height:1.55; margin-bottom:20px; }
+  .shell.home-screen .audience .card .btn { min-height:48px; }
+  .shell.home-screen .section:not(.audience) { max-width:1080px; margin-left:auto; margin-right:auto; }
+  .shell.home-screen .funding-section { margin-top:32px; }
+  .shell.home-screen .funding-section .sectionhead { margin-bottom:16px; }
+  .shell.home-screen .funding-section .sectionhead h2 { font-size:30px; }
+  .shell.home-screen .funding-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+  .shell.home-screen .guide.open { max-width:1080px; }
+  .shell.home-screen .context-profile { max-width:1080px; }
+  .shell.home-screen :is(button,a,input,select,summary):focus-visible {
+    outline:3px solid rgba(23,107,80,.42); outline-offset:3px;
+  }
+}
+
 </style>
 </head>
 <body>
