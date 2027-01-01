@@ -1,6 +1,6 @@
 # 2027. gada nodokļu izmaiņas — Mansdarbs ieviešanas specifikācija
 
-Pēdējā pārbaude: 2027-01-01. Šis dokuments nodala spēkā esošās izmaiņas no režīmiem, kas stājas spēkā vēlāk 2027. gadā. Pirms katras publiskas nodokļu izmaiņas jāpārbauda aktuālais VID skaidrojums un normatīvā redakcija.
+Pēdējā pārbaude: 2027-01-02. Šis dokuments nodala spēkā esošās izmaiņas no režīmiem, kas stājas spēkā vēlāk 2027. gadā. Pirms katras publiskas nodokļu izmaiņas jāpārbauda aktuālais VID skaidrojums un normatīvā redakcija.
 
 ## Jau piemērojams no 2027. gada 1. janvāra
 
@@ -13,15 +13,15 @@ Pēdējā pārbaude: 2027-01-01. Šis dokuments nodala spēkā esošās izmaiņa
 - Samazinātās patentmaksas atkārtotas izvēles ierobežojums samazināts no pieciem uz diviem gadiem.
 - Autoratlīdzību vienkāršotais režīms pagarināts līdz 2030. gada 31. decembrim.
 
-## 2027. gada budžeta priekšlikumi — vēl neieviest kalkulatoros
+## Citi 2027. gada priekšlikumi — neieviest bez likuma pārbaudes
 
-Pārbaudes datumā 2027-01-02 2027. gada budžets vēl ir tehniskā budžeta režīmā. Finanšu ministrija 2026-12-28 publicēja plānotās, bet vēl neapstiprinātās izmaiņas:
-- iesācēju MUN apgrozījuma sliekšņa palielināšana no 12 000 EUR līdz 30 000 EUR;
-- svaigu augļu, ogu un dārzeņu PVN likmes maiņa no 12% uz 21% no 2027-04-01.
+Ja publiskajā telpā parādās priekšlikumi mainīt iesācēju MUN apgrozījuma limitu vai svaigu augļu, ogu un dārzeņu PVN likmi, tie nav automātiski uzskatāmi par spēkā esošām normām. Šajā specifikācijā paliek 12 000 EUR iesācēju MUN limits, jo to apstiprina Saeimas pieņemtais regulējums un Finanšu ministrijas 2027. gada skaidrojums. Jebkuru turpmāku izmaiņu drīkst ieviest tikai pēc attiecīgā likuma pieņemšanas, publicēšanas un spēkā stāšanās datuma pārbaudes.
 
-Šīs izmaiņas nedrīkst ieviest kā spēkā esošus noteikumus, kamēr nav pieņemts un publicēts attiecīgais likums. Līdz tam iesācēju MUN kalkulatorā un skaidrojumos jāpaliek 12 000 EUR slieksnim. Pēc likuma publicēšanas atkārtoti jāpārbauda spēkā stāšanās datums, pārejas noteikumi un precīzā produktu grupa.
+Svarīgi: iesācēju MUN 10% režīms no 2027-04-01 nav tikai budžeta priekšlikums — tas ir pieņemts regulējums. To nedrīkst sajaukt ar vēlāk apspriestiem priekšlikumiem mainīt tā limitu.
 
-Avots: https://www.fm.gov.lv/lv/jaunums/budzets2027-valdibu-veidojosie-partneri-vienojas-par-galvenajiem-budzeta-jautajumiem
+Avoti:
+- Finanšu ministrija — 2027. gada nodokļu un finanšu izmaiņas: https://www.fm.gov.lv/lv/izmainas-nodoklu-un-finansu-joma-sakot-ar-2027-gadu
+- Saeima — iesācēju MUN pieņemšana: https://www.saeima.lv/lv/aktualitates/36173-saeima-vienkarso-nodoklu-nomaksu-nelielas-saimnieciskas-darbibas-veicejiem/
 
 ## Iesācēju mikrouzņēmumu nodoklis — no 2027. gada 1. aprīļa
 
