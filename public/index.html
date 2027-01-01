@@ -430,7 +430,7 @@ html[lang="en"] .starter-mun-lv{display:none!important}html[lang="en"] .starter-
 <div class="field"><label for="siaTxKind">Darījuma veids</label><select id="siaTxKind" onchange="siaUpdateVatOptions()"><option value="income">Pārdošana / ieņēmumi</option><option value="expense">Pirkums / izdevumi</option></select></div>
 <div class="field"><label for="siaTxDate">Datums</label><input id="siaTxDate" type="date"></div>
 <div class="field"><label for="siaTxDescription">Darījuma apraksts</label><input id="siaTxDescription" maxlength="160" placeholder="Pakalpojums, prece vai izdevums"></div>
-<div class="field"><label for="siaTxAmount">Summa bez PVN (€)</label><input id="siaTxAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label for="siaTxAmount">Summa bez PVN (€)</label><input id="siaTxAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
 <div class="field"><label for="siaTxVat">PVN likme</label><select id="siaTxVat"><option value="0">0%</option><option value="21">21%</option><option value="12">12%</option><option value="5">5%</option></select></div>
 <div class="field" id="siaExpenseAccountField"><label for="siaExpenseAccount">Izdevumu konts</label><select id="siaExpenseAccount"><option value="7210">7210 · Materiāli un preces</option><option value="7440">7440 · Pakalpojumi</option><option value="7550">7550 · Transporta izdevumi</option><option value="7610">7610 · Citi saimnieciskie izdevumi</option></select></div>
 </div>
@@ -1254,7 +1254,7 @@ function siaUpdateVatOptions(){
 }
 function siaAddTransaction(){
  const data=siaLoad(),c=data.companies.find(x=>x.id===siaActiveCompany);if(!c){alert('Neizdevās atvērt SIA uzskaiti. Pārlādē lapu un mēģini vēlreiz.');return}
- const kind=document.getElementById('siaTxKind').value,date=document.getElementById('siaTxDate').value,description=document.getElementById('siaTxDescription').value.trim(),amount=Number(document.getElementById('siaTxAmount').value),rate=Number(document.getElementById('siaTxVat').value),account=kind==='expense'?document.getElementById('siaExpenseAccount').value:'6110';
+ const kind=document.getElementById('siaTxKind').value,date=document.getElementById('siaTxDate').value,description=document.getElementById('siaTxDescription').value.trim(),amount=invoiceDecimal(document.getElementById('siaTxAmount').value),rate=Number(document.getElementById('siaTxVat').value),account=kind==='expense'?document.getElementById('siaExpenseAccount').value:'6110';
  if(!date||!description||!Number.isFinite(amount)||amount<=0){alert('Aizpildi datumu, aprakstu un summu, kas lielāka par 0.');if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('sia');return}
  const net=Math.round(amount*100)/100,vat=Math.round(net*rate)/100,total=Math.round((net+vat)*100)/100;
  data.transactions.push({id:Date.now(),companyId:c.id,kind,date,description,net,rate,vat,total,account});
@@ -1457,7 +1457,7 @@ function invoiceVatAmount(net,rate){
 }
 function invoiceData(){
  const qty=Number(invoiceValue('invQty')),price=Number(invoiceValue('invPrice')),vatOn=document.getElementById('invVat').checked,rate=vatOn?Number(invoiceValue('invVatRate')):0;
- const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).map(row=>({description:row.querySelector('[data-expense-description]').value.trim(),amount:(Number(String(row.querySelector('[data-expense-amount]').value).trim().replace(',', '.'))||0),receiptNumber:row.querySelector('[data-expense-receipt]').value.trim()})).filter(e=>e.description||e.amount||e.receiptNumber);
+ const expenses=Array.from(document.querySelectorAll('.invoice-expense-row')).map(row=>({description:row.querySelector('[data-expense-description]').value.trim(),amount:(invoiceDecimal(row.querySelector('[data-expense-amount]').value)||0),receiptNumber:row.querySelector('[data-expense-receipt]').value.trim()})).filter(e=>e.description||e.amount||e.receiptNumber);
  if(expenses.some(e=>!e.description||!Number.isFinite(e.amount)||e.amount<0)){alert(uiText('Pārbaudi izdevumu nosaukumus un summas.','Check expense descriptions and amounts.'));return null}
  const expenseTotal=Math.round(expenses.reduce((sum,e)=>sum+e.amount,0)*100)/100;
  if(!invoiceValue('invSeller')||!invoiceValue('invBuyer')||!invoiceValue('invDescription')){alert(uiText('Aizpildi izrakstītāja, saņēmēja un pakalpojuma/preces nosaukuma laukus.','Complete the issuer, recipient and service/product fields.'));if(window.mansdarbsHelpFailure)window.mansdarbsHelpFailure('invoice');return null}
@@ -1475,6 +1475,7 @@ function updateInvoiceTotals(){
  const expenseLabel=document.getElementById('invoiceExpenseTotal');if(expenseLabel)expenseLabel.textContent=(document.documentElement.lang==='en'?'Expenses total: ':'Izdevumi kopā: ')+money(expenseTotal);
  document.getElementById('invoiceTotals').textContent=document.documentElement.lang==='en'?'Subtotal excl. VAT: '+money(net)+' · VAT: '+money(vat)+' · Total: '+money(net+vat):'Summa bez PVN: '+money(net)+' · PVN: '+money(vat)+' · Kopā: '+money(net+vat);
 }
+function invoiceDecimal(value){const normalized=String(value??'').trim().replace(/\s+/g,'').replace(',','.');return normalized===''?0:Number(normalized)}
 function addInvoiceExpenseRow(description='',amount='',receiptNumber=''){
  const root=document.getElementById('invoiceExpenseRows');if(!root)return;
  const row=document.createElement('div');row.className='invoice-expense-row';
