@@ -5,6 +5,30 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  // Central year-effective tax parameters. Keep historical years separate.
+  const TAX_PARAMETERS = Object.freeze({
+    2026: Object.freeze({
+      year: 2026, monthlyAllowance: 550, annualAllowance: 6600,
+      minimumWage: 780, selfEmployedVsaoiMinimum: 780,
+      selfEmployedVsaoiRate: 0.3107, pensionerVsaoiRate: 0.2936,
+      pensionInsuranceRate: 0.10,
+      iinFirstBandLimit: 105300, iinFirstRate: 0.255,
+      iinSecondRate: 0.33, iinAdditionalBandLimit: 200000, iinAdditionalRate: 0.03
+    }),
+    2027: Object.freeze({
+      year: 2027, monthlyAllowance: 570, annualAllowance: 6840,
+      minimumWage: 820, selfEmployedVsaoiMinimum: 820,
+      selfEmployedVsaoiRate: 0.3107, pensionerVsaoiRate: 0.2936,
+      pensionInsuranceRate: 0.10,
+      iinFirstBandLimit: 105300, iinFirstRate: 0.255,
+      iinSecondRate: 0.33, iinAdditionalBandLimit: 200000, iinAdditionalRate: 0.03
+    })
+  });
+
+  function getTaxParameters(year) {
+    return TAX_PARAMETERS[Number(year)] || null;
+  }
+
   // Rates and eligibility are effective-dated. Do not apply this regime before 2027-04-01.
   const BEGINNER_MUN = Object.freeze({
     effectiveFrom: '2027-04-01',
@@ -66,6 +90,8 @@
   }
 
   return Object.freeze({
+    taxParameters: TAX_PARAMETERS,
+    getTaxParameters,
     beginnerMun: BEGINNER_MUN,
     isEffective,
     evaluateBeginnerMunEligibility,
