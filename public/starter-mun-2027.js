@@ -11,7 +11,9 @@
 
   function evaluate(input, today) {
     input = input || {};
-    const date = typeof today === 'string' ? today : new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const localDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    const date = typeof today === 'string' ? today : localDate;
     if (date < START_DATE) {
       return { status: 'not_yet_available', availableFrom: START_DATE, eligible: false, reasons: ['Režīms būs pieejams no 2027. gada 1. aprīļa.'] };
     }
