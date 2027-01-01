@@ -143,3 +143,5 @@ Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa prie
 
 
 2027. gada iesācēju MUN atbilstības pašpārbaude un aprēķina loģika ir atsevišķos `tax-rules.js` un `beginner-mun-ui.js` moduļos (ar identiskām `public/` kopijām). Tā pārbauda režīma sākuma datumu, 12 000 € limitu, B2C, PVN statusu, iepriekšējās reģistrācijas nosacījumu un SDI konta prasību. Pārkāpuma gadījumā likums paredz papildu 15% likmi no pārkāpuma dienas attiecīgajam apgrozījumam; šis aprēķins ir dokumentēts noteikumu modulī. Pirms ražošanas publicēšanas jāizpilda regresijas un pārlūka testi.
+
+The shared `tax-rules.js` registry now holds distinct 2026 and 2027 IIN/VSAOI parameters, and the published calculators use those parameters when the module is loaded. It deliberately does not claim that 2028+ values are already approved. The wider sector-specific 2027 changes and remaining IIN edge cases are tracked in `docs/2027-compliance-roadmap.md`.
