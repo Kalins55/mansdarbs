@@ -140,3 +140,6 @@ Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa prie
 ## 2027. gada atbilstība
 
 2027. gada nodokļu un grāmatvedības izmaiņu audits un ieviešanas secība ir aprakstīta [2027. gada atbilstības plānā](docs/2027-compliance-roadmap.md). Pašreizējā lietotnes versijā ir ieviesti tikai daži 2027. gada parametri (820 € minimālā alga/VSAOI slieksnis un 570 € mēneša jeb 6 840 € gada IIN neapliekamais minimums). Iesācēju MUN 10% režīms no 2027. gada 1. aprīļa un strukturēto e-rēķinu eksports vēl nav ieviesti. Vispārējā B2B e-rēķinu prasība Latvijā sākas 2028. gada 1. janvārī, tādēļ 2027. gads ir sagatavošanās periods.
+
+
+2027. gada iesācēju MUN atbilstības pašpārbaude un aprēķina loģika ir atsevišķos `tax-rules.js` un `beginner-mun-ui.js` moduļos (ar identiskām `public/` kopijām). Tā pārbauda režīma sākuma datumu, 12 000 € limitu, B2C, PVN statusu, iepriekšējās reģistrācijas nosacījumu un SDI konta prasību. Pārkāpuma gadījumā likums paredz papildu 15% likmi no pārkāpuma dienas attiecīgajam apgrozījumam; šis aprēķins ir dokumentēts noteikumu modulī. Pirms ražošanas publicēšanas jāizpilda regresijas un pārlūka testi.
