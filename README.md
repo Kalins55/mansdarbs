@@ -135,3 +135,8 @@ Pašreizējais katalogs ir sākotnējs un nav pilns visu Latvijas vai ES iespēj
 ## Maksājumu pieņemšana ar karti
 
 Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa priekšskatījums ielu muzikantiem, māksliniekiem un pašnodarbinātajiem. Pašlaik tas saglabā tikai lietotāja interesi lokālajā pārlūkā; karšu maksājumi un termināļu pieslēgšana vēl nav aktivizēti. Plānotā drošā arhitektūra, PSP izvēles kritēriji, webhook pārbaudes un uzskaites prasības aprakstītas [maksājumu pieņemšanas attīstības plānā](docs/payment-acceptance-roadmap.md). Mansdarbs neglabās karšu datus un neapstrādās klientu naudu.
+
+
+## 2027. gada atbilstība
+
+2027. gada nodokļu un grāmatvedības izmaiņu audits un ieviešanas secība ir aprakstīta [2027. gada atbilstības plānā](docs/2027-compliance-roadmap.md). Pašreizējā lietotnes versijā ir ieviesti tikai daži 2027. gada parametri (820 € minimālā alga/VSAOI slieksnis un 570 € mēneša jeb 6 840 € gada IIN neapliekamais minimums). Iesācēju MUN 10% režīms no 2027. gada 1. aprīļa un strukturēto e-rēķinu eksports vēl nav ieviesti. Vispārējā B2B e-rēķinu prasība Latvijā sākas 2028. gada 1. janvārī, tādēļ 2027. gads ir sagatavošanās periods.
