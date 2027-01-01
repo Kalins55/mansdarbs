@@ -255,4 +255,8 @@ test('2027 agricultural annual mode calculates 10% only on annual profit above f
   assert.equal(h.elements.annualProfit.value, '2500.00');
   assert.equal(h.elements.annualVsaoi.value, '595.54');
   assert.match(h.elements.vsaoiResult.innerHTML, /86\.00 €/);
+  assert.match(h.elements.vsaoiResult.innerHTML, /10% pensiju iemaksu aprēķina par gadu/);
+  assert.match(h.elements.vsaoiResult.innerHTML, /nākamā gada 23\. janvārim/);
+  assert.match(h.elements.vsaoiResult.innerHTML, /Par 4\. ceturksni ziņojums jāiesniedz/);
+  assert.match(h.elements.vsaoiResult.innerHTML, /Jaukta saimnieciskā darbība šajā kalkulatorā nav atbalstīta/);
 });
