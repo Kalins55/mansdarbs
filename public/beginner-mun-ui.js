@@ -83,7 +83,7 @@
         noOtherBusiness: document.getElementById('bmOther').value === 'no',
         noEmployees: document.getElementById('bmStaff').value === 'no',
         allIncomeToSdiAccount: document.getElementById('bmAccount').value === 'yes'
-      }, new Date().toISOString().slice(0, 10));
+      }, (function(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})());
       if (!result.effective) {
         output.className = 'empty';
         output.textContent = t.unavailable;
