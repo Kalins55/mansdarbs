@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
+// Keep source and Cloudflare's deployed static-assets entry point in sync.
 const pages = ['index.html', 'public/index.html'];
 
 for (const page of pages) {
