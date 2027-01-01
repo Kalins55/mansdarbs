@@ -685,7 +685,9 @@ function checkStarterMunEligibility(){
   customerTypes:customers==='private'?['private_non_business']:customers==='business'?['company']:[],
   vatStatus:vat==='none'?'none':vat==='special'?'special_139_2':vat==='ordinary'?'ordinary':'unknown'
  };
- const result=window.MansdarbsStarterMun2027?.evaluate(input,new Date().toISOString().slice(0,10));
+ const now=new Date();
+ const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ const result=window.MansdarbsStarterMun2027?.evaluate(input,today);
  const out=el('starterMunEligibilityResult');
  if(!result){out.textContent='Atbilstības pārbaudes modulis nav ielādēts. Pārlādē lapu un mēģini vēlreiz.';return}
  if(result.status==='not_yet_available'){out.textContent='Šis režīms būs pieejams no 2027. gada 1. aprīļa.';return}
