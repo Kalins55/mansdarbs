@@ -1,0 +1,65 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const rules = require('../tax-rules.js');
+
+const eligible = {
+  individual: true,
+  b2cOnly: true,
+  annualTurnover: 12000,
+  vatStatus: 'none',
+  noCurrentOrPriorTwoPeriodsActivity: true,
+  noOtherBusiness: true,
+  noEmployees: true,
+  allIncomeToSdiAccount: true
+};
+
+test('beginner MUN is not effective before 1 April 2027', () => {
+  assert.equal(rules.isEffective('2027-03-31'), false);
+  assert.equal(rules.evaluateBeginnerMunEligibility(eligible, '2027-03-31').eligible, false);
+  assert.equal(rules.evaluateBeginnerMunEligibility(eligible, '2027-04-01').eligible, true);
+});
+
+test('beginner MUN accepts the exact €12,000 turnover limit', () => {
+  assert.equal(rules.evaluateBeginnerMunEligibility(eligible, '2027-04-01').eligible, true);
+  assert.equal(rules.evaluateBeginnerMunEligibility({ ...eligible, annualTurnover: 12000.01 }, '2027-04-01').eligible, false);
+});
+
+test('all statutory eligibility criteria must be confirmed', () => {
+  for (const key of ['individual', 'b2cOnly', 'noCurrentOrPriorTwoPeriodsActivity', 'noOtherBusiness', 'noEmployees', 'allIncomeToSdiAccount']) {
+    const result = rules.evaluateBeginnerMunEligibility({ ...eligible, [key]: false }, '2027-04-01');
+    assert.equal(result.eligible, false, key);
+    assert.ok(result.missing.some(item => item.key === key), key);
+  }
+});
+
+test('special VAT registration under VAT Law section 139.2 is allowed', () => {
+  assert.equal(rules.evaluateBeginnerMunEligibility({ ...eligible, vatStatus: 'special_139_2' }, '2027-04-01').eligible, true);
+  assert.equal(rules.evaluateBeginnerMunEligibility({ ...eligible, vatStatus: 'general' }, '2027-04-01').eligible, false);
+});
+
+test('IIN Law section 11(12) exception applies only to registration-history and other-activity checks', () => {
+  const result = rules.evaluateBeginnerMunEligibility({
+    ...eligible,
+    noCurrentOrPriorTwoPeriodsActivity: false,
+    noOtherBusiness: false,
+    incomeUnderIin11_12: true
+  }, '2027-04-01');
+  assert.equal(result.eligible, true);
+  assert.equal(rules.evaluateBeginnerMunEligibility({
+    ...eligible, noEmployees: false, incomeUnderIin11_12: true
+  }, '2027-04-01').eligible, false);
+});
+
+test('10% base tax and additional 15% apply only to turnover from breach date', () => {
+  const result = rules.calculateBeginnerMun({ turnover: 10000, turnoverAfterBreach: 2000 });
+  assert.deepEqual(result, {
+    valid: true, turnover: 10000, baseRate: 0.10, additionalRate: 0.15,
+    baseTax: 1000, additionalTax: 300, totalTax: 1300
+  });
+});
+
+test('beginner MUN calculator rejects invalid or inconsistent turnover values', () => {
+  assert.equal(rules.calculateBeginnerMun({ turnover: -1 }).valid, false);
+  assert.equal(rules.calculateBeginnerMun({ turnover: 100, turnoverAfterBreach: 101 }).valid, false);
+  assert.equal(rules.calculateBeginnerMun({ turnover: 'bad' }).valid, false);
+});
