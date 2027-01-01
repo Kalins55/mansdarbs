@@ -349,3 +349,13 @@ test('2027 regime comparison uses €6,840 allowance while 2026 remains €6,600
   run();
   assert.equal(elements.regimeAllowance.value, '6000');
 });
+
+
+test('progressive IIN uses the 2027 25.5%, 33% and additional 3% boundaries', () => {
+  const fn = extractFunction('progressiveIin');
+  const calculate = new Function(fn + '\\nreturn progressiveIin;')();
+  assert.equal(calculate(105300), 26851.5);
+  assert.equal(calculate(105301), 26851.83);
+  assert.equal(calculate(200000), 58102.5);
+  assert.equal(calculate(200001), 58102.86);
+});
