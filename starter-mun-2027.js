@@ -19,7 +19,6 @@
     const checks = [
       ['activityRegisteredNow', 'Pašlaik ir reģistrēta saimnieciskā darbība.'],
       ['registeredInPriorTwoTaxYears', 'Saimnieciskā darbība bijusi reģistrēta vienā no diviem iepriekšējiem taksācijas gadiem.'],
-      ['hasOtherEconomicActivity', 'Vienlaikus tiek veikta cita saimnieciskā darbība.'],
       ['hasEmployees', 'Mazās saimnieciskās darbības ietvaros tiek nodarbinātas citas personas.']
     ];
     const reasons = [];
@@ -28,6 +27,10 @@
       if (input[key] === true) reasons.push(reason);
       else if (input[key] !== false) missing.push(key);
     }
+    if (input.hasOtherEconomicActivity === true && input.hasOnlyDeclaredPropertyRental !== true) reasons.push('Vienlaikus tiek veikta cita saimnieciskā darbība; izņēmums ir paziņota sava īpašuma izīrēšana vai iznomāšana.');
+    else if (input.hasOtherEconomicActivity === true && input.hasOnlyDeclaredPropertyRental !== true && input.hasOnlyDeclaredPropertyRental !== false) missing.push('hasOnlyDeclaredPropertyRental');
+    else if (input.hasOtherEconomicActivity !== true && input.hasOtherEconomicActivity !== false) missing.push('hasOtherEconomicActivity');
+
     if (input.usesIncomeAccount === false) reasons.push('Visi ieņēmumi netiek saņemti saimnieciskās darbības ieņēmumu kontā.');
     else if (input.usesIncomeAccount !== true) missing.push('usesIncomeAccount');
 
@@ -61,7 +64,7 @@
       annualTurnover: turnover,
       estimatedTax: Math.round((turnover * RATE + Number.EPSILON) * 100) / 100,
       rate: RATE,
-      socialInsuranceNote: 'Par šo mazo saimniecisko darbību iesācēju MUN režīmā neveic valsts sociālās apdrošināšanas obligātās iemaksas.'
+      socialInsuranceNote: 'Iesācēju MUN 10% ietver tikai IIN. Par šo darbību netiek veiktas VSAOI, un tā pati par sevi neveido sociālās apdrošināšanas periodu.'
     };
   }
 
