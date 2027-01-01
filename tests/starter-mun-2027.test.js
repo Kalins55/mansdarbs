@@ -28,7 +28,8 @@ test('eligible person at exact €12,000 limit gets 10% turnover estimate', () =
   assert.equal(result.eligible, true);
   assert.equal(result.estimatedTax, 1200);
   assert.equal(result.rate, 0.1);
-  assert.match(result.socialInsuranceNote, /neveic valsts sociālās apdrošināšanas/);
+  assert.match(result.socialInsuranceNote, /tikai IIN/);
+  assert.match(result.socialInsuranceNote, /netiek veiktas VSAOI/);
 });
 
 test('turnover above €12,000 is not eligible', () => {
@@ -49,6 +50,11 @@ test('registered activity now or in either prior tax year disqualifies', () => {
 test('business customers and other simultaneous economic activity disqualify', () => {
   assert.equal(starterMun.evaluate(eligibleInput({ customerTypes: ['private_non_business', 'company'] }), '2027-04-01').status, 'not_eligible');
   assert.equal(starterMun.evaluate(eligibleInput({ hasOtherEconomicActivity: true }), '2027-04-01').status, 'not_eligible');
+});
+
+test('declared rental of own property is the only permitted concurrent activity exception', () => {
+  assert.equal(starterMun.evaluate(eligibleInput({ hasOtherEconomicActivity: true, hasOnlyDeclaredPropertyRental: true }), '2027-04-01').status, 'eligible');
+  assert.equal(starterMun.evaluate(eligibleInput({ hasOtherEconomicActivity: true, hasOnlyDeclaredPropertyRental: false }), '2027-04-01').status, 'not_eligible');
 });
 
 test('employees and missing income-account routing disqualify', () => {
