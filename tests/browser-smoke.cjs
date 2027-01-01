@@ -23,6 +23,27 @@ const { chromium } = require('playwright');
         if (type !== 'function') throw new Error(name + ' is not available on window');
       }
 
+      const tax2027 = await page.evaluate(() => {
+        const rules = window.MansdarbsTaxRules;
+        const eligible = rules && rules.evaluateBeginnerMunEligibility({
+          individual: true, b2cOnly: true, annualTurnover: 12000, vatStatus: 'none',
+          noCurrentOrPriorTwoPeriodsActivity: true, noOtherBusiness: true,
+          noEmployees: true, allIncomeToSdiAccount: true
+        }, '2027-04-01');
+        const tax = rules && rules.calculateBeginnerMun({ turnover: 10000 });
+        return {
+          rulesLoaded: !!rules,
+          checkerMounted: !!document.querySelector('#beginnerMun2027'),
+          eligible: !!(eligible && eligible.eligible),
+          tax: tax && tax.totalTax,
+          minimum: rules && rules.getTaxParameters(2027).selfEmployedVsaoiMinimum
+        };
+      });
+      if (!tax2027.rulesLoaded || !tax2027.checkerMounted || !tax2027.eligible ||
+          tax2027.tax !== 1000 || tax2027.minimum !== 820) {
+        throw new Error('2027 tax rules/checker did not load correctly: ' + JSON.stringify(tax2027));
+      }
+
       await page.locator('.brand').click();
       const guideButton = page.getByRole('button', { name: 'Parādīt pirmos soļus' });
       await guideButton.waitFor({ state: 'visible' });
