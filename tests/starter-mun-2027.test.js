@@ -83,3 +83,21 @@ test('negative and non-numeric turnover are rejected', () => {
 test('exact date boundary is inclusive from 1 April 2027', () => {
   assert.equal(starterMun.evaluate(eligibleInput(), '2027-04-01').status, 'eligible');
 });
+
+test('missing concurrent-activity details remain unresolved rather than being auto-rejected', () => {
+  const input = eligibleInput({ hasOtherEconomicActivity: true });
+  const result = starterMun.evaluate(input, '2027-04-01');
+  assert.equal(result.status, 'needs_information');
+  assert.equal(result.eligible, null);
+  assert.deepEqual(result.missing, ['hasOnlyDeclaredPropertyRental']);
+  assert.equal(result.reasons.length, 0);
+});
+
+test('other concurrent activity is reported only once', () => {
+  const result = starterMun.evaluate(eligibleInput({
+    hasOtherEconomicActivity: true,
+    hasOnlyDeclaredPropertyRental: false
+  }), '2027-04-01');
+  assert.equal(result.status, 'not_eligible');
+  assert.equal(result.reasons.length, 1);
+});
