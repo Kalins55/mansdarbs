@@ -75,3 +75,40 @@ Likuma 7.^2 panta pilnais regulējums pievieno būtiskas sekas, kuras jāparāda
 - IIN likuma 11. panta 12. daļas gadījumā ir šauri izņēmumi no iepriekšējās reģistrācijas un citas saimnieciskās darbības ierobežojumiem; tas neatceļ pārējos kritērijus, tostarp B2C, apgrozījuma limitu, PVN statusu, darbinieku aizliegumu un SDI konta prasību.
 
 Ieviešanas piezīme: jaunais `tax-rules.js` satur efektīvā datuma pārbaudi, atbilstības izvērtējumu un 10%/papildu 15% aprēķina funkciju. `beginner-mun-ui.js` nodrošina atsevišķu divvalodu pašpārbaudi nodokļu režīmu salīdzināšanas sadaļā. Abi faili ir sinhronizēti arī `public/` izvietošanas kopijā. Šis pašpārbaudes rīks nav VID lēmums un neveic reģistrāciju.
+
+
+## Papildu 2027. gada izmaiņas, kas jāņem vērā Mansdarbs nozarēs
+
+Pārbaudīts pret FM 2027. gada izmaiņu kopsavilkumu un VID pašnodarbināto skaidrojumiem (2027-01-01).
+
+### IIN un VSAOI parametri
+- 2027. gada vispārējais neapliekamais minimums: 570 EUR mēnesī / 6 840 EUR gadā.
+- Pensionāra neapliekamais minimums: 1 000 EUR mēnesī; šobrīd esošais IIN kalkulators to vēl neatdala no vispārējā minimuma.
+- Atvieglojums par apgādībā esošu personu: 250 EUR mēnesī; kalkulatorā jānodrošina atsevišķa, lietotājam saprotama ievade, nevis jāiekļauj automātiski visiem.
+- Minimālā mēneša darba alga un pašnodarbinātā VSAOI minimālais objekts: 820 EUR.
+- Pašnodarbinātā standarta VSAOI likme: 31,07%; vecuma pensijas tiesību saņēmējam: 29,36%; pensiju apdrošināšanas iemaksas: 10%. Šīs likmes 2027. gadā nemainās salīdzinājumā ar 2026. gadu.
+- VID publicē arī 26,59% īpašo likmi nekustamā īpašuma apsaimniekotājam. Mansdarbs pašlaik šo statusu atsevišķi neatbalsta; tas jāievieš tikai kopā ar pareizu darbības statusa pārbaudi.
+
+### Lauksaimniecība un sezonas darbinieki
+- Sezonas laukstrādnieku ienākuma nodokļa režīmu paplašina uz biškopības darbiem un segtajām platībām/siltumnīcām, kur audzē augļus, ogas vai dārzeņus.
+- Maksimālais nodarbināšanas periods ir 90 kalendāra dienas gadā.
+- Sezonas laukstrādnieka kopējais ienākumu limits pie viena vai vairākiem ienākumu izmaksātājiem palielinās no 3 000 līdz 6 000 EUR gadā.
+- No 2027-01-01 marķētai lauksaimniecības dīzeļdegvielai piemēro 70,05 EUR par 1 000 litriem. 2026. gada pagaidu 21 EUR likme vairs nav piemērojama.
+- Mansdarbs lauksaimniecības uzskaitē degvielu šobrīd uzskaita kā izdevumu; atsevišķu akcīzes likmes aprēķinu nedrīkst jaukt ar lietotāja faktiski samaksāto degvielas cenu.
+
+### Citi 2027. gada režīmi un noteikumi
+- Samazinātās patentmaksas režīmā pēc 3 000 EUR gada ieņēmumu limita pārsniegšanas atkārtota izvēle iespējama ne agrāk kā pēc diviem gadiem (iepriekš pieci gadi).
+- Autoratlīdzību saņēmējiem vienkāršotā 25% ieturējuma kārtība pagarināta līdz 2030-12-31.
+- Sezonas laukstrādnieku režīma, patentmaksas un autoratlīdzību skaidrojumi jāparāda tikai attiecīgajam darbības veidam; tos nevajag ievietot katra pašnodarbinātā sākuma ekrānā.
+- Darījumos ar saistītām personām paziņotās saimnieciskās darbības ietvaros ieņēmumu daļu virs tirgus cenas var uzskatīt par algota darba ienākumu. Jāparedz brīdinājums un saite uz VID skaidrojumu, nevis automātisks nodokļa aprēķins.
+- Atsevišķos gadījumos cashback lojalitātes programmās netiek uzskatīts par ienākumu; tas jānošķir no saimnieciskās darbības ieņēmumiem un klientu atmaksām.
+- IIN pārmaksu, kas mazāka par 1 EUR, VID neatmaksā. Tas ir deklarācijas/atmaksas skaidrojums, nevis iemesls dzēst lietotāja uzskaites datus.
+
+### Avoti
+- FM, 2027. gada nodokļu izmaiņas: https://www.fm.gov.lv/lv/izmainas-nodoklu-un-finansu-joma-sakot-ar-2027-gadu
+- VID, pašnodarbināto skaidrojums un 2027. gada VSAOI piemērošana: https://www.vid.gov.lv/lv/saimnieciskas-darbibas-veiceji
+- VID, VSAOI likmes: https://www.vid.gov.lv/lv/valsts-socialas-apdrosinasanas-obligato-iemaksu-likmes
+- Mikrouzņēmumu nodokļa likuma grozījumi: https://likumi.lv/ta/id/371279-grozijumi-mikrouznemumu-nodokla-likuma
+
+### Centrālo parametru moduļa statuss
+`tax-rules.js` tagad satur atsevišķus 2026. un 2027. gada parametrus (IIN minimums, VSAOI minimums un likmes, IIN progresīvie sliekšņi), un galvenais kalkulators tos izmanto, ja modulis ir ielādēts. Saglabāta rezerves loģika, lai vecie testi un vecāki klienti neapstātos, ja skripts nav pieejams. 2028. un turpmākie gadi nav automātiski pielīdzināti 2026. gadam kā juridiski apstiprināti noteikumi; pirms jauna gada jāievieš atsevišķs noteikumu ieraksts.
