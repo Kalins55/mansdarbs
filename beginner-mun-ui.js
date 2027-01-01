@@ -66,9 +66,10 @@
       '</div><div class="actions" style="justify-content:flex-start"><button type="button" class="btn primary" id="bmCheck">' + t.check + '</button></div><div id="bmResult" class="empty" aria-live="polite">' + t.unavailable + '</div><p class="privacy">' + t.rateNote + ' ' + t.source + '</p></section>';
     anchor.insertAdjacentHTML('afterend', html);
     document.getElementById('bmCheck').addEventListener('click', function () {
-      const turnover = Number(document.getElementById('bmTurnover').value);
+      const turnoverRaw = document.getElementById('bmTurnover').value.trim();
+      const turnover = Number(turnoverRaw);
       const output = document.getElementById('bmResult');
-      if (!Number.isFinite(turnover) || turnover < 0) {
+      if (turnoverRaw === '' || !Number.isFinite(turnover) || turnover < 0) {
         output.className = 'empty';
         output.textContent = t.turnoverError;
         return;
