@@ -62,3 +62,16 @@ Avoti:
 - Lietotāja finanšu ieraksti paliek lokāli pārlūkā; nodokļu brīdinājumus aprēķināt lokāli.
 - EDS paroles, personas kodus, bankas piekļuves datus vai API atslēgas neprasīt un neglabāt.
 - Ražošanas `main` filiāli un publisko vietni nemainīt, kamēr izmaiņas nav pārbaudītas atsevišķā filiālē.
+
+
+## Iesācēju MUN likuma precizējumi (pārbaudīts pret likuma tekstu)
+
+Likuma 7.^2 panta pilnais regulējums pievieno būtiskas sekas, kuras jāparāda lietotājam:
+- Iesācēju MUN 10% ietver IIN par attiecīgo saimnieciskās darbības ieņēmumu daļu.
+- Ja taksācijas periodā pārkāpj kādu no režīma nosacījumiem vai mazās saimnieciskās darbības kritērijiem, no pārkāpuma dienas attiecīgajam apgrozījumam papildus 10% pamatlikmei piemēro 15% papildu likmi (kopā 25% par šo apgrozījuma daļu).
+- Pēc nosacījumu pārkāpuma persona nevar atkārtoti izvēlēties šo režīmu nākamos divus taksācijas periodus.
+- Ja režīmu pārtrauc brīvprātīgi, to tajā pašā taksācijas periodā var izvēlēties atkārtoti, ja kopējais gada apgrozījums nav sasniedzis 12 000 EUR un izpildās pārējie nosacījumi.
+- VID pēc SDI konta pakalpojuma sniedzēja datiem uzskaita apgrozījumu un maksājumus un EDS izveido ceturkšņa deklarāciju. Ja lietotājs noteiktajā termiņā neapstiprina/nekoriģē deklarāciju, likumā paredzētajos apstākļos tā uzskatāma par apstiprinātu.
+- IIN likuma 11. panta 12. daļas gadījumā ir šauri izņēmumi no iepriekšējās reģistrācijas un citas saimnieciskās darbības ierobežojumiem; tas neatceļ pārējos kritērijus, tostarp B2C, apgrozījuma limitu, PVN statusu, darbinieku aizliegumu un SDI konta prasību.
+
+Ieviešanas piezīme: jaunais `tax-rules.js` satur efektīvā datuma pārbaudi, atbilstības izvērtējumu un 10%/papildu 15% aprēķina funkciju. `beginner-mun-ui.js` nodrošina atsevišķu divvalodu pašpārbaudi nodokļu režīmu salīdzināšanas sadaļā. Abi faili ir sinhronizēti arī `public/` izvietošanas kopijā. Šis pašpārbaudes rīks nav VID lēmums un neveic reģistrāciju.
