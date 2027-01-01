@@ -11,7 +11,7 @@ Vienkāršs, mobilajām ierīcēm pielāgots palīgs saimnieciskās darbības s�
 - Situācijas profils nolasa arī atsevišķi saglabāto nozares profilu un sākumlapā parāda izvēlēto nozari/nodarbošanos vai aicina to pievienot; abi profili paliek atsevišķi un tiek glabāti lokāli pārlūkā.
 - Ienākumu, izdevumu un rēķinu dati paliek lietotāja pārlūkprogrammā un netiek nosūtīti serverim.
 - Ja lietotājs pats atver VID palīga jautājumu sadaļu un nosūta ziņu, tās saturs tiek nosūtīts uz `/api/vid-assistant` un tālāk uz OpenAI API atbildes sagatavošanai; saruna netiek saglabāta Mansdarbs serverī.
-- Šī demonstrācija nav oficiāls grāmatvedības reģistrs. Tajā ir orientējoši 2026. gada VSAOI un IIN aprēķini; tie neaizstāj VID EDS aprēķinu un neaptver visus īpašos nodokļu režīmus.
+- Šī demonstrācija nav oficiāls grāmatvedības reģistrs. Tajā ir orientējoši 2026. un 2027. gada VSAOI un IIN aprēķini; tie neaizstāj VID EDS aprēķinu un neaptver visus īpašos nodokļu režīmus.
 
 
 ## SIA uzskaite
@@ -23,7 +23,7 @@ SIA darījumu reģistrs un vienkāršotais grāmatojumu pārskats pašlaik ir de
 
 - VSAOI kalkulators atbalsta standarta pašnodarbinātā 31,07% likmi un vecuma pensijas tiesību gadījumā piemērojamo 29,36% likmi.
 - Parastai saimnieciskajai darbībai 10% pensiju iemaksas tiek aprēķinātas katram mēnesim atsevišķi.
-- No 2026. gada 1. janvāra pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu līdz minimālajam iemaksu objektam, un par 2026. gadā plānotajiem ienākumiem VID vairs nav jāiesniedz apliecinājums. 780 € mēneša robeža joprojām nosaka, kad piemēro pilno VSAOI likmi un kad 10% pensiju iemaksas, taču tā vairs nav minimālās VSAOI piemaksas slieksnis. Avoti: [VSAA — minimālās iemaksas](https://www.vsaa.gov.lv/lv/minimalas-valsts-socialas-apdrosinasanas-obligatas-iemaksas), [VID — pašnodarbinātā sociālās apdrošināšanas iemaksas](https://www.vid.gov.lv/lv/pasnodarbinata-socialas-apdrosinasanas-iemaksas).
+- No 2026. gada 1. janvāra pašnodarbinātajiem vairs nepiemēro minimālo VSAOI piemaksu līdz minimālajam iemaksu objektam, un par 2026. gadā plānotajiem ienākumiem VID vairs nav jāiesniedz apliecinājums. 780 € robeža 2026. gadā un 820 € robeža 2027. gadā nosaka, kad piemēro pilno VSAOI likmi un kad 10% pensiju iemaksas, taču tā nav minimālās VSAOI piemaksas slieksnis. Avoti: [VSAA — minimālās iemaksas](https://www.vsaa.gov.lv/lv/minimalas-valsts-socialas-apdrosinasanas-obligatas-iemaksas), [VID — pašnodarbinātā sociālās apdrošināšanas iemaksas](https://www.vid.gov.lv/lv/pasnodarbinata-socialas-apdrosinasanas-iemaksas).
 - Lauksaimnieciskās ražošanas un intelektuālā īpašuma ienākumiem pieejams atsevišķs gada 10% aprēķina režīms; tajā gada rezultātā tiek ņemti vērā arī zaudējumu mēneši.
 - Ja vienā ceturksnī ir gan lauksaimnieciskās ražošanas/intelektuālā īpašuma, gan cita veida saimnieciskās darbības ienākumi, nepieciešams VID noteiktais proporcijas aprēķins — pašreizējais vienkāršotais kalkulators šo gadījumu vēl neatbalsta.
 - Pensionāra statusa kombinācija ar lauksaimniecības vai intelektuālā īpašuma gada režīmu tiek bloķēta, jo šiem statusiem var būt īpaši izņēmumi, kas vēl nav ieviesti.
@@ -135,3 +135,10 @@ Pašreizējais katalogs ir sākotnējs un nav pilns visu Latvijas vai ES iespēj
 ## Maksājumu pieņemšana ar karti
 
 Uzskaites sadaļā ir pievienots Mansdarbs maksājumu pieņemšanas moduļa priekšskatījums ielu muzikantiem, māksliniekiem un pašnodarbinātajiem. Pašlaik tas saglabā tikai lietotāja interesi lokālajā pārlūkā; karšu maksājumi un termināļu pieslēgšana vēl nav aktivizēti. Plānotā drošā arhitektūra, PSP izvēles kritēriji, webhook pārbaudes un uzskaites prasības aprakstītas [maksājumu pieņemšanas attīstības plānā](docs/payment-acceptance-roadmap.md). Mansdarbs neglabās karšu datus un neapstrādās klientu naudu.
+
+
+## 2027. gada izmaiņas un ieviešanas statuss
+
+- VSAOI un IIN kalkulatori jau izmanto gada parametrus: VSAOI robežu 820 € mēnesī un IIN neapliekamo minimumu 570 € mēnesī jeb 6 840 € gadā 2027. gadā; 2026. gada vērtības saglabātas vēsturiskajiem aprēķiniem.
+- 2027. gada 1. aprīlī paredzēts jauns iesācēju mikrouzņēmumu nodokļa režīms ar 10% likmi no apgrozījuma, līdz 12 000 € gadā un tikai noteiktai mazajai saimnieciskajai darbībai, kas pārdod pašu ražotas preces vai sniedz pakalpojumus tikai fiziskām personām. Režīmam paredzēts saimnieciskās darbības ieņēmumu konts. Šis režīms vēl nav iekļauts nodokļu režīmu salīdzinātājā; to nedrīkst pielīdzināt parastajam 25% MUN. Pirms ieviešanas jāpārbauda pilnie likuma kritēriji un sociālās apdrošināšanas sekas.
+- Oficiālie avoti: [FM — nodokļu izmaiņas no 2027. gada](https://www.fm.gov.lv/lv/izmainas-nodoklu-un-finansu-joma-sakot-ar-2027-gadu), [VSAA — izmaiņas no 2027. gada](https://www.vsaa.gov.lv/lv/jaunums/izmainas-vsaa-pakalpojumos-no-2027-gada), [MK — izmaiņas 2027. gadā](https://www.mk.gov.lv/lv/jaunums/kas-jazina-par-izmainam-likumos-un-noteikumos-2027-gada).
