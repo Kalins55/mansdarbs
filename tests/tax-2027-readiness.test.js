@@ -14,6 +14,8 @@ for (const page of pages) {
     assert.match(html, /function annualTaxFreeMinimum\(year\)\{return Number\(year\)===2027\?6840:6600\}/);
     assert.match(html, /function vsaoiMinimum\(\)\{return vsaoiYear\(\)===2027\?820:780\}/);
     assert.match(html, /id="contributionBase" type="number" min="820" step="0\.01" inputmode="decimal" value="820"/);
+    assert.match(html, /id="annualAllowance" type="number" min="0" step="0\.01" inputmode="decimal" value="6840"/);
+    assert.match(html, /id="regimeAllowance" type="number" min="0" step="0\.01" inputmode="decimal" value="6840"/);
     assert.match(html, /id="starterMun2027Info"/);
     assert.match(html, /2027\. gada 1\. aprīļa/);
     assert.match(html, /12 000 € gada apgrozījumu/);
