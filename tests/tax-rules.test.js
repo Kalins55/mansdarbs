@@ -63,3 +63,25 @@ test('beginner MUN calculator rejects invalid or inconsistent turnover values', 
   assert.equal(rules.calculateBeginnerMun({ turnover: 100, turnoverAfterBreach: 101 }).valid, false);
   assert.equal(rules.calculateBeginnerMun({ turnover: 'bad' }).valid, false);
 });
+
+test('blank or missing annual turnover is not silently treated as zero', () => {
+  assert.equal(rules.evaluateBeginnerMunEligibility({ ...eligible, annualTurnover: '' }, '2027-04-01').eligible, false);
+  assert.equal(rules.evaluateBeginnerMunEligibility({ ...eligible, annualTurnover: null }, '2027-04-01').eligible, false);
+});
+
+test('root and deployed copies of the 2027 tax modules remain identical and are loaded', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  for (const file of ['tax-rules.js', 'beginner-mun-ui.js']) {
+    assert.equal(
+      fs.readFileSync(path.join(root, file), 'utf8'),
+      fs.readFileSync(path.join(root, 'public', file), 'utf8'),
+      file + ' root/public copies must match'
+    );
+    for (const htmlFile of ['index.html', 'public/index.html']) {
+      const html = fs.readFileSync(path.join(root, htmlFile), 'utf8');
+      assert.ok(html.includes('src="' + file + '?v=2027.1"'), htmlFile + ' must load ' + file);
+    }
+  }
+});
