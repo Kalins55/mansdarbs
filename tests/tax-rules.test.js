@@ -85,3 +85,28 @@ test('root and deployed copies of the 2027 tax modules remain identical and are 
     }
   }
 });
+
+test('central tax parameters preserve 2026 values and apply 2027 values from the correct year', () => {
+  const y26 = rules.getTaxParameters(2026);
+  const y27 = rules.getTaxParameters(2027);
+  assert.deepEqual([y26.monthlyAllowance, y26.annualAllowance, y26.selfEmployedVsaoiMinimum], [550, 6600, 780]);
+  assert.deepEqual([y27.monthlyAllowance, y27.annualAllowance, y27.selfEmployedVsaoiMinimum], [570, 6840, 820]);
+  assert.equal(y27.selfEmployedVsaoiRate, 0.3107);
+  assert.equal(y27.pensionerVsaoiRate, 0.2936);
+  assert.equal(y27.pensionInsuranceRate, 0.10);
+  assert.equal(rules.getTaxParameters(2028), null);
+});
+
+test('both published calculators delegate year-specific thresholds and rates to the rules module', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  for (const file of ['index.html', 'public/index.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, /globalThis\.MansdarbsTaxRules/);
+    assert.match(html, /getTaxParameters\(vsaoiYear\(\)\)/);
+    assert.match(html, /params\.selfEmployedVsaoiMinimum/);
+    assert.match(html, /params\.pensionerVsaoiRate/);
+    assert.match(html, /params\.iinFirstBandLimit/);
+  }
+});
