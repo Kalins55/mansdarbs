@@ -49,7 +49,7 @@ test('registered activity now or in either prior tax year disqualifies', () => {
 
 test('business customers and other simultaneous economic activity disqualify', () => {
   assert.equal(starterMun.evaluate(eligibleInput({ customerTypes: ['private_non_business', 'company'] }), '2027-04-01').status, 'not_eligible');
-  assert.equal(starterMun.evaluate(eligibleInput({ hasOtherEconomicActivity: true }), '2027-04-01').status, 'not_eligible');
+  assert.equal(starterMun.evaluate(eligibleInput({ hasOtherEconomicActivity: true, hasOnlyDeclaredPropertyRental: false }), '2027-04-01').status, 'not_eligible');
 });
 
 test('declared rental of own property is the only permitted concurrent activity exception', () => {
