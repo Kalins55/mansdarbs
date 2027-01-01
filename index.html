@@ -621,9 +621,22 @@ html[lang="en"] .starter-mun-lv{display:none!important}html[lang="en"] .starter-
 <p class="privacy">MUN ir 25% no apgrozījuma — izdevumi šo nodokļa bāzi nesamazina. No MUN 80% novirza sociālajai apdrošināšanai, 20% — IIN. Vispārējā režīma aprēķinā izmantota tava ievadītā VSAOI summa un progresīvā IIN prognoze. Salīdzinājums neietver visas individuālās situācijas, īpašos VSAOI režīmus, zaudējumu pārnešanu vai PVN ietekmi. Tas nepārbauda automātiski tavas tiesības izvēlēties MUN. Īpašā PVN reģistrācija saskaņā ar PVN likuma 139.² pantu pati par sevi neizslēdz MUN, ja izpildās VID noteiktie papildu nosacījumi. Pirms režīma maiņas pārbaudi nosacījumus VID. <a href="https://www.vid.gov.lv/lv/mikrouznemumu-nodoklis" target="_blank" rel="noopener">VID skaidrojums par MUN ↗</a> · <a href="https://www.vid.gov.lv/lv/saimnieciskas-darbibas-veiceji" target="_blank" rel="noopener">VID skaidrojums pašnodarbinātajiem ↗</a></p>
 <div class="callout" id="starterMun2027Info" style="margin-top:16px">
 <strong>Iesācēju MUN — pieejams no 2027. gada 1. aprīļa</strong>
-<div class="starter-mun-lv"><p>Atsevišķs 10% režīms no apgrozījuma mazai saimnieciskajai darbībai. Tas paredzēts tikai jaunam darbības uzsācējam, kurš pārdod preces vai sniedz pakalpojumus privātpersonām personīgām vajadzībām, nepārsniedz 12 000 € gada apgrozījumu, nav reģistrēts kā saimnieciskās darbības veicējs pašlaik vai iepriekšējos divos kalendāra gados, neveic citu saimniecisko darbību vienlaikus un nenodarbina citas personas un izmanto saimnieciskās darbības ieņēmumu kontu. PVN reģistrācijai ir tikai šauri likumā noteikti izņēmumi.</p><p><strong>Svarīgi:</strong> par šo darbību iesācēju MUN režīmā netiek veiktas valsts sociālās apdrošināšanas obligātās iemaksas (VSAOI), tāpēc šī darbība pati par sevi neveido sociālās apdrošināšanas aizsardzību. Ja nosacījumus pārkāpj, var piemērot papildu 15 procentpunktus un zaudēt režīmu.</p></div>
-<div class="starter-mun-en" style="display:none"><p>A separate 10% turnover-based regime for small economic activity. It is intended only for a new starter selling goods or services to private individuals for personal use, with annual turnover not exceeding €12,000, no current business registration or registration in either of the previous two calendar years, no simultaneous other economic activity, no employees, and use of a dedicated business-income account. VAT registration is allowed only under narrow statutory exceptions.</p><p><strong>Important:</strong> no social insurance contributions are made for this activity under the starter MUN regime, so this activity itself does not provide social-insurance coverage. Breaching the conditions may trigger an additional 15 percentage points and loss of the regime.</p></div>
-<p class="privacy"><a href="https://www.vid.gov.lv/lv/media/35820/download" target="_blank" rel="noopener">VID oficiālais skaidrojums par iesācēju MUN ↗</a></p>
+<div class="starter-mun-lv"><p>Atsevišķs 10% režīms no apgrozījuma mazai saimnieciskajai darbībai. Tas paredzēts fiziskai personai, kura pārdod preces vai sniedz pakalpojumus tikai privātpersonām personīgām vajadzībām, nepārsniedz 12 000 € gada apgrozījumu, nav reģistrēta kā saimnieciskās darbības veicēja pašlaik vai iepriekšējos divos kalendāra gados, nenodarbina citas personas un visus ieņēmumus saņem SDI kontā. Vienlaikus nedrīkst veikt citu saimniecisko darbību, izņemot paziņotu sava īpašuma izīrēšanu vai iznomāšanu. PVN reģistrācijai pieļaujams īpašais PVN likuma 139.² panta izņēmums.</p><p><strong>Svarīgi:</strong> iesācēju MUN 10% ietver tikai IIN. Par šo darbību VSAOI neveic, un tā pati par sevi neveido sociālās apdrošināšanas periodu. Ja režīma nosacījumus pārkāpj, piemēro papildu 15 procentpunktus, statusu zaudē ar gada 31. decembri un nākamos divus taksācijas gadus režīmu atkārtoti izvēlēties nevar.</p></div>
+<div class="starter-mun-en" style="display:none"><p>A separate 10% turnover-based regime for small economic activity. It is intended for an individual selling goods or services only to private individuals for personal use, with annual turnover not exceeding €12,000, no current business registration or registration in either of the previous two calendar years, no employees, and all income paid into a dedicated business-income account. No other economic activity is allowed, except notified rental or letting of the person's own property. The special VAT registration under section 139.² is an allowed exception.</p><p><strong>Important:</strong> the 10% starter MUN covers personal income tax only. No VSAOI are paid for this activity, so it does not itself create a social-insurance period. Breaching the conditions triggers an additional 15 percentage points; the status is lost on 31 December and the regime cannot be chosen again for the next two tax years.</p></div>
+<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--green);font-weight:600">Pārbaudīt, vai vari izmantot iesācēju MUN</summary>
+<div class="formgrid" style="margin-top:12px">
+<div class="field"><label for="starterMunTurnover">Plānotais gada apgrozījums (€)</label><input id="starterMunTurnover" type="number" min="0" step="0.01" placeholder="Piemēram, 8000"></div>
+<div class="field"><label for="starterMunHistory">Vai tev pašlaik vai iepriekšējos 2 gados bijusi reģistrēta saimnieciskā darbība?</label><select id="starterMunHistory"><option value="">Izvēlies</option><option value="no">Nē</option><option value="current">Jā, pašlaik</option><option value="prior">Jā, iepriekšējos 2 gados</option></select></div>
+<div class="field"><label for="starterMunCustomers">Kas būs klienti?</label><select id="starterMunCustomers"><option value="">Izvēlies</option><option value="private">Tikai privātpersonas personīgām vajadzībām</option><option value="business">Arī uzņēmumi vai saimnieciskās darbības veicēji</option></select></div>
+<div class="field"><label for="starterMunVat">PVN statuss</label><select id="starterMunVat"><option value="">Izvēlies</option><option value="none">Neesmu PVN maksātājs</option><option value="special">Īpašā 139.² panta kārtība</option><option value="ordinary">Vispārējā PVN reģistrācija</option></select></div>
+<div class="field"><label for="starterMunOther">Vai vienlaikus veic citu saimniecisko darbību?</label><select id="starterMunOther"><option value="">Izvēlies</option><option value="none">Nē</option><option value="rental">Tikai paziņota sava īpašuma izīrēšana/iznomāšana</option><option value="other">Jā, citu darbību</option></select></div>
+<div class="field"><label for="starterMunEmployees">Vai nodarbināsi citas personas?</label><select id="starterMunEmployees"><option value="">Izvēlies</option><option value="no">Nē</option><option value="yes">Jā</option></select></div>
+<div class="field"><label for="starterMunAccount">Vai visi ieņēmumi tiks saņemti SDI kontā?</label><select id="starterMunAccount"><option value="">Izvēlies</option><option value="yes">Jā</option><option value="no">Nē</option></select></div>
+</div>
+<button type="button" class="btn secondary" onclick="checkStarterMunEligibility()">Pārbaudīt atbilstību</button>
+<div id="starterMunEligibilityResult" class="empty" aria-live="polite" style="margin-top:10px">Atbildi uz jautājumiem, lai saņemtu sākotnēju atbilstības pārbaudi.</div>
+</details>
+<p class="privacy"><a href="https://www.vid.gov.lv/lv/media/35820/download" target="_blank" rel="noopener">VID oficiālais skaidrojums par iesācēju MUN ↗</a> · <a href="https://www.fm.gov.lv/lv/iesaceju-mikrouznemumu-nodoklis" target="_blank" rel="noopener">Finanšu ministrijas nosacījumi ↗</a></p>
 </div>
 </section>
 <section class="tool calculator-panel" id="iin">
@@ -652,6 +665,34 @@ window.uiText=window.uiText||function(lv,en){return document.documentElement.lan
 const STORAGE_KEY='mansdarbs_demo_records_v1';
 let editingIndex=null;
 
+function checkStarterMunEligibility(){
+ const el=id=>document.getElementById(id);
+ const history=el('starterMunHistory').value;
+ const customers=el('starterMunCustomers').value;
+ const vat=el('starterMunVat').value;
+ const other=el('starterMunOther').value;
+ const employees=el('starterMunEmployees').value;
+ const account=el('starterMunAccount').value;
+ const turnover=el('starterMunTurnover').value;
+ const input={
+  activityRegisteredNow:history==='current'?true:history==='no'||history==='prior'?false:undefined,
+  registeredInPriorTwoTaxYears:history==='prior'?true:history==='no'||history==='current'?false:undefined,
+  hasOtherEconomicActivity:other==='other'||other==='rental'?true:other==='none'?false:undefined,
+  hasOnlyDeclaredPropertyRental:other==='rental',
+  hasEmployees:employees==='yes'?true:employees==='no'?false:undefined,
+  usesIncomeAccount:account==='yes'?true:account==='no'?false:undefined,
+  annualTurnover:turnover,
+  customerTypes:customers==='private'?['private_non_business']:customers==='business'?['company']:[],
+  vatStatus:vat==='none'?'none':vat==='special'?'special_139_2':vat==='ordinary'?'ordinary':'unknown'
+ };
+ const result=window.MansdarbsStarterMun2027?.evaluate(input,new Date().toISOString().slice(0,10));
+ const out=el('starterMunEligibilityResult');
+ if(!result){out.textContent='Atbilstības pārbaudes modulis nav ielādēts. Pārlādē lapu un mēģini vēlreiz.';return}
+ if(result.status==='not_yet_available'){out.textContent='Šis režīms būs pieejams no 2027. gada 1. aprīļa.';return}
+ if(result.status==='needs_information'){out.textContent='Lai pārbaude būtu korekta, aizpildi visus laukus.';return}
+ if(result.status==='not_eligible'){out.innerHTML='<strong>Pašlaik neatbilsti iesācēju MUN nosacījumiem.</strong><ul>'+result.reasons.map(x=>'<li>'+x+'</li>').join('')+'</ul>';return}
+ out.innerHTML='<strong>Atbilžu dati sākotnēji atbilst iesācēju MUN kritērijiem.</strong><p>Orientējošais 10% nodoklis no '+money(result.annualTurnover)+' apgrozījuma: <strong>'+money(result.estimatedTax)+'</strong>.</p><p class="privacy">'+result.socialInsuranceNote+' Galīgo statusu piešķir VID pēc bankas nosūtītās informācijas.</p>';
+}
 function annualTaxFreeMinimum(year){return Number(year)===2027?6840:6600}
 function vsaoiYear(){const el=document.getElementById('vsaoiYear');return el&&Number(el.value)===2027?2027:2026}
 function vsaoiMinimum(){return vsaoiYear()===2027?820:780}
@@ -1662,6 +1703,7 @@ function translateRecordsMenu(){
 
 
 </script>
+<script src="starter-mun-2027.js?v=2"></script>
 <script src="contextual-help.js?v=1"></script>
 <script src="industry-modules.js?v=unified4"></script>
 <script src="quick-product-accounting.js?v=4"></script>
