@@ -31,6 +31,8 @@
     else if (input.hasOtherEconomicActivity === true && input.hasOnlyDeclaredPropertyRental !== true && input.hasOnlyDeclaredPropertyRental !== false) missing.push('hasOnlyDeclaredPropertyRental');
     else if (input.hasOtherEconomicActivity !== true && input.hasOtherEconomicActivity !== false) missing.push('hasOtherEconomicActivity');
 
+    if (input.hasOtherEconomicActivity === true && input.hasOnlyDeclaredPropertyRental !== true) reasons.push('Vienlaikus tiek veikta cita saimnieciskā darbība; izņēmums ir paziņota sava īpašuma izīrēšana vai iznomāšana.');
+    else if (input.hasOtherEconomicActivity !== true && input.hasOtherEconomicActivity !== false) missing.push('hasOtherEconomicActivity');
     if (input.usesIncomeAccount === false) reasons.push('Visi ieņēmumi netiek saņemti saimnieciskās darbības ieņēmumu kontā.');
     else if (input.usesIncomeAccount !== true) missing.push('usesIncomeAccount');
 
