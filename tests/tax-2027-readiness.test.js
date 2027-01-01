@@ -30,3 +30,13 @@ test('starter MUN public copy is identical to the tested rules module', () => {
   const deployed = fs.readFileSync(path.join(root, 'public', 'starter-mun-2027.js'), 'utf8');
   assert.equal(deployed, source);
 });
+
+
+test('2027 tax rules document distinguishes enacted starter MUN from later proposals', () => {
+  const rules = fs.readFileSync(path.join(root, 'docs', '2027-tax-rules.md'), 'utf8');
+  assert.match(rules, /Pēdējā pārbaude: 2027-01-02/);
+  assert.match(rules, /iesācēju MUN 10% režīms no 2027-04-01 nav tikai budžeta priekšlikums/);
+  assert.match(rules, /Saeimas pieņemtais regulējums/);
+  assert.doesNotMatch(rules, /2027\. gada budžets vēl ir tehniskā budžeta režīmā/);
+  assert.doesNotMatch(rules, /iesācēju MUN apgrozījuma sliekšņa palielināšana no 12 000 EUR līdz 30 000 EUR/);
+});
