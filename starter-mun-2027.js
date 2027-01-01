@@ -20,8 +20,7 @@
       ['activityRegisteredNow', 'Pašlaik ir reģistrēta saimnieciskā darbība.'],
       ['registeredInPriorTwoTaxYears', 'Saimnieciskā darbība bijusi reģistrēta vienā no diviem iepriekšējiem taksācijas gadiem.'],
       ['hasOtherEconomicActivity', 'Vienlaikus tiek veikta cita saimnieciskā darbība.'],
-      ['hasEmployees', 'Mazās saimnieciskās darbības ietvaros tiek nodarbinātas citas personas.'],
-      ['usesIncomeAccount', 'Visi ieņēmumi netiek saņemti saimnieciskās darbības ieņēmumu kontā.']
+      ['hasEmployees', 'Mazās saimnieciskās darbības ietvaros tiek nodarbinātas citas personas.']
     ];
     const reasons = [];
     const missing = [];
@@ -29,6 +28,8 @@
       if (input[key] === true) reasons.push(reason);
       else if (input[key] !== false) missing.push(key);
     }
+    if (input.usesIncomeAccount === false) reasons.push('Visi ieņēmumi netiek saņemti saimnieciskās darbības ieņēmumu kontā.');
+    else if (input.usesIncomeAccount !== true) missing.push('usesIncomeAccount');
 
     const turnover = Number(input.annualTurnover);
     if (input.annualTurnover === undefined || input.annualTurnover === null || input.annualTurnover === '') missing.push('annualTurnover');
