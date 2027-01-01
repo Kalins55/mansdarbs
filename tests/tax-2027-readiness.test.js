@@ -18,7 +18,7 @@ for (const page of pages) {
     assert.match(html, /2027\. gada 1\. aprīļa/);
     assert.match(html, /12 000 € gada apgrozījumu/);
     assert.match(html, /neveic citu saimniecisko darbību vienlaikus/);
-    assert.match(html, /neveic valsts sociālās apdrošināšanas obligātās iemaksas/);
+    assert.match(html, /valsts sociālās apdrošināšanas obligātās iemaksas \(VSAOI\)/);
     assert.doesNotMatch(html, /Ja mēneša peļņa ir zem 780 €[\s\S]{0,500}Ja peļņa sasniedz vismaz 780 €/);
   });
 }
