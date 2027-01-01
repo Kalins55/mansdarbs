@@ -232,3 +232,27 @@ test('main and deployed navigation use one delegated click handler without inlin
     assert.match(source, /#mansdarbs-vid-assistant\[hidden\][^}]*display:none!important/);
   }
 });
+
+
+test('2027 pension-age rate uses the 2027 €820 minimum base', () => {
+  const h = createHarness();
+  h.elements.vsaoiYear.value = '2027';
+  h.elements.contributionBase.value = '820';
+  const saved = h.runQuarter(1, [1000, 0, 0], 'ordinary', 'pensioner');
+  assert.equal(saved.rows[0].base, 820);
+  assert.equal(saved.rows[0].full, 240.75);
+  assert.equal(saved.rows[0].pension, 18);
+  assert.equal(saved.rows[0].total, 258.75);
+});
+
+test('2027 agricultural annual mode calculates 10% only on annual profit above full VSAOI bases', () => {
+  const h = createHarness();
+  h.elements.vsaoiYear.value = '2027';
+  h.elements.contributionBase.value = '820';
+  const saved = h.runQuarter(1, [900, 600, 1000], 'annual_special');
+  assert.deepEqual(saved.rows.map(row => row.base), [820, 0, 820]);
+  assert.deepEqual(saved.rows.map(row => row.full), [254.77, 0, 254.77]);
+  assert.equal(h.elements.annualProfit.value, '2500.00');
+  assert.equal(h.elements.annualVsaoi.value, '595.54');
+  assert.match(h.elements.vsaoiResult.innerHTML, /86\.00 €/);
+});
