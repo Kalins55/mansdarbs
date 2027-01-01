@@ -13,6 +13,16 @@ Pēdējā pārbaude: 2027-01-01. Šis dokuments nodala spēkā esošās izmaiņa
 - Samazinātās patentmaksas atkārtotas izvēles ierobežojums samazināts no pieciem uz diviem gadiem.
 - Autoratlīdzību vienkāršotais režīms pagarināts līdz 2030. gada 31. decembrim.
 
+## 2027. gada budžeta priekšlikumi — vēl neieviest kalkulatoros
+
+Pārbaudes datumā 2027-01-02 2027. gada budžets vēl ir tehniskā budžeta režīmā. Finanšu ministrija 2026-12-28 publicēja plānotās, bet vēl neapstiprinātās izmaiņas:
+- iesācēju MUN apgrozījuma sliekšņa palielināšana no 12 000 EUR līdz 30 000 EUR;
+- svaigu augļu, ogu un dārzeņu PVN likmes maiņa no 12% uz 21% no 2027-04-01.
+
+Šīs izmaiņas nedrīkst ieviest kā spēkā esošus noteikumus, kamēr nav pieņemts un publicēts attiecīgais likums. Līdz tam iesācēju MUN kalkulatorā un skaidrojumos jāpaliek 12 000 EUR slieksnim. Pēc likuma publicēšanas atkārtoti jāpārbauda spēkā stāšanās datums, pārejas noteikumi un precīzā produktu grupa.
+
+Avots: https://www.fm.gov.lv/lv/jaunums/budzets2027-valdibu-veidojosie-partneri-vienojas-par-galvenajiem-budzeta-jautajumiem
+
 ## Iesācēju mikrouzņēmumu nodoklis — no 2027. gada 1. aprīļa
 
 Šis ir atsevišķs režīms, nevis esošā 25% MUN likmes aizstāšana.
