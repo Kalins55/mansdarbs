@@ -20,7 +20,7 @@ for (const page of pages) {
     assert.match(html, /2027\. gada 1\. aprīļa/);
     assert.match(html, /12 000 € gada apgrozījumu/);
     assert.match(html, /Vienlaikus nedrīkst veikt citu saimniecisko darbību, izņemot paziņotu sava īpašuma izīrēšanu vai iznomāšanu/);
-    assert.match(html, /valsts sociālās apdrošināšanas obligātās iemaksas \(VSAOI\)/);
+    assert.match(html, /iesācēju MUN 10% ietver tikai IIN/);
     assert.doesNotMatch(html, /Ja mēneša peļņa ir zem 780 €[\s\S]{0,500}Ja peļņa sasniedz vismaz 780 €/);
   });
 }
