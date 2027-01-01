@@ -84,7 +84,7 @@ function createHarness() {
 
 test('published homepage includes the same 2026/2027 VSAOI year selector and threshold', () => {
   assert.match(publicHtml, /id="vsaoiYear"/);
-  assert.match(publicHtml, /function vsaoiMinimum\(\)\{return vsaoiYear\(\)===2027\?820:780\}/);
+  assert.match(publicHtml, /function vsaoiMinimum\(\)\{const rules=typeof globalThis!==\x27undefined\x27&&globalThis\.MansdarbsTaxRules;const params=rules&&rules\.getTaxParameters\(vsaoiYear\(\)\);return params\?params\.selfEmployedVsaoiMinimum:\(vsaoiYear\(\)===2027\?820:780\)\}/);
   assert.match(publicHtml, /const base=profit>=minimum\?Math\.min\(profit,chosenBase\):0/);
 });
 

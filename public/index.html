@@ -662,9 +662,9 @@ window.uiText=window.uiText||function(lv,en){return document.documentElement.lan
 const STORAGE_KEY='mansdarbs_demo_records_v1';
 let editingIndex=null;
 
-function annualTaxFreeMinimum(year){return Number(year)===2027?6840:6600}
+function annualTaxFreeMinimum(year){const rules=typeof globalThis!=='undefined'&&globalThis.MansdarbsTaxRules;const params=rules&&rules.getTaxParameters(year);return params?params.annualAllowance:(Number(year)===2027?6840:6600)}
 function vsaoiYear(){const el=document.getElementById('vsaoiYear');return el&&Number(el.value)===2027?2027:2026}
-function vsaoiMinimum(){return vsaoiYear()===2027?820:780}
+function vsaoiMinimum(){const rules=typeof globalThis!=='undefined'&&globalThis.MansdarbsTaxRules;const params=rules&&rules.getTaxParameters(vsaoiYear());return params?params.selfEmployedVsaoiMinimum:(vsaoiYear()===2027?820:780)}
 function vsaoiQuarterKey(q){return 'mansdarbs-vsaoi-'+vsaoiYear()+'-q'+q}
 function loadVsaoiQuarter(){
  const q=document.getElementById('vsaoiQuarter').value;
@@ -744,7 +744,8 @@ function calculateVsaoi(){
  const status=document.getElementById('contributionStatus').value;
  const activityType=document.getElementById('vsaoiActivityType').value;
  const special=activityType==='annual_special';
- const rate=status==='pensioner'?0.2936:0.3107;
+ const rules=typeof globalThis!=='undefined'&&globalThis.MansdarbsTaxRules;const params=rules&&rules.getTaxParameters(vsaoiYear());
+ const rate=status==='pensioner'?(params?params.pensionerVsaoiRate:0.2936):(params?params.selfEmployedVsaoiRate:0.3107);
  if(special&&status==='pensioner'){alert(uiText('Pensionāra statusā lauksaimniecības un intelektuālā īpašuma ienākumiem var būt īpaši izņēmumi. Šo aprēķinu neizmanto — pārbaudi savu situāciju VID EDS.','For pensioners, agricultural and intellectual property income may have special exemptions. Do not use this calculation; verify your situation with VID EDS.'));return}
  if(values.some(v=>!Number.isFinite(v)||(!special&&v<0))){alert(uiText('Ievadi korektu peļņu. Parastajai darbībai peļņai jābūt 0 vai lielākai; lauksaimniecības gada režīmā drīkst norādīt arī zaudējumus.','Enter valid profit. Ordinary activity must be 0 or more; the annual agricultural mode also allows losses.'));return}
  if(!Number.isFinite(chosenBase)||chosenBase<minimum){alert(uiText('VSAOI objektam jābūt vismaz '+minimum+' €.','The VSAOI contribution base must be at least €'+minimum+'.'));return}
@@ -771,10 +772,13 @@ function calculateVsaoi(){
  document.getElementById('vsaoiResult').innerHTML='<h3 style="margin:0 0 8px">'+(en?'Calculation result':'Aprēķina rezultāts')+'</h3>'+body+'<div class="record"><strong>'+(en?'Quarter total':'Kopā par ceturksni')+'</strong><strong class="amount">'+money(total)+'</strong></div>'+annualNote+'<p class="privacy">'+(en?'Submit the self-employed report in VID EDS by the 17th of January (for Q4), April (for Q1), July (for Q2) and October (for Q3). VSAOI is generally due by the 23rd of the relevant month. Always confirm the exact deadline and amount in VID EDS.':'Pašnodarbinātā ziņojums EDS jāiesniedz līdz 17. datumam šajos mēnešos: janvārī (par 4. ceturksni), aprīlī (par 1. ceturksni), jūlijā (par 2. ceturksni) un oktobrī (par 3. ceturksni). VSAOI parasti jāsamaksā līdz attiecīgā mēneša 23. datumam. Precīzu termiņu un maksājamo summu vienmēr pārbaudi VID EDS.')+'</p>';
 }
 function progressiveIin(amount){
+ const rules=typeof globalThis!=='undefined'&&globalThis.MansdarbsTaxRules;const params=rules&&rules.getTaxParameters(vsaoiYear());
+ const firstLimit=params?params.iinFirstBandLimit:105300,firstRate=params?params.iinFirstRate:0.255;
+ const secondRate=params?params.iinSecondRate:0.33,additionalLimit=params?params.iinAdditionalBandLimit:200000,additionalRate=params?params.iinAdditionalRate:0.03;
  const x=Math.max(0,amount);
- const first=Math.min(x,105300)*0.255;
- const second=Math.max(0,x-105300)*0.33;
- const additional=Math.max(0,x-200000)*0.03;
+ const first=Math.min(x,firstLimit)*firstRate;
+ const second=Math.max(0,x-firstLimit)*secondRate;
+ const additional=Math.max(0,x-additionalLimit)*additionalRate;
  return first+second+additional;
 }
 function syncTaxRegimeInputs(){
@@ -1742,6 +1746,8 @@ function translateRecordsMenu(){
 
 
 </script>
+<script src="tax-rules.js?v=2027.1"></script>
+<script src="beginner-mun-ui.js?v=2027.1"></script>
 <script src="contextual-help.js?v=1"></script>
 <script src="industry-modules.js?v=unified4"></script>
 <script src="quick-product-accounting.js?v=4"></script>
