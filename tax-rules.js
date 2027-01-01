@@ -27,10 +27,10 @@
       ['b2cOnly', data.b2cOnly === true, 'Preces vai pakalpojumi jāsniedz tikai fiziskām personām personiskām vajadzībām.'],
       ['turnover', data.annualTurnover !== null && data.annualTurnover !== '' && Number.isFinite(Number(data.annualTurnover)) && Number(data.annualTurnover) >= 0 && Number(data.annualTurnover) <= BEGINNER_MUN.turnoverLimit, 'Taksācijas perioda apgrozījums nedrīkst pārsniegt 12 000 €.'],
       ['vat', data.vatStatus === 'none' || data.vatStatus === 'special_139_2', 'Nedrīkst būt vispārīgā PVN reģistrācija; pieļaujams PVN likuma 139.^2 panta īpašais režīms.'],
-      ['registrationHistory', data.noCurrentOrPriorTwoPeriodsActivity === true || data.incomeUnderIin11_12 === true, 'Pieteikšanās dienā un divos iepriekšējos taksācijas periodos nedrīkst būt reģistrēta saimnieciskā darbība, izņemot likuma 7.^2 panta trešajā daļā noteikto gadījumu.'],
-      ['otherActivity', data.noOtherBusiness === true || data.incomeUnderIin11_12 === true, 'Vienlaikus nedrīkst veikt citu saimniecisko darbību, izņemot likumā noteikto izņēmumu.'],
-      ['employees', data.noEmployees === true, 'Mazās saimnieciskās darbības ietvaros nedrīkst nodarbināt citas personas.'],
-      ['sdiAccount', data.allIncomeToSdiAccount === true, 'Visi saimnieciskās darbības ieņēmumi jāieskaita vai jāiemaksā SDI kontā.']
+      ['noCurrentOrPriorTwoPeriodsActivity', data.noCurrentOrPriorTwoPeriodsActivity === true || data.incomeUnderIin11_12 === true, 'Pieteikšanās dienā un divos iepriekšējos taksācijas periodos nedrīkst būt reģistrēta saimnieciskā darbība, izņemot likuma 7.^2 panta trešajā daļā noteikto gadījumu.'],
+      ['noOtherBusiness', data.noOtherBusiness === true || data.incomeUnderIin11_12 === true, 'Vienlaikus nedrīkst veikt citu saimniecisko darbību, izņemot likumā noteikto izņēmumu.'],
+      ['noEmployees', data.noEmployees === true, 'Mazās saimnieciskās darbības ietvaros nedrīkst nodarbināt citas personas.'],
+      ['allIncomeToSdiAccount', data.allIncomeToSdiAccount === true, 'Visi saimnieciskās darbības ieņēmumi jāieskaita vai jāiemaksā SDI kontā.']
     ];
     const missing = checks.filter(([, passed]) => !passed).map(([key, , message]) => ({ key, message }));
     const effective = isEffective(date);
