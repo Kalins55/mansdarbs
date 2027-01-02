@@ -34,6 +34,7 @@ function createHarness() {
     profit1: { value: '0' }, profit2: { value: '0' }, profit3: { value: '0' },
     contributionBase: { value: '780', min: '780' }, contributionBaseHelp: { textContent: '' }, vsaoiYear: { value: '2026' }, contributionStatus: { value: 'standard' },
     vsaoiActivityType: { value: 'ordinary' }, vsaoiQuarter: { value: '1' },
+    vsaoiActivityHelp: { textContent: '' }, vsaoiMixedWarning: { style: {} }, vsaoiPensionerWarning: { style: {} },
     vsaoiResult: { innerHTML: '' }, annualProfit: { value: '' }, annualVsaoi: { value: '' }, annualVsaoiEstimate: { value: '' }
   };
   const storage = new Map();
@@ -58,6 +59,7 @@ function createHarness() {
     extractFunction('vsaoiMinimum'),
     extractFunction('vsaoiQuarterKey'),
     extractFunction('loadVsaoiQuarter'),
+    extractFunction('toggleVsaoiActivity'),
     extractFunction('syncIinFromVsaoi'),
     extractFunction('calculateVsaoi'),
     extractFunction('saveManualVsaoiIin')
