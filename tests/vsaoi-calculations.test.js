@@ -34,8 +34,7 @@ function createHarness() {
     profit1: { value: '0' }, profit2: { value: '0' }, profit3: { value: '0' },
     contributionBase: { value: '780', min: '780' }, contributionBaseHelp: { textContent: '' }, vsaoiYear: { value: '2026' }, contributionStatus: { value: 'standard' },
     vsaoiActivityType: { value: 'ordinary' }, vsaoiQuarter: { value: '1' },
-    manualVsaoiIin: { checked: false },
-    vsaoiResult: { innerHTML: '' }, annualProfit: { value: '' }, annualVsaoi: { value: '' }
+    vsaoiResult: { innerHTML: '' }, annualProfit: { value: '' }, annualVsaoi: { value: '' }, annualVsaoiEstimate: { value: '' }
   };
   const storage = new Map();
   const alerts = [];
@@ -60,9 +59,8 @@ function createHarness() {
     extractFunction('vsaoiQuarterKey'),
     extractFunction('syncIinFromVsaoi'),
     extractFunction('calculateVsaoi'),
-    extractFunction('toggleManualVsaoiIin'),
     extractFunction('saveManualVsaoiIin')
-  ].join('\n') + '\nreturn { calculateVsaoi, toggleManualVsaoiIin, saveManualVsaoiIin };';
+  ].join('\n') + '\nreturn { calculateVsaoi, saveManualVsaoiIin };';
   const api = new Function('document', 'localStorage', 'money', 'uiText', 'alert', source)(
     document, localStorage, money, uiText, alert
   );
@@ -77,7 +75,6 @@ function createHarness() {
   }
   return {
     elements, storage, alerts, runQuarter,
-    toggleManual: api.toggleManualVsaoiIin,
     saveManual: api.saveManualVsaoiIin
   };
 }
@@ -93,7 +90,8 @@ test('ordinary activity: monthly 10% and full VSAOI are rounded to cents', () =>
   const saved = h.runQuarter(1, [500, 1000, 0]);
   assert.deepEqual(saved.rows.map(row => row.total), [50, 264.35, 0]);
   assert.equal(h.elements.annualProfit.value, '1500.00');
-  assert.equal(h.elements.annualVsaoi.value, '314.35');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '314.35');
+  assert.equal(h.elements.annualVsaoi.value, '');
 });
 
 test('2027 ordinary activity uses €820 threshold and keeps quarters separate by tax year', () => {
@@ -120,7 +118,8 @@ test('agricultural annual mode: VID example with three months over €780', () =
   const saved = h.runQuarter(3, [800, 790, 785], 'annual_special');
   assert.equal(saved.rows.reduce((sum, row) => sum + row.total, 0), 727.05);
   assert.equal(h.elements.annualProfit.value, '2375.00');
-  assert.equal(h.elements.annualVsaoi.value, '730.55');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '730.55');
+  assert.equal(h.elements.annualVsaoi.value, '');
   assert.match(h.elements.vsaoiResult.innerHTML, /35\.00 €/);
   assert.match(h.elements.vsaoiResult.innerHTML, /3\.50 €/);
 });
@@ -131,7 +130,8 @@ test('agricultural annual mode includes loss-making months in the yearly total',
   h.runQuarter(2, [-700, 1500, 900], 'annual_special');
   h.runQuarter(3, [2100, 4000, -200], 'annual_special');
   assert.equal(h.elements.annualProfit.value, '9750.00');
-  assert.equal(h.elements.annualVsaoi.value, '1961.10');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '1961.10');
+  assert.equal(h.elements.annualVsaoi.value, '');
   assert.match(h.elements.vsaoiResult.innerHTML, /5070\.00 €/);
   assert.match(h.elements.vsaoiResult.innerHTML, /507\.00 €/);
 });
@@ -152,19 +152,24 @@ test('ordinary mode rejects losses while annual special mode accepts them', () =
   assert.equal(h.elements.annualProfit.value, '-100.00');
 });
 
-test('manual paid-VSAOI override persists and can return to automatic estimate', () => {
+test('only actually paid VSAOI is used for IIN and the paid amount is saved separately by tax year', () => {
   const h = createHarness();
   h.runQuarter(1, [500, 1000, 0]);
-  h.elements.manualVsaoiIin.checked = true;
-  h.elements.annualVsaoi.value = '400.00';
+  assert.equal(h.elements.annualVsaoiEstimate.value, '314.35');
+  assert.equal(h.elements.annualVsaoi.value, '');
+  h.elements.annualVsaoi.value = '250.00';
   h.saveManual();
   h.runQuarter(2, [500, 0, 0]);
-  assert.equal(h.elements.annualVsaoi.value, '400.00');
-  assert.equal(h.storage.get('mansdarbs_vsaoi_iin_manual_v1'), '400');
-  h.elements.manualVsaoiIin.checked = false;
-  h.toggleManual();
-  assert.equal(h.elements.annualVsaoi.value, '364.35');
-  assert.equal(h.storage.has('mansdarbs_vsaoi_iin_manual_v1'), false);
+  assert.equal(h.elements.annualVsaoi.value, '250');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '364.35');
+  assert.equal(h.storage.get('mansdarbs_vsaoi_iin_paid_2026'), '250');
+  h.elements.vsaoiYear.value = '2027';
+  h.runQuarter(1, [100, 0, 0]);
+  assert.equal(h.elements.annualVsaoi.value, '');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '10.00');
+  h.elements.vsaoiYear.value = '2026';
+  h.runQuarter(1, [500, 1000, 0]);
+  assert.equal(h.elements.annualVsaoi.value, '250');
 });
 
 test('pensioner agriculture/IP combination is blocked pending special-status rules', () => {
@@ -183,9 +188,10 @@ test('annual sync safely skips malformed saved quarters instead of breaking or p
   const saved = h.runQuarter(2, [100, 0, 0]);
   assert.equal(saved.rows[0].total, 10);
   assert.equal(h.elements.annualProfit.value, '100.00');
-  assert.equal(h.elements.annualVsaoi.value, '10.00');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '10.00');
+  assert.equal(h.elements.annualVsaoi.value, '');
   assert.doesNotMatch(h.elements.annualProfit.value, /NaN/);
-  assert.doesNotMatch(h.elements.annualVsaoi.value, /NaN/);
+  assert.doesNotMatch(h.elements.annualVsaoiEstimate.value, /NaN/);
   assert.match(h.elements.vsaoiResult.innerHTML, /ceturkšņa saglabātie dati ir nekorekti un netika iekļauti gada kopsummā/);
 });
 
@@ -253,7 +259,8 @@ test('2027 agricultural annual mode calculates 10% only on annual profit above f
   assert.deepEqual(saved.rows.map(row => row.base), [820, 0, 820]);
   assert.deepEqual(saved.rows.map(row => row.full), [254.77, 0, 254.77]);
   assert.equal(h.elements.annualProfit.value, '2500.00');
-  assert.equal(h.elements.annualVsaoi.value, '595.54');
+  assert.equal(h.elements.annualVsaoiEstimate.value, '595.54');
+  assert.equal(h.elements.annualVsaoi.value, '');
   assert.match(h.elements.vsaoiResult.innerHTML, /86\.00 €/);
   assert.match(h.elements.vsaoiResult.innerHTML, /10% pensiju iemaksu aprēķina par gadu/);
   assert.match(h.elements.vsaoiResult.innerHTML, /nākamā gada 23\. janvārim/);
