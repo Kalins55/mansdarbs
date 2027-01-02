@@ -183,6 +183,7 @@ test('only actually paid VSAOI is used for IIN and the paid amount is saved sepa
   assert.equal(h.storage.get('mansdarbs_vsaoi_iin_paid_2026'), '250');
   h.elements.vsaoiYear.value = '2027';
   h.elements.contributionBase.value = '820';
+  h.loadQuarter(); // mirror the UI tax-year change
   h.runQuarter(1, [100, 0, 0]);
   assert.equal(h.elements.annualVsaoi.value, '');
   assert.equal(h.elements.annualVsaoiEstimate.value, '10.00');
