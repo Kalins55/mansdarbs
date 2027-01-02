@@ -50,6 +50,27 @@ const { chromium } = require('playwright');
         throw new Error('Invoice was not saved and rendered in the saved-invoices list');
       }
 
+      // Exercise the real calculator UI on desktop and mobile, not only its unit-tested function.
+      await page.locator('.nav button[data-view="calculator"]').click();
+      if (!(await page.locator('#calculatorView').evaluate(el => el.classList.contains('active')))) {
+        throw new Error('Calculator navigation did not open the calculator view');
+      }
+      await page.getByRole('button', { name: /VSAOI aprēķins/ }).click();
+      if (!(await page.locator('#vsaoi').isVisible())) {
+        throw new Error('VSAOI calculator panel did not open');
+      }
+      if (await page.locator('#contributionBase').getAttribute('min') !== '820') {
+        throw new Error('2027 VSAOI minimum base is not reflected in the live form');
+      }
+      await page.locator('#profit1').fill('500');
+      await page.locator('#profit2').fill('1000');
+      await page.locator('#profit3').fill('0');
+      await page.getByRole('button', { name: 'Aprēķināt VSAOI' }).click();
+      const vsaoiResult = await page.locator('#vsaoiResult').innerText();
+      if (!vsaoiResult.includes('304,77')) {
+        throw new Error('VSAOI calculation result is missing or unexpected: ' + vsaoiResult);
+      }
+
       if (pageErrors.length) throw new Error('Uncaught browser errors: ' + pageErrors.join(' | '));
       console.log('PASS ' + viewport.name + ': guide, records navigation, invoice save; no uncaught JS errors');
     } catch (error) {
