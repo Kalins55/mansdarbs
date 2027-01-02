@@ -187,6 +187,7 @@ test('only actually paid VSAOI is used for IIN and the paid amount is saved sepa
   assert.equal(h.elements.annualVsaoi.value, '');
   assert.equal(h.elements.annualVsaoiEstimate.value, '10.00');
   h.elements.vsaoiYear.value = '2026';
+  h.loadQuarter(); // restore the saved payment for the selected tax year
   h.runQuarter(1, [500, 1000, 0]);
   assert.equal(h.elements.annualVsaoi.value, '250');
 });
