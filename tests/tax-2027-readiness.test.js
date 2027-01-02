@@ -40,3 +40,14 @@ test('2027 tax rules document distinguishes enacted starter MUN from later propo
   assert.doesNotMatch(rules, /2027\. gada budžets vēl ir tehniskā budžeta režīmā/);
   assert.doesNotMatch(rules, /iesācēju MUN apgrozījuma sliekšņa palielināšana no 12 000 EUR līdz 30 000 EUR/);
 });
+
+
+test('IIN deduction uses actually paid VSAOI, not the quarterly contribution estimate', () => {
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    assert.match(html, /Faktiski samaksātā VSAOI IIN atskaitījumam/);
+    assert.match(html, /Ceturkšņu aprēķinu prognoze \(nav maksājuma apliecinājums\)/);
+    assert.match(html, /mansdarbs_vsaoi_iin_paid_\+vsaoiYear\(\)/);
+    assert.doesNotMatch(html, /toggleManualVsaoiIin/);
+  }
+});
