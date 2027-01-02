@@ -7,6 +7,7 @@ Pēdējā pārbaude: 2027-01-02. Šis dokuments nodala spēkā esošās izmaiņa
 - IIN fiksētais neapliekamais minimums: 570 EUR mēnesī jeb 6840 EUR pilnā gadā. Nepilna gada gadījumā nedrīkst automātiski pieņemt pilnu gada summu.
 - Minimālā mēneša darba alga: 820 EUR. Pašnodarbinātā vispārējā režīma VSAOI aprēķinā 820 EUR ir mēneša slieksnis pilnajai VSAOI likmei; ja mēneša ienākums ir zem sliekšņa, piemēro 10% pensiju apdrošināšanas iemaksas saskaņā ar attiecīgajiem noteikumiem. Tas nav minimālās VSAOI piemaksas mehānisms.
 - Vispārējā režīma IIN likmes un gada sliekšņi jāpārbauda atsevišķi; šis atjauninājums tos nemaina.
+- Pašnodarbinātā par sevi veiktās VSAOI nav saimnieciskās darbības izdevumi; tās atskaita kā attaisnotos izdevumus pēc faktiskās samaksas attiecīgajā taksācijas gadā. Tāpēc IIN prognozē nedrīkst automātiski atskaitīt ceturkšņu kalkulatorā aprēķinātās, bet vēl nesamaksātās iemaksas. Jāņem vērā arī maksājumi par iepriekšējā gada 4. ceturksni, ja tie veikti šajā gadā.
 - IIN izmaiņas ietver paplašinātu atbrīvojumu noteiktām radinieku dāvanām, atsevišķām kompensācijām un projektu atbalstam; cashback noteiktos gadījumos nav ienākums.
 - Paziņotajai saimnieciskajai darbībai (īre/noma) precizēti ieņēmumi, termiņi un tirgus cenas ierobežojumi. To nedrīkst sajaukt ar reģistrētu vispārējo saimniecisko darbību.
 - Sezonas laukstrādnieku režīms: līdz 90 dienām kalendāra gadā, gada ienākumu limits 6000 EUR; paplašināta piemērošana noteiktiem biškopības darbiem un siltumnīcām.
@@ -21,6 +22,8 @@ Svarīgi: iesācēju MUN 10% režīms no 2027-04-01 nav tikai budžeta priekšli
 
 Avoti:
 - Finanšu ministrija — 2027. gada nodokļu un finanšu izmaiņas: https://www.fm.gov.lv/lv/izmainas-nodoklu-un-finansu-joma-sakot-ar-2027-gadu
+- IIN likums redakcijā no 2027-01-01: https://likumi.lv/ta/id/56880?version_date=01.01.2027
+- VID — saimnieciskās darbības veicēji, IIN un VSAOI piemērošana: https://www.vid.gov.lv/lv/saimnieciskas-darbibas-veiceji
 - Saeima — iesācēju MUN pieņemšana: https://www.saeima.lv/lv/aktualitates/36173-saeima-vienkarso-nodoklu-nomaksu-nelielas-saimnieciskas-darbibas-veicejiem/
 
 ## Iesācēju mikrouzņēmumu nodoklis — no 2027. gada 1. aprīļa
