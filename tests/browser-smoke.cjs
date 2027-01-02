@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
         throw new Error('Calculator navigation did not open the calculator view');
       }
       await page.getByRole('button', { name: /VSAOI aprēķins/ }).click();
-      if (!(await page.locator('#vsaoi').isVisible())) {
+      if (!(await page.locator('#nodokli').isVisible())) {
         throw new Error('VSAOI calculator panel did not open');
       }
       if (await page.locator('#contributionBase').getAttribute('min') !== '820') {
