@@ -647,7 +647,7 @@ html[lang="en"] .starter-mun-lv{display:none!important}html[lang="en"] .starter-
 <p class="muted">Aprēķins parāda, cik papildu IIN varētu radīt saimnieciskā darbība, ņemot vērā arī citus tavus gada apliekamos ienākumus.</p>
 <div class="formgrid">
 <div class="field"><label for="annualProfit">Saimnieciskās darbības peļņa gadā (€)</label><input id="annualProfit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" readonly><small class="muted">Automātiski no saglabātajiem VSAOI ceturkšņiem.</small></div>
-<div class="field"><label for="annualVsaoi">VSAOI IIN prognozei (€)</label><input id="annualVsaoi" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" readonly oninput="saveManualVsaoiIin()"><small class="muted">Automātiski no saglabātajiem ceturkšņu aprēķiniem; precīzai gada deklarācijas prognozei salīdzini ar faktiski samaksāto summu EDS.</small><label style="display:block;margin-top:8px;font-weight:400"><input id="manualVsaoiIin" type="checkbox" style="width:auto;margin-right:8px" onchange="toggleManualVsaoiIin()">Ievadīt faktiski samaksāto VSAOI manuāli</label><small class="muted">Manuālajā režīmā ievadi attiecīgajā kalendāra gadā faktiski samaksāto VSAOI, arī iepriekšējā gada 4. ceturkšņa maksājumu. Neiekļauj summas, kas jau ierakstītas saimnieciskās darbības izdevumos.</small></div>
+<div class="field"><label for="annualVsaoi">Faktiski samaksātā VSAOI IIN atskaitījumam (€)</label><input id="annualVsaoi" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" oninput="saveManualVsaoiIin()"><small class="muted">Ievadi tikai attiecīgajā kalendāra gadā faktiski samaksātās pašnodarbinātā VSAOI. Ieskaiti arī iepriekšējā gada 4. ceturkšņa maksājumu, ja tas veikts šajā gadā. Neiekļauj summas, kas jau ierakstītas saimnieciskās darbības izdevumos.</small><label for="annualVsaoiEstimate" style="display:block;margin-top:8px">Ceturkšņu aprēķinu prognoze (nav maksājuma apliecinājums)</label><input id="annualVsaoiEstimate" type="number" min="0" step="0.01" inputmode="decimal" readonly><small class="muted">Šī summa ir tikai aprēķinātā VSAOI saistība. Tā automātiski netiek atskaitīta IIN prognozē, jo maksājuma gads var atšķirties no peļņas gada.</small></div>
 <div class="field"><label for="otherTaxableIncome">Citi gada apliekamie ienākumi (€)</label><input id="otherTaxableIncome" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><small class="muted">Piemēram, darba alga pēc darba ņēmēja VSAOI, pirms neapliekamā minimuma un atvieglojumiem.</small></div>
 <div class="field"><label for="annualAllowance">Neapliekamais minimums gadā (€)</label><input id="annualAllowance" type="number" min="0" step="0.01" inputmode="decimal" value="6840" oninput="this.dataset.synced='manual'"><small class="muted">Automātiski pielāgojas izvēlētajam gadam. Ja minimums jau izmantots citur, ievadi 0 vai neizmantoto daļu.</small></div>
 <div class="field full"><label for="otherDeductions">Citi atvieglojumi un attaisnotie izdevumi (€)</label><input id="otherDeductions" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><small class="muted">Ievadi tikai summu, ko vēlies ņemt vērā šajā aptuvenajā aprēķinā.</small></div>
@@ -723,22 +723,11 @@ function toggleVsaoiActivity(){
  document.getElementById('vsaoiPensionerWarning').style.display=special&&document.getElementById('contributionStatus').value==='pensioner'?'block':'none';
 }
 function saveManualVsaoiIin(){
- if(!document.getElementById('manualVsaoiIin').checked)return;
- const value=Number(document.getElementById('annualVsaoi').value||0);
- if(Number.isFinite(value)&&value>=0)localStorage.setItem('mansdarbs_vsaoi_iin_manual_v1',String(value));
-}
-function toggleManualVsaoiIin(){
- const enabled=document.getElementById('manualVsaoiIin').checked;
- const input=document.getElementById('annualVsaoi');
- input.readOnly=!enabled;
- if(enabled){
-  const saved=localStorage.getItem('mansdarbs_vsaoi_iin_manual_v1');
-  if(saved!==null)input.value=saved;
-  else localStorage.setItem('mansdarbs_vsaoi_iin_manual_v1',input.value||'0');
- }else{
-  localStorage.removeItem('mansdarbs_vsaoi_iin_manual_v1');
-  syncIinFromVsaoi();
- }
+ const value=document.getElementById('annualVsaoi').value;
+ const key='mansdarbs_vsaoi_iin_paid_'+vsaoiYear();
+ if(value===''){localStorage.removeItem(key);return;}
+ const amount=Number(value);
+ if(Number.isFinite(amount)&&amount>=0)localStorage.setItem(key,String(amount));
 }
 function syncIinFromVsaoi(){
  let annualProfit=0,annualVsaoi=0,annualSpecialProfit=0,annualSpecialBase=0,invalidQuarters=0;
@@ -768,7 +757,8 @@ function syncIinFromVsaoi(){
  const annualSpecialPension=Math.round((annualSpecialPensionBase*0.10+Number.EPSILON)*100)/100;
  annualVsaoi+=annualSpecialPension;
  document.getElementById('annualProfit').value=annualProfit.toFixed(2);
- if(!document.getElementById('manualVsaoiIin').checked)document.getElementById('annualVsaoi').value=annualVsaoi.toFixed(2);
+ document.getElementById('annualVsaoiEstimate').value=annualVsaoi.toFixed(2);
+ document.getElementById('annualVsaoi').value=localStorage.getItem('mansdarbs_vsaoi_iin_paid_'+vsaoiYear())||'';
  return {annualSpecialProfit,annualSpecialBase,annualSpecialPensionBase,annualSpecialPension,invalidQuarters};
 }
 function calculateVsaoi(){
@@ -941,7 +931,7 @@ function calculateIin(){
  const afterTax=profit-vsaoi-businessIin;
  const en=document.documentElement.lang==='en';document.getElementById('iinResult').innerHTML='<h3 style="margin:0 0 10px">'+(en?'Your estimated annual tax':'Tava aptuvenā gada prognoze')+'</h3><div class="record"><span>'+(en?'Business profit':'Saimnieciskās darbības peļņa')+'</span><strong class="amount">'+money(profit)+'</strong></div><div class="record"><span>'+(en?'Deductible VSAOI':'Atņemamās VSAOI')+'</span><strong class="amount">− '+money(vsaoi)+'</strong></div><div class="record"><span>'+(en?'Business income included in the IIN tax base':'Saimnieciskās darbības ienākuma daļa IIN bāzē')+'</span><strong class="amount">'+money(businessTaxable)+'</strong></div><div class="record"><span>'+(en?'IIN at progressive rates':'IIN pēc kopējām progresīvajām likmēm')+'</span><strong class="amount">'+money(progressiveBusinessTax)+'</strong></div><div class="record"><span>'+(en?'€50 minimum IIN':'Minimālā IIN piemērošana')+'</span><strong class="amount">'+(minimumIinApplied?'50,00 €':(minimumIinExempt?(en?'Exemption selected':'Atbrīvojums atzīmēts'):(en?'Not required':'Nav nepieciešama')))+'</strong></div><div class="record"><strong>'+(en?'Estimated IIN on business income':'Aprēķinātais IIN no saimnieciskās darbības')+'</strong><strong class="amount">'+money(businessIin)+'</strong></div><div class="record"><strong>'+(en?'Estimated amount left after VSAOI and IIN':'Aptuveni paliek pēc VSAOI un IIN')+'</strong><strong class="amount">'+money(afterTax)+'</strong></div><p class="privacy">'+(en?'Total taxable income after entered deductions: ':'Kopējais apliekamais ienākums pēc ievadītajiem atskaitījumiem: ')+money(taxableTotal)+'. '+(en?'Total IIN on all entered income before advance payments: ':'Kopējais IIN no visiem ievadītajiem ienākumiem pirms avansa maksājumu ieskaita: ')+money(totalTax)+'. '+(en?'The €50 minimum IIN is a separate obligation and is not reduced by the tax-free allowance or other reliefs.':'Minimālais 50 € IIN ir atsevišķs pienākums un netiek samazināts ar neapliekamo minimumu vai citiem atvieglojumiem.')+'</p>';
 }
-function resetIin(){['otherTaxableIncome','otherDeductions'].forEach(id=>document.getElementById(id).value='');document.getElementById('annualAllowance').value=annualTaxFreeMinimum(vsaoiYear());document.getElementById('annualAllowance').dataset.synced='';document.getElementById('minimumIinExempt').checked=false;document.getElementById('manualVsaoiIin').checked=false;document.getElementById('annualVsaoi').readOnly=true;localStorage.removeItem('mansdarbs_vsaoi_iin_manual_v1');syncIinFromVsaoi();document.getElementById('iinResult').textContent=uiText('Ievadi citus ienākumus un atvieglojumus, lai aprēķinātu prognozi. Peļņa un VSAOI tiek pārnestas no ceturkšņu aprēķina.','Enter other income and reliefs to estimate your tax. Profit and VSAOI are carried over from the quarterly calculator.')}
+function resetIin(){['otherTaxableIncome','otherDeductions'].forEach(id=>document.getElementById(id).value='');document.getElementById('annualAllowance').value=annualTaxFreeMinimum(vsaoiYear());document.getElementById('annualAllowance').dataset.synced='';document.getElementById('minimumIinExempt').checked=false;localStorage.removeItem('mansdarbs_vsaoi_iin_paid_'+vsaoiYear());syncIinFromVsaoi();document.getElementById('iinResult').textContent=uiText('Ievadi citus ienākumus un faktiski samaksāto VSAOI, lai aprēķinātu prognozi. Peļņa un aprēķinātā VSAOI prognoze tiek pārnesta no ceturkšņu aprēķina.','Enter other income and VSAOI actually paid to estimate tax. Profit and estimated VSAOI are carried over from the quarterly calculator.')}
 function resetVsaoi(){[1,2,3].forEach(i=>document.getElementById('profit'+i).value='');document.getElementById('contributionBase').value=String(vsaoiMinimum());document.getElementById('contributionStatus').value='standard';document.getElementById('vsaoiActivityType').value='ordinary';toggleVsaoiActivity();document.getElementById('vsaoiResult').textContent=uiText('Ievadi peļņu visiem trim ceturkšņa mēnešiem, lai redzētu orientējošo aprēķinu.','Enter profit for all three months to see an estimate.')}
 
 function initVsaoi(){const manual=localStorage.getItem('mansdarbs_vsaoi_iin_manual_v1');if(manual!==null){document.getElementById('manualVsaoiIin').checked=true;document.getElementById('annualVsaoi').readOnly=false;document.getElementById('annualVsaoi').value=manual;}loadVsaoiQuarter();syncIinFromVsaoi()}
