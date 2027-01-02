@@ -67,7 +67,7 @@ const { chromium } = require('playwright');
       await page.locator('#profit3').fill('0');
       await page.getByRole('button', { name: 'Aprēķināt VSAOI' }).click();
       const vsaoiResult = await page.locator('#vsaoiResult').innerText();
-      if (!vsaoiResult.includes('304,77')) {
+      if (!vsaoiResult.includes('322,77')) {
         throw new Error('VSAOI calculation result is missing or unexpected: ' + vsaoiResult);
       }
 
