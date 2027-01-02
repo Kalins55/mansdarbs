@@ -57,10 +57,11 @@ function createHarness() {
     extractFunction('vsaoiYear'),
     extractFunction('vsaoiMinimum'),
     extractFunction('vsaoiQuarterKey'),
+    extractFunction('loadVsaoiQuarter'),
     extractFunction('syncIinFromVsaoi'),
     extractFunction('calculateVsaoi'),
     extractFunction('saveManualVsaoiIin')
-  ].join('\n') + '\nreturn { calculateVsaoi, saveManualVsaoiIin };';
+  ].join('\n') + '\nreturn { calculateVsaoi, saveManualVsaoiIin, loadVsaoiQuarter };';
   const api = new Function('document', 'localStorage', 'money', 'uiText', 'alert', source)(
     document, localStorage, money, uiText, alert
   );
@@ -75,7 +76,8 @@ function createHarness() {
   }
   return {
     elements, storage, alerts, runQuarter,
-    saveManual: api.saveManualVsaoiIin
+    saveManual: api.saveManualVsaoiIin,
+    loadQuarter: api.loadVsaoiQuarter
   };
 }
 
@@ -83,6 +85,20 @@ test('published homepage includes the same 2026/2027 VSAOI year selector and thr
   assert.match(publicHtml, /id="vsaoiYear"/);
   assert.match(publicHtml, /function vsaoiMinimum\(\)\{return vsaoiYear\(\)===2027\?820:780\}/);
   assert.match(publicHtml, /const base=profit>=minimum\?Math\.min\(profit,chosenBase\):0/);
+});
+
+test('switching tax year updates the VSAOI input minimum and default base', () => {
+  const h = createHarness();
+  h.elements.vsaoiYear.value = '2027';
+  h.loadQuarter();
+  assert.equal(h.elements.contributionBase.min, '820');
+  assert.equal(h.elements.contributionBase.value, '820');
+  assert.match(h.elements.contributionBaseHelp.textContent, /820/);
+  h.elements.vsaoiYear.value = '2026';
+  h.loadQuarter();
+  assert.equal(h.elements.contributionBase.min, '780');
+  assert.equal(h.elements.contributionBase.value, '780');
+  assert.match(h.elements.contributionBaseHelp.textContent, /780/);
 });
 
 test('ordinary activity: monthly 10% and full VSAOI are rounded to cents', () => {
