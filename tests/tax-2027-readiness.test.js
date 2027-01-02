@@ -47,7 +47,7 @@ test('IIN deduction uses actually paid VSAOI, not the quarterly contribution est
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.match(html, /Faktiski samaksātā VSAOI IIN atskaitījumam/);
     assert.match(html, /Ceturkšņu aprēķinu prognoze \(nav maksājuma apliecinājums\)/);
-    assert.match(html, /mansdarbs_vsaoi_iin_paid_\+vsaoiYear\(\)/);
+    assert.match(html, /const key='mansdarbs_vsaoi_iin_paid_'\+vsaoiYear\(\)/);
     assert.doesNotMatch(html, /toggleManualVsaoiIin/);
   }
 });
